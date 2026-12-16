@@ -13,9 +13,9 @@
  },
  {
   "c": "key",
-  "t": "Kimono keychain pair",
-  "f": "work/key-kimono.jpg",
-  "s": "work/key-kimono-s.jpg"
+  "t": "Nadine keychain",
+  "f": "work/key-nadine.jpg",
+  "s": "work/key-nadine-s.jpg"
  },
  {
   "c": "card",
@@ -28,6 +28,12 @@
   "t": "Gems and Mimikyu",
   "f": "work/pfp-gems.jpg",
   "s": "work/pfp-gems-s.jpg"
+ },
+ {
+  "c": "key",
+  "t": "Oddish keychain",
+  "f": "work/key-oddish.jpg",
+  "s": "work/key-oddish-s.jpg"
  },
  {
   "c": "poko",
@@ -43,9 +49,9 @@
  },
  {
   "c": "key",
-  "t": "Plush keychain set",
-  "f": "work/key-plush.jpg",
-  "s": "work/key-plush-s.jpg"
+  "t": "Kimono keychain, Samantha",
+  "f": "work/key-samantha.jpg",
+  "s": "work/key-samantha-s.jpg"
  },
  {
   "c": "pfp",
@@ -61,15 +67,21 @@
  },
  {
   "c": "key",
-  "t": "Espurr sticker",
-  "f": "work/key-espurr.jpg",
-  "s": "work/key-espurr-s.jpg"
+  "t": "Kimono keychain, Marco",
+  "f": "work/key-marco.jpg",
+  "s": "work/key-marco-s.jpg"
  },
  {
   "c": "card",
   "t": "Agility day",
   "f": "work/agility.jpg",
   "s": "work/agility-s.jpg"
+ },
+ {
+  "c": "key",
+  "t": "Shiny Oddish keychain",
+  "f": "work/key-oddish-shiny.jpg",
+  "s": "work/key-oddish-shiny-s.jpg"
  },
  {
   "c": "card",
