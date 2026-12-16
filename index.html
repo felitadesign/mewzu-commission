@@ -350,7 +350,7 @@ const API_URL='https://script.google.com/macros/s/AKfycbxX4UyffkYwWF67hkfKtyGO_1
 const live=!!(gs||API_URL);
 const call=(fn,args,ok,fail)=>{
   if(gs)return google.script.run.withSuccessHandler(ok).withFailureHandler(fail)[fn](...args);
-  fetch(API_URL,{method:'POST',body:JSON.stringify({action:fn,args})}).then(r=>r.json())
+  fetch(API_URL,{method:'POST',body:JSON.stringify({action:fn,args})}).then(r=>r.text()).then(t=>{try{return JSON.parse(t)}catch(e){throw new Error('the order system is being updated')}})
     .then(r=>r.ok?ok(r.data):fail(new Error(r.error||'Request failed'))).catch(fail)};
 const KEY='mewzu-order-draft';
 let S={type:'',h:1,p:0},files=[],step=1,sent=null;
