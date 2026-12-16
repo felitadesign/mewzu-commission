@@ -459,7 +459,8 @@ function doGet() {
   return (html ? HtmlService.createHtmlOutput(html) : HtmlService.createHtmlOutputFromFile('Index'))
     .setTitle(CONFIG.ARTIST_NAME + ' commissions')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+    .setFaviconUrl('https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/favicon-64.png');
 }
 
 function priceFor(type, h, p, extra) {

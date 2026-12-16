@@ -1,5 +1,80 @@
 [
- {"c":"card","t":"Custom card","f":"card.jpg"},
- {"c":"pfp","t":"Profile picture","f":"pfp.jpg"},
- {"c":"key","t":"Keychain art","f":"key.jpg"}
+ {
+  "c": "card",
+  "t": "Cherry blossom forest",
+  "f": "work/forest.jpg",
+  "s": "work/forest-s.jpg"
+ },
+ {
+  "c": "pfp",
+  "t": "Ribbons and Psyduck",
+  "f": "work/pfp-ribbons.jpg",
+  "s": "work/pfp-ribbons-s.jpg"
+ },
+ {
+  "c": "key",
+  "t": "Kimono keychain pair",
+  "f": "work/key-kimono.jpg",
+  "s": "work/key-kimono-s.jpg"
+ },
+ {
+  "c": "card",
+  "t": "Autumn picnic",
+  "f": "work/picnic.jpg",
+  "s": "work/picnic-s.jpg"
+ },
+ {
+  "c": "pfp",
+  "t": "Gems and Mimikyu",
+  "f": "work/pfp-gems.jpg",
+  "s": "work/pfp-gems-s.jpg"
+ },
+ {
+  "c": "poko",
+  "t": "Pokopia character",
+  "f": "work/pokopia.jpg",
+  "s": "work/pokopia-s.jpg"
+ },
+ {
+  "c": "card",
+  "t": "Stained glass",
+  "f": "work/stained-glass.jpg",
+  "s": "work/stained-glass-s.jpg"
+ },
+ {
+  "c": "key",
+  "t": "Plush keychain set",
+  "f": "work/key-plush.jpg",
+  "s": "work/key-plush-s.jpg"
+ },
+ {
+  "c": "pfp",
+  "t": "Gothic friends",
+  "f": "work/pfp-gothic.jpg",
+  "s": "work/pfp-gothic-s.jpg"
+ },
+ {
+  "c": "card",
+  "t": "Wisteria prom",
+  "f": "work/prom.jpg",
+  "s": "work/prom-s.jpg"
+ },
+ {
+  "c": "key",
+  "t": "Espurr sticker",
+  "f": "work/key-espurr.jpg",
+  "s": "work/key-espurr-s.jpg"
+ },
+ {
+  "c": "card",
+  "t": "Agility day",
+  "f": "work/agility.jpg",
+  "s": "work/agility-s.jpg"
+ },
+ {
+  "c": "card",
+  "t": "Moonlit adventure",
+  "f": "work/moonlit.jpg",
+  "s": "work/moonlit-s.jpg"
+ }
 ]

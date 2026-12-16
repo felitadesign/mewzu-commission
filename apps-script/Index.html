@@ -209,9 +209,9 @@ footer img{height:56px;width:auto;margin:0 auto 10px}
       <p class="clock" id="clock">I'm based in Indonesia (GMT+7) and work Monday to Friday.</p>
     </div>
     <div class="board" aria-label="Sample commissions">
-      <figure class="pin p1"><img alt="Custom card with Pokémon in a pink forest" src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/card.jpg"><figcaption>Custom card</figcaption></figure>
-      <figure class="pin p2"><img alt="Round profile picture with Mew" src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/pfp.jpg"><figcaption>Profile picture</figcaption></figure>
-      <figure class="pin p3"><img alt="Keychain art" src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/key.jpg"><figcaption>Keychain</figcaption></figure>
+      <figure class="pin p1"><img alt="Card art of Pokémon in a cherry blossom forest" src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/forest-s.jpg"><figcaption>Custom card</figcaption></figure>
+      <figure class="pin p2"><img alt="Round profile picture with Psyduck and Jigglypuff" src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/pfp-ribbons-s.jpg"><figcaption>Profile picture</figcaption></figure>
+      <figure class="pin p3"><img alt="Keychain art" src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/key-hero.jpg"><figcaption>Keychain</figcaption></figure>
       <svg class="doodle d1" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4l6 18 18 6-18 6-6 18-6-18-18-6 18-6z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
       <svg class="doodle d2" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 52C8 38 4 22 14 14s16 2 16 10c0-8 6-18 16-10s6 24-16 38z" fill="currentColor" opacity=".85"/></svg>
     </div>
@@ -419,10 +419,10 @@ footer img{height:56px;width:auto;margin:0 auto 10px}
 {
 const ASSET='https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/';
 const T={
-  card:{nm:'Custom card',base:25,h:3,p:5,x:10,xl:'Colored outline instead of black (+$10)',inc:'3 humans, 5 Pokémon, detailed background',img:'card.jpg',sketch:true},
-  pfp:{nm:'Profile picture',base:10,h:1,p:3,inc:'1 human, 3 Pokémon, patterned background',img:'pfp.jpg'},
-  key:{nm:'Keychain art',base:10,h:1,p:1,fixH:true,inc:'1 human, 1 Pokémon, template pose',img:'key.jpg',contain:true},
-  poko:{nm:'Pokopia character',base:10,h:1,p:0,x:3,xl:'Change clothes (+$3)',inc:'Default template with 1 character',isNew:true}
+  card:{nm:'Custom card',base:25,h:3,p:5,x:10,xl:'Colored outline instead of black (+$10)',inc:'3 humans, 5 Pokémon, detailed background',img:'work/forest-s.jpg',sketch:true},
+  pfp:{nm:'Profile picture',base:10,h:1,p:3,inc:'1 human, 3 Pokémon, patterned background',img:'work/pfp-gems-s.jpg'},
+  key:{nm:'Keychain art',base:10,h:1,p:1,fixH:true,inc:'1 human, 1 Pokémon, template pose',img:'work/key-plush-s.jpg'},
+  poko:{nm:'Pokopia character',base:10,h:1,p:0,x:3,xl:'Change clothes (+$3)',inc:'Default template with 1 character',isNew:true,img:'work/pokopia-s.jpg'}
 };
 const $=id=>document.getElementById(id);
 const gs=window.google&&google.script&&google.script.run;
@@ -566,7 +566,7 @@ tick();setInterval(tick,30000);
 
 // portfolio
 const CATS=[['all','All'],['card','Custom cards'],['pfp','Profile pictures'],['key','Keychains'],['poko','Pokopia']];
-const WORKS=[{"c": "card", "t": "Custom card", "f": "card.jpg"}, {"c": "pfp", "t": "Profile picture", "f": "pfp.jpg"}, {"c": "key", "t": "Keychain art", "f": "key.jpg"}];
+const WORKS=[{"c": "card", "t": "Cherry blossom forest", "f": "work/forest.jpg", "s": "work/forest-s.jpg"}, {"c": "pfp", "t": "Ribbons and Psyduck", "f": "work/pfp-ribbons.jpg", "s": "work/pfp-ribbons-s.jpg"}, {"c": "key", "t": "Kimono keychain pair", "f": "work/key-kimono.jpg", "s": "work/key-kimono-s.jpg"}, {"c": "card", "t": "Autumn picnic", "f": "work/picnic.jpg", "s": "work/picnic-s.jpg"}, {"c": "pfp", "t": "Gems and Mimikyu", "f": "work/pfp-gems.jpg", "s": "work/pfp-gems-s.jpg"}, {"c": "poko", "t": "Pokopia character", "f": "work/pokopia.jpg", "s": "work/pokopia-s.jpg"}, {"c": "card", "t": "Stained glass", "f": "work/stained-glass.jpg", "s": "work/stained-glass-s.jpg"}, {"c": "key", "t": "Plush keychain set", "f": "work/key-plush.jpg", "s": "work/key-plush-s.jpg"}, {"c": "pfp", "t": "Gothic friends", "f": "work/pfp-gothic.jpg", "s": "work/pfp-gothic-s.jpg"}, {"c": "card", "t": "Wisteria prom", "f": "work/prom.jpg", "s": "work/prom-s.jpg"}, {"c": "key", "t": "Espurr sticker", "f": "work/key-espurr.jpg", "s": "work/key-espurr-s.jpg"}, {"c": "card", "t": "Agility day", "f": "work/agility.jpg", "s": "work/agility-s.jpg"}, {"c": "card", "t": "Moonlit adventure", "f": "work/moonlit.jpg", "s": "work/moonlit-s.jpg"}];
 let cat='all';
 const drawWorks=()=>{const list=WORKS.filter(w=>cat==='all'||w.c===cat);
   $('grid').innerHTML=list.length?list.map(w=>`<button type="button" data-full="${ASSET+esc(w.f)}" data-cap="${esc(w.t)}"><img loading="lazy" src="${ASSET+esc(w.s||w.f)}" alt="${esc(w.t)}"><span>${esc(w.t)}</span></button>`).join(''):'<p class="pf-empty">More pieces coming soon.</p>';
