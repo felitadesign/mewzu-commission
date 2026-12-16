@@ -23,12 +23,14 @@
 <meta name="twitter:title" content="MEWZU · Custom Pokémon art commissions">
 <meta name="twitter:description" content="Custom Pokémon cards, profile pictures, keychains and Pokopia characters, hand-drawn just for you.">
 <meta name="twitter:image" content="https://commission.mewzu.com/assets/og.jpg">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfessionalService", "name": "MEWZU Commissions", "url": "https://commission.mewzu.com/", "image": "https://commission.mewzu.com/assets/og.jpg", "logo": "https://commission.mewzu.com/assets/favicon-180.png", "description": "Hand-drawn custom Pokémon art commissions: trading card style illustrations, profile pictures, keychain art and Pokopia characters by Indonesian illustrator MEWZU.", "areaServed": "Worldwide", "address": {"@type": "PostalAddress", "addressCountry": "ID"}, "priceRange": "$10 to $25+", "sameAs": ["https://ko-fi.com/mewzu"], "makesOffer": [{"@type": "Offer", "name": "Custom Pokémon card illustration", "price": "25", "priceCurrency": "USD", "description": "Up to 3 humans and 5 Pokémon with a detailed background"}, {"@type": "Offer", "name": "Pokémon profile picture", "price": "10", "priceCurrency": "USD", "description": "1 human and 3 Pokémon on a patterned background"}, {"@type": "Offer", "name": "Pokémon keychain art", "price": "10", "priceCurrency": "USD", "description": "1 human and 1 Pokémon in a template pose"}, {"@type": "Offer", "name": "Pokopia character", "price": "10", "priceCurrency": "USD", "description": "Default template with 1 character"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfessionalService", "name": "MEWZU Commissions", "url": "https://commission.mewzu.com/", "image": "https://commission.mewzu.com/assets/og.jpg", "logo": "https://commission.mewzu.com/assets/icon-512.png", "description": "Hand-drawn custom Pokémon art commissions: trading card style illustrations, profile pictures, keychain art and Pokopia characters by Indonesian illustrator MEWZU.", "areaServed": "Worldwide", "address": {"@type": "PostalAddress", "addressCountry": "ID"}, "priceRange": "$10 to $25+", "openingHours": "Mo-Fr", "sameAs": ["https://ko-fi.com/mewzu"], "makesOffer": [{"@type": "Offer", "name": "Custom Pokémon card illustration", "price": "25", "priceCurrency": "USD", "description": "Up to 3 humans and 5 Pokémon with a detailed background"}, {"@type": "Offer", "name": "Pokémon profile picture", "price": "10", "priceCurrency": "USD", "description": "1 human and 3 Pokémon on a patterned background"}, {"@type": "Offer", "name": "Pokémon keychain art", "price": "10", "priceCurrency": "USD", "description": "1 human and 1 Pokémon in a template pose"}, {"@type": "Offer", "name": "Pokopia character", "price": "10", "priceCurrency": "USD", "description": "Default template with 1 character"}]}</script>
 <meta name="claude:search" content="An illustrator's commission website with a portfolio gallery, prices, a step-by-step order builder with live pricing and reference photo upload, payment links with an order number, terms, and order status lookup. Sketchbook look with dotted paper, hand-lettered headings, polaroid-style artwork and chunky outlined buttons, like an artist's portfolio and commission shop.">
-<link rel="icon" type="image/png" sizes="32x32" href="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/favicon-32.png">
-<link rel="icon" type="image/png" sizes="64x64" href="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/favicon-64.png">
-<link rel="apple-touch-icon" href="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/favicon-180.png">
-<meta name="theme-color" content="#e0607e">
+<link rel="icon" href="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/icon-192.png">
+<link rel="apple-touch-icon" href="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/icon-180.png">
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191315" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@500;700;800&family=Caveat:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -261,19 +263,87 @@ input[type=text],input[type=email],input[type=date],textarea,select{border:2px s
 footer{font-size:16px}footer .ty{display:block;font:700 26px Caveat,cursive;color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.grid button{transform:none!important}}
 .board img,.type .pic{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none;pointer-events:none}
+/* ---- v3: slots, services, extras, queue, mobile ---- */
+nav .logo img{height:44px}
+.slot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:16px}
+.slot .open{margin:0}
+.meter{display:flex;gap:5px}
+.meter i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);background:var(--paper)}
+.meter i.on{background:var(--rose)}
+.slot small{flex-basis:100%;color:var(--soft);font-size:14px}
+.open.full i{background:#e0a040;box-shadow:0 0 0 4px rgba(224,160,64,.2)}
+.svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:22px}
+.svc article{background:var(--paper);border:2.5px solid var(--ink);border-radius:18px 26px 16px 24px;box-shadow:4px 4px 0 var(--ink);padding:12px 12px 18px;display:flex;flex-direction:column;gap:8px}
+.svc .ph{display:grid;grid-template-columns:1fr 1fr;gap:6px;border-radius:10px;overflow:hidden}
+.svc .ph img{width:100%;aspect-ratio:1;object-fit:cover;background:#fff;-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none;pointer-events:none}
+.svc .ph img.ct{object-fit:contain}
+.svc .ph img:only-child{grid-column:1/-1;aspect-ratio:16/10}
+.svc h3{font-size:22px;margin-top:4px}
+.svc .from{font:800 15px Nunito,sans-serif;color:var(--soft)}.svc .from b{font:800 30px 'Shantell Sans',sans-serif;color:var(--rose2)}
+.svc dl{margin:0;display:grid;gap:6px;font-size:15px}
+.svc dt{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--soft)}
+.svc dd{margin:0 0 4px}
+.extras{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin-top:26px}
+.extras div{border:2px dashed var(--ink);border-radius:16px;padding:16px 18px;background:var(--paper)}
+.extras b{font:800 22px 'Shantell Sans',sans-serif;color:var(--rose2)}
+.extras p{margin:4px 0 0;font-size:15px;color:var(--soft)}
+.dd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:26px}
+.dd div{border-radius:16px;padding:16px 18px;background:var(--blush)}
+.dd ul{margin:6px 0 0;padding-left:20px;font-size:15.5px}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:22px}
+.slots div{background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:14px 16px}
+.slots h3{font-size:19px}.slots p{margin:4px 0 0;font-size:15px;color:var(--soft)}
+.toggle.off{opacity:.55;cursor:not-allowed}
+.toggle small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.qline{display:inline-block;background:var(--blush);border-radius:12px;padding:8px 14px;font-weight:700;margin:4px 0 12px}
+.mtot{display:none;font-weight:800;align-self:center}
+@media(max-width:880px){
+  .sum{position:static}
+  .mtot{display:block}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  .band{padding-block:40px;padding-inline:16px}
+  nav{padding:10px 16px;gap:4px 14px}
+  nav .logo img{height:38px}
+  h1{font-size:clamp(34px,10vw,44px)}
+  h2{font-size:clamp(28px,8.5vw,36px)}
+  .hero .lead{margin:14px 0 20px}
+  .acts .btn{flex:1 1 100%}
+  .board{height:300px;margin-top:8px}
+  .p1{width:50%}.p2{width:42%}.p3{width:34%}
+  .builder{padding:16px 14px;border-radius:20px;box-shadow:4px 4px 0 var(--ink)}
+  .prog{gap:6px;justify-content:space-between;margin-bottom:18px}
+  .prog li span{display:none}
+  .prog li.on span{display:inline}
+  .types{grid-template-columns:1fr 1fr;gap:10px}
+  .type{padding:8px 8px 12px}
+  .type .pic{height:110px}
+  .type .nm{font-size:16px}.type .inc{font-size:13px}
+  .type .new{top:12px;left:12px}
+  .step h3{font-size:22px}
+  .nav2{margin-top:18px;padding-top:14px;border-top:2px dashed var(--line);flex-wrap:nowrap;align-items:center}
+  .nav2 .btn{min-height:46px;padding:8px 18px}
+  .sum{padding:16px}.sum .tot b{font-size:32px}
+  .fin .oid{font-size:36px}
+  .tl div{grid-template-columns:1fr}
+  .svc article{box-shadow:3px 3px 0 var(--ink)}
+  .menu>div,.svc article{border-radius:16px}
+  dialog .x{top:8px;right:8px}
+}
 </style>
 </head>
 <body>
 
 <nav>
-  <a class="logo" href="#top"><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/logo-mark.png" alt="MEWZU logo" width="38" height="38">MEWZU</a>
-  <a href="https://commission.mewzu.com/portfolio.html">Portfolio</a><a class="hide-s" href="#how">How it works</a><a class="hide-s" href="#track">Track order</a><a class="cta" href="#order">Order</a>
+  <a class="logo" href="#top"><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/logo-full.png" alt="MEWZU" width="50" height="44"></a>
+  <a href="https://commission.mewzu.com/portfolio.html">Portfolio</a><a class="hide-s" href="#prices">Prices</a><a class="hide-s" href="#how">How it works</a><a class="hide-s" href="#track">Track order</a><a class="cta" href="#order">Order</a>
 </nav>
 
 <header class="hero band" id="top">
   <div class="wrap">
     <div>
-      <span class="open"><i></i>Commissions open</span>
+      <div class="slot" id="slot"><span class="open" id="slotTxt"><i></i>Commissions open</span><span class="meter" id="meter" aria-hidden="true"></span><small id="slotNote">I take 10 commissions a month, first come, first served.</small></div>
       <h1>Pokémon art, drawn <em>just for you</em></h1>
       <p class="lead">Custom cards, profile pictures, keychain art and Pokopia characters, hand-drawn in Indonesia. Pick a style, see your price right away, and send everything in one go.</p>
       <div class="acts"><a class="btn rose" href="#order">Start your commission</a><a class="btn ghost" href="https://commission.mewzu.com/portfolio.html">See my work</a></div>
@@ -281,8 +351,8 @@ footer{font-size:16px}footer .ty{display:block;font:700 26px Caveat,cursive;colo
     </div>
     <div class="board" aria-label="Sample commissions">
       <figure class="pin p1"><img alt="Card art of Pokémon in a cherry blossom forest" src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/forest-s.jpg"><figcaption>Custom card</figcaption></figure>
-      <figure class="pin p2"><img alt="Round profile picture with Psyduck and Jigglypuff" src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/pfp-ribbons-s.jpg"><figcaption>Profile picture</figcaption></figure>
-      <figure class="pin p3"><img alt="Keychain art of a girl in a black shirt" src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/key-nadine-s.jpg"><figcaption>Keychain</figcaption></figure>
+      <figure class="pin p2"><img alt="Round profile picture of a man with Spheal, Machamp and Ceruledge" src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/pfp-j-s.jpg"><figcaption>Profile picture</figcaption></figure>
+      <figure class="pin p3"><img alt="Keychain art of a man in glasses and a red shirt" src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/key-tu-s.jpg"><figcaption>Keychain</figcaption></figure>
       <svg class="doodle d1" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4l6 18 18 6-18 6-6 18-6-18-18-6 18-6z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
       <svg class="doodle d2" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 52C8 38 4 22 14 14s16 2 16 10c0-8 6-18 16-10s6 24-16 38z" fill="currentColor" opacity=".85"/></svg>
     </div>
@@ -293,12 +363,44 @@ footer{font-size:16px}footer .ty{display:block;font:700 26px Caveat,cursive;colo
 <section class="band" id="prices">
   <div class="wrap">
     <p class="kick">Prices</p><h2>What you can order</h2>
-    <p class="sub" style="margin:10px 0 24px">Digital files for personal use. All prices in USD.</p>
-    <div class="menu">
-      <div><h3>Custom card</h3><b>$25</b><p>3 humans and 5 Pokémon, detailed background, free border request. +$5 per extra human, +$3 per extra Pokémon, +$10 colored outline.</p></div>
-      <div><h3>Profile picture</h3><b>$10</b><p>1 human and 3 Pokémon on a patterned background. +$5 per extra human, +$3 per extra Pokémon.</p></div>
-      <div><h3>Keychain art</h3><b>$10</b><p>1 human and 1 Pokémon in a template pose. +$3 per extra Pokémon.</p></div>
-      <div><h3>Pokopia character</h3><b>$10</b><p>Default template with 1 character. +$5 per extra character, +$3 per Pokémon, +$3 to change clothes.</p></div>
+    <p class="sub" style="margin:10px 0 24px">All digital, all in USD. Every piece comes as high-resolution JPEG and PNG files.</p>
+    <div class="svc">
+      <article>
+        <div class="ph"><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/forest-s.jpg" alt="Custom card sample: Pokémon in a cherry blossom forest" draggable="false"></div>
+        <h3>Custom card</h3><div class="from">from <b>$25</b></div>
+        <dl><dt>Includes</dt><dd>3 humans, 5 Pokémon, detailed background, black outline, free border color or template request</dd>
+        <dt>Add-ons</dt><dd>+$5 per extra human, +$3 per extra Pokémon, +$10 colored outline</dd>
+        <dt>You get</dt><dd>The full art plus the card template version, JPEG and PNG, high resolution. 1 or 2 sketch options to approve first.</dd></dl>
+      </article>
+      <article>
+        <div class="ph"><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/pfp-k-s.jpg" alt="Profile picture sample with Espurr, Psyduck and Mimikyu" draggable="false"><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/pfp-joel-s.jpg" alt="Profile picture sample in black and grey with Gothita" draggable="false"></div>
+        <h3>Profile picture</h3><div class="from">from <b>$10</b></div>
+        <dl><dt>Includes</dt><dd>1 human, 3 Pokémon, patterned background</dd>
+        <dt>Add-ons</dt><dd>+$5 per extra human, +$3 per extra Pokémon</dd>
+        <dt>You get</dt><dd>Square full art, JPEG and PNG, high resolution</dd></dl>
+      </article>
+      <article>
+        <div class="ph"><img class="ct" src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/key-samantha-s.jpg" alt="Keychain art sample of a woman in a kimono" draggable="false"><img class="ct" src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/key-gothita-s.jpg" alt="Keychain art sample of Gothita in a dress" draggable="false"></div>
+        <h3>Keychain art</h3><div class="from">from <b>$10</b></div>
+        <dl><dt>Includes</dt><dd>1 human and 1 Pokémon in my keychain template pose</dd>
+        <dt>Add-ons</dt><dd>+$3 per extra Pokémon</dd>
+        <dt>You get</dt><dd>Print-ready art on a clean background, JPEG and PNG, high resolution</dd></dl>
+      </article>
+      <article>
+        <div class="ph"><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/poko-lexie-s.jpg" alt="Pokopia character sample of a girl with Sylveon" draggable="false"></div>
+        <h3>Pokopia character</h3><div class="from">from <b>$10</b></div>
+        <dl><dt>Includes</dt><dd>Default template with 1 character</dd>
+        <dt>Add-ons</dt><dd>+$5 per extra character, +$3 per Pokémon, +$3 to change clothes</dd>
+        <dt>You get</dt><dd>Full art, JPEG and PNG, high resolution</dd></dl>
+      </article>
+    </div>
+    <div class="extras">
+      <div><b>Rush +50%</b><p>Jump to the front of my queue. Finished within 5 business days. Only while this month still has a free spot.</p></div>
+      <div><b>Commercial use ×2</b><p>For merch, shops, streams or business use. The price is doubled (for example a $25 card becomes $50).</p></div>
+    </div>
+    <div class="dd">
+      <div><h3>Happy to draw</h3><ul><li>You, your family, friends and pets</li><li>Any Pokémon, including Shiny and regional forms</li><li>Your trainer or Pokopia characters</li></ul></div>
+      <div><h3>Not taking</h3><ul><li>NSFW or gore</li><li>Hateful content</li></ul></div>
     </div>
   </div>
 </section>
@@ -309,14 +411,14 @@ footer{font-size:16px}footer .ty{display:block;font:700 26px Caveat,cursive;colo
     <p class="sub" style="margin:10px 0 24px">Five quick steps. Your answers are saved on this device while you fill them in.</p>
     <div class="builder">
       <ol class="prog" id="prog">
-        <li><b>1</b>Choose</li><li><b>2</b>Customize</li><li><b>3</b>References</li><li><b>4</b>About you</li><li><b>5</b>Pay</li>
+        <li><b>1</b><span>Choose</span></li><li><b>2</b><span>Customize</span></li><li><b>3</b><span>References</span></li><li><b>4</b><span>About you</span></li><li><b>5</b><span>Pay</span></li>
       </ol>
       <div class="bgrid" id="bgrid">
         <form id="wiz" novalidate>
           <!-- step 1 -->
           <div class="step on" data-s="1">
             <h3>What would you like?</h3>
-            <p class="note">All commissions are digital files for personal use.</p>
+            <p class="note">All commissions are digital: high-resolution JPEG and PNG files.</p>
             <div class="types" id="types"></div>
           </div>
 
@@ -356,6 +458,10 @@ footer{font-size:16px}footer .ty{display:block;font:700 26px Caveat,cursive;colo
               <label><input type="checkbox" name="vibe" value="Vibrant and bright"><span>Vibrant and bright</span></label>
               <label><input type="checkbox" name="vibe" value="Dark and moody"><span>Dark and moody</span></label>
               <label><input type="checkbox" name="vibe" value="You choose"><span>You choose!</span></label></div></div>
+            <div class="f"><span class="lb">Extras <small>Optional</small></span>
+              <label class="toggle" for="commercial"><input type="checkbox" id="commercial" name="commercial"><span>Commercial use (price ×2)<small>For merch, shops, streams or business use.</small></span></label>
+              <label class="toggle" id="rushBox" for="rush"><input type="checkbox" id="rush" name="rush"><span>Rush (+50%)<small id="rushNote">Front of the queue, finished within 5 business days.</small></span></label>
+            </div>
           </div>
 
           <!-- step 3 -->
@@ -389,7 +495,7 @@ footer{font-size:16px}footer .ty{display:block;font:700 26px Caveat,cursive;colo
               <label><input type="radio" name="pay" value="Ko-fi"><span>Ko-fi</span></label></div></div>
             <div class="f"><label for="other">Anything else? <small>Optional</small></label><textarea id="other" name="other"></textarea></div>
             <div class="hp" aria-hidden="true"><label for="website">Website</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
-            <label class="toggle" for="agree"><input type="checkbox" id="agree" name="agree"><span>I've read the <a href="#terms">terms</a>: full payment before I start, personal use only, and the refund policy.</span></label>
+            <label class="toggle" for="agree"><input type="checkbox" id="agree" name="agree"><span>I've read the <a href="#terms">terms</a>: full payment before I start, personal use unless I chose commercial, and the refund policy.</span></label>
           </div>
 
           <!-- step 5 -->
@@ -397,6 +503,7 @@ footer{font-size:16px}footer .ty{display:block;font:700 26px Caveat,cursive;colo
             <div class="fin">
               <h3>Thank you! Your request is in.</h3>
               <div class="oid" id="oid">MZ-0000</div>
+              <div><span class="qline" id="qLine" hidden></span></div>
               <p>Please pay <b id="dTot">$0</b> to confirm your spot, and include your order number.</p>
               <div class="pay">
                 <a id="payPP" href="https://paypal.me/highschool31" target="_blank" rel="noopener"><b>Pay with PayPal</b><span>Amount is filled in for you. Add your order number in the note.</span></a>
@@ -411,6 +518,7 @@ footer{font-size:16px}footer .ty{display:block;font:700 26px Caveat,cursive;colo
           <p class="err" id="err" role="alert"></p>
           <div class="nav2" id="nav2">
             <button type="button" class="btn ghost" id="back">Back</button>
+            <span class="mtot" id="mTot"></span>
             <button type="button" class="btn rose" id="next">Next</button>
           </div>
         </form>
@@ -419,7 +527,7 @@ footer{font-size:16px}footer .ty{display:block;font:700 26px Caveat,cursive;colo
           <div class="ty" id="sTy">Choose a commission</div>
           <ul id="sLines"></ul>
           <div class="tot"><span>Total</span><b id="sTot">$0</b></div>
-          <p>Prices in USD. I'll confirm in chat if anything changes.</p>
+          <p id="sMonth"></p><p>Prices in USD. I'll confirm in chat if anything changes.</p>
         </aside>
       </div>
     </div>
@@ -436,13 +544,19 @@ footer{font-size:16px}footer .ty{display:block;font:700 26px Caveat,cursive;colo
         <div><span>Revision and coloring</span><i class="r" style="min-width:60%">4 to 6 business days</i></div>
       </div>
       <p class="note">Business days are Monday to Friday, Indonesia time (GMT+7): 12 hours ahead of US Eastern and 6 to 7 hours ahead of the UK.</p>
+      <div class="slots">
+        <div><h3>10 spots a month</h3><p>So every piece gets proper time.</p></div>
+        <div><h3>First come, first served</h3><p>I work in order number order. Rush orders go first.</p></div>
+        <div><h3>Month full?</h3><p>Your order is booked for the next month with free spots. You see the month before you send.</p></div>
+        <div><h3>Know your place</h3><p>Your email and <a href="#track">Track my order</a> show your place in line.</p></div>
+      </div>
     </div>
     <ol class="steps">
-      <li><b>1</b><h3>Order here</h3><p>Build your commission above and send your references.</p></li>
-      <li><b>2</b><h3>Pay in full</h3><p>Via PayPal or Ko-fi with your order number. I start once it arrives.</p></li>
+      <li><b>1</b><h3>Order here</h3><p>Build your commission above and send your references. You get an order number and your place in line.</p></li>
+      <li><b>2</b><h3>Pay in full</h3><p>Via PayPal or Ko-fi with your order number. Unpaid orders hold their spot for 3 days.</p></li>
       <li><b>3</b><h3>Sketch</h3><p>Custom cards get 1 or 2 sketch options to approve. Profile pictures, keychains and Pokopia skip this.</p></li>
       <li><b>4</b><h3>Coloring</h3><p>I color and render the approved piece.</p></li>
-      <li><b>5</b><h3>Delivery</h3><p>High-resolution files arrive through a private Google Drive link.</p></li>
+      <li><b>5</b><h3>Delivery</h3><p>High-resolution JPEG and PNG files (cards: full art plus card template) through a private Google Drive link.</p></li>
     </ol>
   </div>
 </section>
@@ -453,7 +567,10 @@ footer{font-size:16px}footer .ty{display:block;font:700 26px Caveat,cursive;colo
     <div class="pol">
       <div><h3>Payment</h3><p>Full payment is required upfront through PayPal or Ko-fi.</p></div>
       <div><h3>Revisions</h3><p>Up to 2 minor revisions during sketching and coloring. Major overhauls, or changes after approval or delivery, have an extra fee.</p></div>
-      <div><h3>Usage rights</h3><p>Personal use only. Commercial use, redistribution and merchandise need my agreement beforehand.</p></div>
+      <div><h3>Usage rights</h3><p>Personal use is included. Commercial use (merch, shops, streams, business) costs double the price, chosen when you order. Reselling or redistributing the art itself still needs my agreement.</p></div>
+      <div><h3>Rush</h3><p>+50% of the total. Your order goes to the front of the queue and is finished within 5 business days. Only available while this month has a free spot.</p></div>
+      <div><h3>Slots and queue</h3><p>10 commissions a month, first come, first served. When a month is full, new orders are booked for the next month. An unpaid order holds its spot for 3 days.</p></div>
+      <div><h3>Sharing</h3><p>I may share the finished piece in my portfolio with a watermark. Tell me in the order if you'd like it kept private.</p></div>
       <div><h3>Refunds</h3><p>Payments are non-refundable, unless I fail to deliver within 3 weeks without any notice or communication.</p></div>
     </div>
   </div>
@@ -474,16 +591,16 @@ footer{font-size:16px}footer .ty{display:block;font:700 26px Caveat,cursive;colo
   </div>
 </section>
 
-<footer class="band"><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/logo-mark.png" alt="">Questions? Message me on Instagram or Facebook.<span class="ty">thank you for supporting my art ♡</span></footer>
+<footer class="band"><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/logo-full.png" alt="">Questions? Message me on Instagram or Facebook.<span class="ty">thank you for supporting my art ♡</span></footer>
 
 <script>
 {
 const ASSET='https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/';
 const T={
   card:{nm:'Custom card',base:25,h:3,p:5,x:10,xl:'Colored outline instead of black (+$10)',inc:'3 humans, 5 Pokémon, detailed background',img:'work/forest-s.jpg',sketch:true},
-  pfp:{nm:'Profile picture',base:10,h:1,p:3,inc:'1 human, 3 Pokémon, patterned background',img:'work/pfp-gems-s.jpg'},
-  key:{nm:'Keychain art',base:10,h:1,p:1,fixH:true,inc:'1 human, 1 Pokémon, template pose',img:'work/key-nadine-s.jpg',contain:true},
-  poko:{nm:'Pokopia character',base:10,h:1,p:0,x:3,xl:'Change clothes (+$3)',inc:'Default template with 1 character',isNew:true,img:'work/pokopia-s.jpg'}
+  pfp:{nm:'Profile picture',base:10,h:1,p:3,inc:'1 human, 3 Pokémon, patterned background',img:'work/pfp-j-s.jpg'},
+  key:{nm:'Keychain art',base:10,h:1,p:1,fixH:true,inc:'1 human, 1 Pokémon, template pose',img:'work/key-tu-s.jpg',contain:true},
+  poko:{nm:'Pokopia character',base:10,h:1,p:0,x:3,xl:'Change clothes (+$3)',inc:'Default template with 1 character',isNew:true,img:'work/poko-lexie-s.jpg'}
 };
 const $=id=>document.getElementById(id);
 const gs=window.google&&google.script&&google.script.run;
@@ -494,7 +611,8 @@ const call=(fn,args,ok,fail)=>{
   fetch(API_URL,{method:'POST',body:JSON.stringify({action:fn,args})}).then(r=>r.text()).then(t=>{try{return JSON.parse(t)}catch(e){throw new Error('the order system is being updated')}})
     .then(r=>r.ok?ok(r.data):fail(new Error(r.error||'Request failed'))).catch(fail)};
 const KEY='mewzu-order-draft';
-let S={type:'',h:1,p:0},files=[],step=1,sent=null;
+let S={type:'',h:1,p:0},files=[],step=1,sent=null,SL=null;
+const money=n=>'$'+(Math.round(n*100)%100?(Math.round(n*100)/100).toFixed(2):Math.round(n));
 const wiz=$('wiz');
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -509,12 +627,15 @@ const price=()=>{const t=T[S.type];if(!t)return{lines:[],tot:0};
   if(eh)L.push([`${eh} extra character${eh>1?'s':''}`,eh*5]);
   if(ep)L.push([`${ep} ${t.p?'extra ':''}Pokémon`,ep*3]);
   if(t.x&&S.extra)L.push([t.x===10?'Colored outline':'Change clothes',t.x]);
-  return{lines:L,tot:L.reduce((a,l)=>a+l[1],0)}};
+  let tot=L.reduce((a,l)=>a+l[1],0);
+  if(S.commercial){L.push(['Commercial use (×2)',tot]);tot*=2}
+  if(S.rush&&!(SL&&!SL.rushOk)){const r=Math.round(tot*50)/100;L.push(['Rush (+50%)',r]);tot+=r}
+  return{lines:L,tot:Math.round(tot*100)/100}};
 
 const val=n=>{const els=wiz.elements[n];if(!els)return'';
   if(els instanceof RadioNodeList||els.length>1&&els[0]&&els[0].type){const a=[...els].filter(e=>e.checked).map(e=>e.value);return els[0].type==='checkbox'?a:(a[0]||'')}
   return els.type==='checkbox'?els.checked:els.value};
-const FIELDS=['pw','extra','concept','idea','persona','title','ctext','border','bg','pose','outfit','vibe','describe','date','name','email','chat','handle','country','pay','other','agree'];
+const FIELDS=['pw','extra','commercial','rush','concept','idea','persona','title','ctext','border','bg','pose','outfit','vibe','describe','date','name','email','chat','handle','country','pay','other','agree'];
 const collect=()=>{for(const f of FIELDS)S[f]=val(f)};
 const restore=()=>{for(const f of FIELDS){const v=S[f],els=wiz.elements[f];if(v==null||!els)continue;
   if(els.length>1&&els[0].type){for(const e of els)e.checked=Array.isArray(v)?v.includes(e.value):e.value===v}
@@ -536,8 +657,14 @@ const render=()=>{
   }
   const pr=price();
   $('sTy').textContent=t?t.nm:'Choose a commission';
-  $('sLines').innerHTML=pr.lines.map(l=>`<li><span>${esc(l[0])}</span><span>$${l[1]}</span></li>`).join('');
-  $('sTot').textContent='$'+pr.tot;
+  $('sLines').innerHTML=pr.lines.map(l=>`<li><span>${esc(l[0])}</span><span>${money(l[1])}</span></li>`).join('');
+  $('sTot').textContent=money(pr.tot);
+  $('mTot').textContent=t?'Total '+money(pr.tot):'';
+  const rushOff=!!(SL&&!SL.rushOk);
+  $('rush').disabled=rushOff;$('rushBox').classList.toggle('off',rushOff);
+  if(rushOff){$('rush').checked=false;S.rush=false}
+  $('rushNote').textContent=rushOff?`Paused: ${SL.month} is fully booked.`:'Front of the queue, finished within 5 business days.';
+  $('sMonth').textContent=SL?(SL.openMonth===SL.month?`Booking for ${SL.month}: ${SL.openLeft} of ${SL.slots} spots left.`:`${SL.month} is full. Your order will be booked for ${SL.openMonth}.`):'';
   for(const d of document.querySelectorAll('.step'))d.classList.toggle('on',+d.dataset.s===step);
   [...$('prog').children].forEach((li,i)=>{li.className=i+1===step?'on':i+1<step?'done':''});
   $('back').style.visibility=step>1&&step<5?'visible':'hidden';
@@ -559,10 +686,11 @@ const check=()=>{const t=T[S.type];
 const go=n=>{step=n;$('err').textContent='';render();$('order').scrollIntoView({block:'start'})};
 
 const finish=r=>{sent=r;
-  $('oid').textContent=r.id;$('dTot').textContent='$'+r.price;
+  $('oid').textContent=r.id;$('dTot').textContent=money(r.price);
+  const q=$('qLine');if(r.month){q.hidden=false;q.textContent=(r.position?`You're #${r.position} in line`:'Booked')+` · ${r.isNow===false?'scheduled for '+r.month:r.month}`}else q.hidden=true;
   $('payPP').href='https://paypal.me/highschool31/'+encodeURIComponent(r.price)+'USD';
   $('kofiNote').textContent='Write '+r.id+' in the Ko-fi message so I can match it.';
-  $('dDue').textContent=r.finalDue?`Once paid, I aim to finish by ${r.finalDue}${r.sketchDue?`, with your sketch by ${r.sketchDue}`:''}.`:'I\'ll start as soon as your payment arrives.';
+  $('dDue').textContent=r.finalDue?`${r.isNow===false?`This month is full, so I'll start on ${r.startDate}. `:''}Once paid, I aim to finish by ${r.finalDue}${r.sketchDue?`, with your sketch by ${r.sketchDue}`:''}.`:'I\'ll start as soon as your payment arrives.';
   if(r.preview)$('dNote').textContent='This is a preview, so nothing was sent. On the live site your order is saved to the tracker.';
   try{localStorage.removeItem(KEY)}catch(e){}
   go(5)};
@@ -574,7 +702,7 @@ $('next').addEventListener('click',()=>{collect();const e=check();if(e){$('err')
   const b=$('next');b.disabled=true;b.textContent='Sending...';
   const fail=err=>{b.disabled=false;b.textContent='Send my request';$('err').textContent='Sorry, that didn\'t go through: '+(err&&err.message||err)+'. Please try again, or message me directly.'};
   if(live)call('submitOrder',[payload],r=>{b.disabled=false;finish(r)},fail);
-  else setTimeout(()=>{b.disabled=false;finish({id:'MZ-0001',price:pr.tot,sketchDue:S.type==='card'?'Tue 22 Dec':'',finalDue:'Wed 30 Dec',preview:true})},500);
+  else setTimeout(()=>{b.disabled=false;finish({id:'MZ-0001',price:pr.tot,sketchDue:S.type==='card'?'Tue 22 Dec':'',finalDue:'Wed 30 Dec',month:'December 2026',isNow:true,position:4,preview:true})},500);
 });
 $('back').addEventListener('click',()=>{collect();save();go(step-1)});
 $('again').addEventListener('click',()=>{S={type:'',h:1,p:0};files=[];wiz.reset();$('thumbs').innerHTML='';go(1)});
@@ -612,13 +740,27 @@ const showTrack=r=>{const box=$('tRes');
   if(!r){box.innerHTML='<p>I couldn\'t find that order. Check the number and email, or message me.</p>';return}
   let idx=STAGES.indexOf(r.status==='New'?'Waiting for payment':r.status);
   if(r.payment==='Paid'&&idx<1)idx=1;
-  box.innerHTML=`<h3>${esc(r.id)} · ${esc(r.commission)}</h3><p class="note">${r.status==='Cancelled'?'This order was cancelled.':r.finalDue?'Estimated finish: '+esc(r.finalDue):''}</p>`+
+  const place=r.position?`<span class="qline">${r.ahead?`#${r.position} in line, ${r.ahead} order${r.ahead>1?'s':''} ahead of you`:'You\'re next in line'}${r.month?' · '+esc(r.month):''}</span>`:'';
+  box.innerHTML=`<h3>${esc(r.id)} · ${esc(r.commission)}</h3>${place}<p class="note">${r.status==='Cancelled'?'This order was cancelled.':r.finalDue?'Estimated finish: '+esc(r.finalDue):''}</p>`+
    `<ol class="stages">${STAGES.map((s,i)=>`<li class="${i<=idx?'ok':''}${i===idx?' now':''}"><i></i>${s}</li>`).join('')}</ol>`};
 $('tGo').addEventListener('click',()=>{const id=$('tId').value.trim().toUpperCase(),em=$('tEmail').value.trim();
   if(!id||!em){$('tRes').innerHTML='<p>Please enter both your order number and email.</p>';return}
   $('tRes').innerHTML='<p class="note">Checking...</p>';
   if(live)call('trackOrder',[id,em],showTrack,()=>{$('tRes').innerHTML='<p>Something went wrong. Please try again later.</p>'});
-  else showTrack({id:id,commission:'Custom card',status:'Sketching',payment:'Paid',finalDue:'Wed 30 Dec'})});
+  else showTrack({id:id,commission:'Custom card',status:'Sketching',payment:'Paid',finalDue:'Wed 30 Dec',month:'December 2026',position:3,ahead:2})});
+
+// monthly slots
+const showSlots=r=>{if(!r)return;SL=r;
+  const full=r.left<=0;
+  $('slotTxt').innerHTML=`<i></i>${full?`${esc(r.month)} is full`:`Open · ${r.left} of ${r.slots} spots left for ${esc(r.month)}`}`;
+  $('slotTxt').classList.toggle('full',full);
+  $('meter').innerHTML=Array.from({length:r.slots},(_,i)=>`<i class="${i<r.slots-r.left?'on':''}"></i>`).join('');
+  $('meter').title=`${r.slots-r.left} of ${r.slots} spots taken`;
+  $('slotNote').textContent=full?`New orders are booked for ${r.openMonth} (${r.openLeft} spots left). First come, first served.`:'I take '+r.slots+' commissions a month, first come, first served.';
+  render()};
+const PREVIEW_SLOTS={slots:10,month:'December 2026',left:3,openMonth:'December 2026',openLeft:3,rushOk:true};
+if(live){try{call('slots',[],showSlots,()=>{})}catch(e){}}
+else showSlots(PREVIEW_SLOTS);
 
 // clock
 const tick=()=>{try{$('clock').textContent="I'm based in Indonesia (GMT+7) and work Monday to Friday. Right now it's "+new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Jakarta',weekday:'long',hour:'numeric',minute:'2-digit'}).format(new Date())+' for me.'}catch(e){}};

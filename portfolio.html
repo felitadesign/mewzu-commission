@@ -24,10 +24,12 @@
 <meta name="twitter:description" content="Custom Pokémon cards, profile pictures, keychains and Pokopia characters, hand-drawn just for you.">
 <meta name="twitter:image" content="https://commission.mewzu.com/assets/og.jpg">
 <meta name="claude:search" content="An illustrator's commission website with a portfolio gallery, prices, a step-by-step order builder with live pricing and reference photo upload, payment links with an order number, terms, and order status lookup. Sketchbook look with dotted paper, hand-lettered headings, polaroid-style artwork and chunky outlined buttons, like an artist's portfolio and commission shop.">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
-<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
-<link rel="apple-touch-icon" href="assets/favicon-180.png">
-<meta name="theme-color" content="#e0607e">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta name="theme-color" content="#fbf6ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191315" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@500;700;800&family=Caveat:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -274,7 +276,7 @@ footer{font-size:16px}footer .ty{display:block;font:700 26px Caveat,cursive;colo
 <body>
 
 <nav>
-  <a class="logo" href="./"><img src="assets/logo-mark.png" alt="MEWZU logo" width="38" height="38">MEWZU</a>
+  <a class="logo" href="./"><img src="assets/logo-full.png" alt="MEWZU" width="50" height="44"></a>
   <a href="portfolio.html" aria-current="page">Portfolio</a><a class="hide-s" href="./#how">How it works</a><a class="hide-s" href="./#track">Track order</a><a class="cta" href="./#order">Order</a>
 </nav>
 
@@ -290,7 +292,7 @@ footer{font-size:16px}footer .ty{display:block;font:700 26px Caveat,cursive;colo
 </main>
 <dialog id="lb"><button class="x" type="button" id="lbX" aria-label="Close">×</button><div class="lbw"><img id="lbImg" alt="" draggable="false"></div></dialog>
 
-<footer class="band"><img src="assets/logo-mark.png" alt="">Questions? Message me on Instagram or Facebook.<span class="ty">thank you for supporting my art ♡</span></footer>
+<footer class="band"><img src="assets/logo-full.png" alt="">Questions? Message me on Instagram or Facebook.<span class="ty">thank you for supporting my art ♡</span></footer>
 
 <script>
 {
@@ -299,7 +301,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CATS=[['all','All'],['card','Custom cards'],['pfp','Profile pictures'],['key','Keychains'],['poko','Pokopia']];
 const KIND={card:'custom Pokémon card',pfp:'Pokémon profile picture',key:'Pokémon keychain art',poko:'Pokopia character'};
-const WORKS=[{"c": "card", "t": "Cherry blossom forest", "f": "work/forest.jpg", "s": "work/forest-s.jpg"}, {"c": "pfp", "t": "Ribbons and Psyduck", "f": "work/pfp-ribbons.jpg", "s": "work/pfp-ribbons-s.jpg"}, {"c": "key", "t": "Nadine keychain", "f": "work/key-nadine.jpg", "s": "work/key-nadine-s.jpg"}, {"c": "card", "t": "Autumn picnic", "f": "work/picnic.jpg", "s": "work/picnic-s.jpg"}, {"c": "pfp", "t": "Gems and Mimikyu", "f": "work/pfp-gems.jpg", "s": "work/pfp-gems-s.jpg"}, {"c": "key", "t": "Oddish keychain", "f": "work/key-oddish.jpg", "s": "work/key-oddish-s.jpg"}, {"c": "poko", "t": "Pokopia character", "f": "work/pokopia.jpg", "s": "work/pokopia-s.jpg"}, {"c": "card", "t": "Stained glass", "f": "work/stained-glass.jpg", "s": "work/stained-glass-s.jpg"}, {"c": "key", "t": "Kimono keychain, Samantha", "f": "work/key-samantha.jpg", "s": "work/key-samantha-s.jpg"}, {"c": "pfp", "t": "Gothic friends", "f": "work/pfp-gothic.jpg", "s": "work/pfp-gothic-s.jpg"}, {"c": "card", "t": "Wisteria prom", "f": "work/prom.jpg", "s": "work/prom-s.jpg"}, {"c": "key", "t": "Kimono keychain, Marco", "f": "work/key-marco.jpg", "s": "work/key-marco-s.jpg"}, {"c": "card", "t": "Agility day", "f": "work/agility.jpg", "s": "work/agility-s.jpg"}, {"c": "key", "t": "Shiny Oddish keychain", "f": "work/key-oddish-shiny.jpg", "s": "work/key-oddish-shiny-s.jpg"}, {"c": "card", "t": "Moonlit adventure", "f": "work/moonlit.jpg", "s": "work/moonlit-s.jpg"}];
+const WORKS=[{"c": "card", "t": "Cherry blossom forest", "f": "work/forest.jpg", "s": "work/forest-s.jpg"}, {"c": "pfp", "t": "Profile picture with Spheal", "f": "work/pfp-j.jpg", "s": "work/pfp-j-s.jpg"}, {"c": "key", "t": "Keychain art in a red shirt", "f": "work/key-tu.jpg", "s": "work/key-tu-s.jpg"}, {"c": "card", "t": "Autumn picnic", "f": "work/picnic.jpg", "s": "work/picnic-s.jpg"}, {"c": "pfp", "t": "Profile picture with Espurr, Psyduck and Mimikyu", "f": "work/pfp-k.jpg", "s": "work/pfp-k-s.jpg"}, {"c": "key", "t": "Kimono keychain", "f": "work/key-samantha.jpg", "s": "work/key-samantha-s.jpg"}, {"c": "poko", "t": "Pokopia character with Sylveon", "f": "work/poko-lexie.jpg", "s": "work/poko-lexie-s.jpg"}, {"c": "card", "t": "Stained glass", "f": "work/stained-glass.jpg", "s": "work/stained-glass-s.jpg"}, {"c": "pfp", "t": "Gothic profile picture with Gothita", "f": "work/pfp-joel.jpg", "s": "work/pfp-joel-s.jpg"}, {"c": "key", "t": "Gothita keychain", "f": "work/key-gothita.jpg", "s": "work/key-gothita-s.jpg"}, {"c": "card", "t": "Wisteria prom", "f": "work/prom.jpg", "s": "work/prom-s.jpg"}, {"c": "pfp", "t": "Profile picture with Sylveon and Espurr", "f": "work/pfp-sylveon.jpg", "s": "work/pfp-sylveon-s.jpg"}, {"c": "key", "t": "Hakama keychain", "f": "work/key-marco.jpg", "s": "work/key-marco-s.jpg"}, {"c": "card", "t": "Agility day", "f": "work/agility.jpg", "s": "work/agility-s.jpg"}, {"c": "card", "t": "Moonlit adventure", "f": "work/moonlit.jpg", "s": "work/moonlit-s.jpg"}];
 let cat='all';
 const draw=()=>{const list=WORKS.filter(w=>cat==='all'||w.c===cat);
   $('grid').innerHTML=list.map(w=>`<button type="button" data-full="${ASSET+esc(w.f)}" aria-label="View larger: ${esc(KIND[w.c])}"><img loading="lazy" draggable="false" src="${ASSET+esc(w.s)}" alt="${esc(w.t)}, ${esc(KIND[w.c])} commission by MEWZU"></button>`).join('');

@@ -7,15 +7,15 @@
  },
  {
   "c": "pfp",
-  "t": "Ribbons and Psyduck",
-  "f": "work/pfp-ribbons.jpg",
-  "s": "work/pfp-ribbons-s.jpg"
+  "t": "Profile picture with Spheal",
+  "f": "work/pfp-j.jpg",
+  "s": "work/pfp-j-s.jpg"
  },
  {
   "c": "key",
-  "t": "Nadine keychain",
-  "f": "work/key-nadine.jpg",
-  "s": "work/key-nadine-s.jpg"
+  "t": "Keychain art in a red shirt",
+  "f": "work/key-tu.jpg",
+  "s": "work/key-tu-s.jpg"
  },
  {
   "c": "card",
@@ -25,21 +25,21 @@
  },
  {
   "c": "pfp",
-  "t": "Gems and Mimikyu",
-  "f": "work/pfp-gems.jpg",
-  "s": "work/pfp-gems-s.jpg"
+  "t": "Profile picture with Espurr, Psyduck and Mimikyu",
+  "f": "work/pfp-k.jpg",
+  "s": "work/pfp-k-s.jpg"
  },
  {
   "c": "key",
-  "t": "Oddish keychain",
-  "f": "work/key-oddish.jpg",
-  "s": "work/key-oddish-s.jpg"
+  "t": "Kimono keychain",
+  "f": "work/key-samantha.jpg",
+  "s": "work/key-samantha-s.jpg"
  },
  {
   "c": "poko",
-  "t": "Pokopia character",
-  "f": "work/pokopia.jpg",
-  "s": "work/pokopia-s.jpg"
+  "t": "Pokopia character with Sylveon",
+  "f": "work/poko-lexie.jpg",
+  "s": "work/poko-lexie-s.jpg"
  },
  {
   "c": "card",
@@ -48,16 +48,16 @@
   "s": "work/stained-glass-s.jpg"
  },
  {
-  "c": "key",
-  "t": "Kimono keychain, Samantha",
-  "f": "work/key-samantha.jpg",
-  "s": "work/key-samantha-s.jpg"
+  "c": "pfp",
+  "t": "Gothic profile picture with Gothita",
+  "f": "work/pfp-joel.jpg",
+  "s": "work/pfp-joel-s.jpg"
  },
  {
-  "c": "pfp",
-  "t": "Gothic friends",
-  "f": "work/pfp-gothic.jpg",
-  "s": "work/pfp-gothic-s.jpg"
+  "c": "key",
+  "t": "Gothita keychain",
+  "f": "work/key-gothita.jpg",
+  "s": "work/key-gothita-s.jpg"
  },
  {
   "c": "card",
@@ -66,8 +66,14 @@
   "s": "work/prom-s.jpg"
  },
  {
+  "c": "pfp",
+  "t": "Profile picture with Sylveon and Espurr",
+  "f": "work/pfp-sylveon.jpg",
+  "s": "work/pfp-sylveon-s.jpg"
+ },
+ {
   "c": "key",
-  "t": "Kimono keychain, Marco",
+  "t": "Hakama keychain",
   "f": "work/key-marco.jpg",
   "s": "work/key-marco-s.jpg"
  },
@@ -76,12 +82,6 @@
   "t": "Agility day",
   "f": "work/agility.jpg",
   "s": "work/agility-s.jpg"
- },
- {
-  "c": "key",
-  "t": "Shiny Oddish keychain",
-  "f": "work/key-oddish-shiny.jpg",
-  "s": "work/key-oddish-shiny-s.jpg"
  },
  {
   "c": "card",

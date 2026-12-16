@@ -55,6 +55,12 @@ const CONFIG = {
   TIMEZONE: 'Asia/Jakarta',
   SKETCH_DAYS: 4,                   // business days for the sketch stage
   FINAL_DAYS: 10,                   // business days until final (4 sketch + up to 6 coloring)
+  MONTHLY_SLOTS: 10,                // how many commissions you take per month; extra orders are booked for next month
+  UNPAID_HOLD_DAYS: 3,              // an unpaid order holds its slot for this many days, then the slot opens again
+  RUSH_PERCENT: 50,                 // rush fee, % of the total
+  RUSH_SKETCH_DAYS: 2,              // rush: business days for the sketch
+  RUSH_FINAL_DAYS: 5,               // rush: business days until final
+  COMMERCIAL_MULTIPLIER: 2,         // commercial use costs this many times the normal price
 };
 
 const STATUSES = ['New', 'Waiting for payment', 'Paid', 'Sketching', 'Sketch sent', 'Coloring',
@@ -62,7 +68,7 @@ const STATUSES = ['New', 'Waiting for payment', 'Paid', 'Sketching', 'Sketch sen
 const PAYMENTS = ['To confirm', 'Unpaid', 'Paid', 'Refunded'];
 const HEADERS = ['Order ID', 'Received', 'Source', 'Client', 'Contact', 'Email', 'Commission',
   'Details', 'Est. price (USD)', 'Paid via', 'Payment', 'Amount received', 'Status',
-  'Sketch due', 'Final due', 'Notes', 'Response link'];
+  'Sketch due', 'Final due', 'Notes', 'Response link', 'Queue month', 'Rush', 'Usage'];
 const COL = {}; HEADERS.forEach((h, i) => COL[h] = i + 1);
 
 const TYPES = {
@@ -339,6 +345,7 @@ function doPost(e) {
     let result;
     try {
       if (api.action === 'submitOrder') result = { ok: true, data: submitOrder(api.args && api.args[0]) };
+      else if (api.action === 'slots') result = { ok: true, data: slotsInfo() };
       else if (api.action === 'trackOrder') result = { ok: true, data: trackOrder(api.args && api.args[0], api.args && api.args[1]) };
       else result = { ok: false, error: 'Unknown action' };
     } catch (err) { result = { ok: false, error: err.message }; }
@@ -393,16 +400,18 @@ function doPost(e) {
 
 /* ---------------------------------------------------------------- helpers */
 
-function appendOrder(row) {
+function appendOrder(row, beforeSave) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
     const props = PropertiesService.getScriptProperties();
+    const sh = SpreadsheetApp.openById(props.getProperty('SHEET_ID')).getSheetByName('Orders');
+    ensureColumns_(sh);
+    if (beforeSave) beforeSave(sh); // may throw, before an order number is used up
     const next = parseInt(props.getProperty('NEXT_ID') || '1', 10);
     const id = 'MZ-' + String(next).padStart(4, '0');
     props.setProperty('NEXT_ID', String(next + 1));
     row['Order ID'] = id;
-    const sh = SpreadsheetApp.openById(props.getProperty('SHEET_ID')).getSheetByName('Orders');
     sh.appendRow(HEADERS.map(h => row[h] == null ? '' : row[h]));
     return { id: id, row: sh.getLastRow(), sheet: sh };
   } finally {
@@ -412,7 +421,7 @@ function appendOrder(row) {
 
 function notify(subject, id, row, replyTo) {
   const sheetUrl = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID')).getUrl();
-  const shown = ['Client', 'Contact', 'Email', 'Commission', 'Est. price (USD)', 'Paid via', 'Payment', 'Amount received', 'Sketch due', 'Final due', 'References', 'Details'];
+  const shown = ['Client', 'Contact', 'Email', 'Commission', 'Queue month', 'Rush', 'Usage', 'Est. price (USD)', 'Paid via', 'Payment', 'Amount received', 'Sketch due', 'Final due', 'References', 'Details'];
   const fmt = x => x instanceof Date ? Utilities.formatDate(x, CONFIG.TIMEZONE, 'EEE d MMM') : String(x);
   const rows = shown.filter(h => row[h] !== '' && row[h] != null)
     .map(h => `<tr><td style="padding:4px 12px 4px 0;color:#7a4c58;vertical-align:top"><b>${esc(h)}</b></td>` +
@@ -460,12 +469,117 @@ function doGet() {
     .setTitle(CONFIG.ARTIST_NAME + ' commissions')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
-    .setFaviconUrl('https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/favicon-64.png');
+    .setFaviconUrl('https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/icon-64.png');
 }
 
-function priceFor(type, h, p, extra) {
+/** Price of a website order: base + extras, then x2 for commercial use, then +50% for rush. */
+function priceFor(type, h, p, extra, commercial, rush) {
   const t = SITE_TYPES[type];
-  return t.base + (t.fixH ? 0 : Math.max(0, h - t.h) * 5) + Math.max(0, p - t.p) * 3 + (t.x && extra ? t.x : 0);
+  let total = t.base + (t.fixH ? 0 : Math.max(0, h - t.h) * 5) + Math.max(0, p - t.p) * 3 + (t.x && extra ? t.x : 0);
+  if (commercial) total *= CONFIG.COMMERCIAL_MULTIPLIER;
+  if (rush) total += Math.round(total * CONFIG.RUSH_PERCENT) / 100;
+  return Math.round(total * 100) / 100;
+}
+
+/* ---------------------------------------------------------------- monthly slots and queue */
+
+const DONE_STATUSES_ = ['Done', 'Delivered', 'Cancelled', 'Tip / donation'];
+const monthKey_ = d => Utilities.formatDate(d, CONFIG.TIMEZONE, 'yyyy-MM');
+const monthLabel_ = key => Utilities.formatDate(monthStart_(key), CONFIG.TIMEZONE, 'MMMM yyyy');
+function monthStart_(key) { const [y, m] = key.split('-').map(Number); return new Date(y, m - 1, 1, 12); }
+function nextMonthKey_(key) { const [y, m] = key.split('-').map(Number); return monthKey_(new Date(y, m, 1, 12)); }
+
+/** Adds the newer columns (Queue month, Rush, Usage) and the Queue tab to an existing tracker. */
+function ensureColumns_(sh) {
+  const width = sh.getLastColumn();
+  const have = sh.getRange(1, 1, 1, Math.max(width, 1)).getValues()[0];
+  if (have.length >= HEADERS.length && have[HEADERS.length - 1] === HEADERS[HEADERS.length - 1]) return;
+  HEADERS.forEach((h, i) => {
+    if (have[i] !== h) {
+      sh.getRange(1, i + 1).setValue(h).setFontWeight('bold').setBackground('#d9637f').setFontColor('#ffffff');
+    }
+  });
+  const rows = Math.max(1, sh.getMaxRows() - 1);
+  sh.getRange(2, COL['Queue month'], rows, 1).setNumberFormat('mmm yyyy');
+  sh.getRange(2, COL['Rush'], rows, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(['Yes', ''], true).setAllowInvalid(true).build());
+  ensureQueueSheet_(sh.getParent());
+}
+
+/** A "Queue" tab that always lists active orders in the order you should work on them. */
+function ensureQueueSheet_(ss) {
+  if (ss.getSheetByName('Queue')) return;
+  const q = ss.insertSheet('Queue', 0);
+  q.getRange('A1').setValue('Work on these from top to bottom. Rush orders first, then by month, then by order number. ' +
+    'This tab updates by itself when you change a Status in Orders.').setFontStyle('italic');
+  q.getRange('A2:I2').setValues([['#', 'Order ID', 'Client', 'Commission', 'Queue month', 'Rush', 'Status', 'Payment', 'Final due']])
+    .setFontWeight('bold').setBackground('#d9637f').setFontColor('#ffffff');
+  q.getRange('B3').setFormula(
+    '=IFERROR(QUERY(Orders!A2:T,"select A, D, G, R, S, M, K, O where A is not null and M <> \'Done\' and M <> \'Delivered\'' +
+    ' and M <> \'Cancelled\' and M <> \'Tip / donation\' order by S desc, R asc, A asc",0),"No active orders")');
+  q.getRange('A3').setFormula('=ARRAYFORMULA(IF(B3:B="",,IF(B3:B="No active orders",,ROW(B3:B)-2)))');
+  q.getRange('E3:E').setNumberFormat('mmm yyyy');
+  q.getRange('I3:I').setNumberFormat('ddd d mmm');
+  q.setFrozenRows(2);
+  [40, 90, 160, 170, 100, 60, 150, 100, 100].forEach((w, i) => q.setColumnWidth(i + 1, w));
+}
+
+/** Reads the tracker and works out which orders hold a slot in which month, and the line order. */
+function queueState_(sh) {
+  sh = sh || SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID')).getSheetByName('Orders');
+  const vals = sh.getDataRange().getValues();
+  const holdMs = CONFIG.UNPAID_HOLD_DAYS * 86400000, now = Date.now();
+  const used = {}, line = [];
+  for (let i = 1; i < vals.length; i++) {
+    const v = vals[i], id = String(v[0] || '');
+    if (!id) continue;
+    const status = String(v[COL['Status'] - 1] || ''), pay = String(v[COL['Payment'] - 1] || '');
+    if (status === 'Cancelled' || status === 'Tip / donation') continue;
+    const received = v[COL['Received'] - 1] instanceof Date ? v[COL['Received'] - 1] : null;
+    const unpaidStale = status === 'Waiting for payment' && pay !== 'Paid' && received && now - received.getTime() > holdMs;
+    if (unpaidStale) continue;
+    const qm = v[COL['Queue month'] - 1];
+    const key = qm instanceof Date ? monthKey_(qm) : received ? monthKey_(received) : monthKey_(new Date());
+    used[key] = (used[key] || 0) + 1;
+    if (DONE_STATUSES_.indexOf(status) === -1) {
+      line.push({ id: id, key: key, rush: String(v[COL['Rush'] - 1] || '') === 'Yes', n: parseInt(id.replace(/\D/g, ''), 10) || 0 });
+    }
+  }
+  line.sort((a, b) => (b.rush - a.rush) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0) || (a.n - b.n));
+  return { used: used, line: line };
+}
+
+/** First month (from this one) that still has a free slot. */
+function openMonth_(used) {
+  let key = monthKey_(new Date());
+  for (let i = 0; i < 24 && (used[key] || 0) >= CONFIG.MONTHLY_SLOTS; i++) key = nextMonthKey_(key);
+  return key;
+}
+
+/** Public: slot status for the website banner. */
+function slotsInfo() {
+  const st = queueState_();
+  const cur = monthKey_(new Date()), open = openMonth_(st.used);
+  return {
+    slots: CONFIG.MONTHLY_SLOTS,
+    month: monthLabel_(cur), left: Math.max(0, CONFIG.MONTHLY_SLOTS - (st.used[cur] || 0)),
+    openMonth: monthLabel_(open), openLeft: Math.max(0, CONFIG.MONTHLY_SLOTS - (st.used[open] || 0)),
+    inLine: st.line.length, rushOk: open === cur,
+  };
+}
+
+/** Business-day dates for an order that starts in a given month (today if it is this month). */
+function plannedDates_(key, rush, hasSketch) {
+  const cur = monthKey_(new Date());
+  let start = new Date();
+  if (key !== cur) start = addBusinessDays(new Date(monthStart_(key).getTime() - 86400000), 1); // first business day of that month
+  const back1 = new Date(start.getTime() - 86400000); // so "start" itself counts as day 1
+  const base = key === cur ? start : back1;
+  return {
+    start: start,
+    sketch: hasSketch ? addBusinessDays(base, rush ? CONFIG.RUSH_SKETCH_DAYS : CONFIG.SKETCH_DAYS) : '',
+    final: addBusinessDays(base, rush ? CONFIG.RUSH_FINAL_DAYS : CONFIG.FINAL_DAYS),
+  };
 }
 
 function submitOrder(p) {
@@ -481,11 +595,13 @@ function submitOrder(p) {
   if (!p.agree) throw new Error('Please agree to the terms');
 
   const h = t.fixH ? 1 : int(p.h, 1, 20), pk = int(p.p, 0, 40), extra = !!(t.x && p.extra);
-  const price = priceFor(p.type, h, pk, extra);
+  const commercial = !!p.commercial, rush = !!p.rush;
+  const price = priceFor(p.type, h, pk, extra, commercial, rush);
   const vibe = Array.isArray(p.vibe) ? p.vibe.map(v => str(v, 40)).join(', ') : '';
   const lines = [
     [!t.fixH && 'Characters', h], ['Pokémon', pk], ['Which Pokémon', str(p.pw)],
     [t.x && t.xName, extra ? 'Yes (+$' + t.x + ')' : ''],
+    ['Usage', commercial ? 'COMMERCIAL (x' + CONFIG.COMMERCIAL_MULTIPLIER + ')' : ''], ['Rush', rush ? 'YES (+' + CONFIG.RUSH_PERCENT + '%)' : ''],
     ['Concept', str(p.concept, 100)], ['Scene', str(p.idea)], ['Personality', str(p.persona)],
     ['Card name', str(p.title, 200)], ['Card text', str(p.ctext, 300)], ['Border', str(p.border, 300)],
     ['Background', str(p.bg, 300)], ['Details', str(p.pose, 300)], ['Outfit', str(p.outfit)], ['Vibe', vibe],
@@ -494,17 +610,29 @@ function submitOrder(p) {
   ].filter(l => l[0] && l[1] !== '' && l[1] != null).map(l => l[0] + ': ' + l[1]).join('\n');
 
   const now = new Date();
-  const sketchDue = t.sketch ? addBusinessDays(now, CONFIG.SKETCH_DAYS) : '';
-  const finalDue = addBusinessDays(now, CONFIG.FINAL_DAYS);
   const chat = str(p.chat, 40), handle = str(p.handle, 120);
   const row = {
     'Received': now, 'Source': 'Website', 'Client': name,
     'Contact': chat === 'Email only' ? 'Email' : chat + ': ' + handle, 'Email': email,
     'Commission': t.name, 'Details': lines, 'Est. price (USD)': price,
     'Paid via': str(p.pay, 20), 'Payment': 'Unpaid', 'Status': 'Waiting for payment',
-    'Sketch due': sketchDue, 'Final due': finalDue,
+    'Rush': rush ? 'Yes' : '', 'Usage': commercial ? 'Commercial' : 'Personal',
   };
-  const saved = appendOrder(row);
+  let key = '', dates = null;
+  const saved = appendOrder(row, sh => {
+    // Inside the lock, so two people ordering at the same moment can't take the same last slot.
+    const st = queueState_(sh);
+    key = openMonth_(st.used);
+    if (rush && key !== monthKey_(new Date())) throw new Error('This month is fully booked, so rush orders are paused. Please untick rush to book the next open month');
+    dates = plannedDates_(key, rush, t.sketch);
+    row['Queue month'] = monthStart_(key);
+    row['Sketch due'] = dates.sketch;
+    row['Final due'] = dates.final;
+  });
+  const sketchDue = dates.sketch, finalDue = dates.final;
+  const queue = queueState_(saved.sheet).line;
+  const position = queue.findIndex(o => o.id === saved.id) + 1;
+  const isNow = key === monthKey_(new Date());
 
   const files = Array.isArray(p.files) ? p.files.slice(0, 6) : [];
   let folderUrl = '';
@@ -524,15 +652,17 @@ function submitOrder(p) {
   }
 
   row['References'] = folderUrl ? files.length + ' image(s): ' + folderUrl : 'none uploaded';
-  notify(`New commission ${saved.id}: ${t.name} from ${name} ($${price})`, saved.id, row, email);
+  row['Queue month'] = monthLabel_(key) + (position ? ' (#' + position + ' in line)' : '');
+  notify(`${rush ? 'RUSH ' : ''}New commission ${saved.id}: ${t.name} from ${name} ($${price}) for ${monthLabel_(key)}`, saved.id, row, email);
 
   const fmt = d => d ? Utilities.formatDate(d, CONFIG.TIMEZONE, 'EEE d MMM') : '';
   if (CONFIG.SEND_CLIENT_CONFIRMATION) {
-    try { sendClientConfirmation(email, name, saved.id, t.name, price, fmt(sketchDue), fmt(finalDue)); }
+    try { sendClientConfirmation(email, name, saved.id, t.name, price, fmt(sketchDue), fmt(finalDue), { month: monthLabel_(key), isNow: isNow, position: position, rush: rush }); }
     catch (err) { saved.sheet.getRange(saved.row, COL['Notes']).setValue('Client email failed: ' + err.message); }
   }
 
-  return { id: saved.id, price: price, sketchDue: fmt(sketchDue), finalDue: fmt(finalDue) };
+  return { id: saved.id, price: price, sketchDue: fmt(sketchDue), finalDue: fmt(finalDue),
+    month: monthLabel_(key), isNow: isNow, position: position, startDate: fmt(dates.start) };
 }
 
 function trackOrder(id, email) {
@@ -542,10 +672,15 @@ function trackOrder(id, email) {
   const em = String(v[COL['Email'] - 1]).trim().toLowerCase();
   if (!em || em !== String(email || '').trim().toLowerCase()) return null;
   const d = v[COL['Final due'] - 1];
+  const qm = v[COL['Queue month'] - 1];
+  const line = queueState_(found.sheet).line;
+  const position = line.findIndex(o => o.id === String(v[0])) + 1;
   return {
     id: v[0], commission: String(v[COL['Commission'] - 1]), status: String(v[COL['Status'] - 1]),
     payment: String(v[COL['Payment'] - 1]),
     finalDue: d instanceof Date ? Utilities.formatDate(d, CONFIG.TIMEZONE, 'EEE d MMM') : '',
+    month: qm instanceof Date ? monthLabel_(monthKey_(qm)) : '',
+    position: position, ahead: Math.max(0, position - 1),
   };
 }
 
@@ -581,12 +716,16 @@ function fixResponseColumns() {
   });
 }
 
-function sendClientConfirmation(email, name, id, typeName, price, sketchDue, finalDue) {
+function sendClientConfirmation(email, name, id, typeName, price, sketchDue, finalDue, q) {
+  q = q || {};
   const site = CONFIG.SITE_URL || ScriptApp.getService().getUrl();
   const paypal = `https://paypal.me/${CONFIG.PAYPAL_ME}/${price}USD`;
   const btn = (href, label) => `<a href="${href}" style="display:inline-block;background:#d9637f;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px;margin:4px 6px 4px 0">${label}</a>`;
-  const when = finalDue ? `<p>Once your payment arrives I'll get started. I aim to finish by <b>${esc(finalDue)}</b>` +
-    (sketchDue ? `, with your sketch ready by <b>${esc(sketchDue)}</b>` : '') + '.</p>' : '';
+  const slot = q.month ? `<p>Your spot: <b>${esc(q.month)}</b>${q.position ? `, <b>#${q.position} in line</b>` : ''}${q.rush ? ' (rush)' : ''}. ` +
+    (q.isNow ? 'I work through orders in this order, so you always know where you stand.' :
+      `This month is fully booked, so your commission is scheduled for ${esc(q.month)}. Paying now locks in your spot.`) + '</p>' : '';
+  const when = finalDue ? slot + `<p>Once your payment arrives your spot is confirmed. I aim to finish by <b>${esc(finalDue)}</b>` +
+    (sketchDue ? `, with your sketch ready by <b>${esc(sketchDue)}</b>` : '') + '.</p>' : slot;
   MailApp.sendEmail({
     to: email,
     name: CONFIG.ARTIST_NAME,
