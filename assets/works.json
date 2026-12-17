@@ -1,9 +1,9 @@
 [
  {
   "c": "card",
-  "t": "Cherry blossom forest",
-  "f": "work/forest.jpg",
-  "s": "work/forest-s.jpg"
+  "t": "Lexie's picnic card",
+  "f": "work/card-lexie.jpg",
+  "s": "work/card-lexie-s.jpg"
  },
  {
   "c": "pfp",
@@ -18,16 +18,16 @@
   "s": "work/key-tu-s.jpg"
  },
  {
-  "c": "card",
-  "t": "Autumn picnic",
-  "f": "work/picnic.jpg",
-  "s": "work/picnic-s.jpg"
- },
- {
   "c": "pfp",
   "t": "Profile picture with Espurr, Psyduck and Mimikyu",
   "f": "work/pfp-k.jpg",
   "s": "work/pfp-k-s.jpg"
+ },
+ {
+  "c": "card",
+  "t": "Gothita's tea party card",
+  "f": "work/card-gothita.jpg",
+  "s": "work/card-gothita-s.jpg"
  },
  {
   "c": "key",
@@ -42,28 +42,22 @@
   "s": "work/poko-lexie-s.jpg"
  },
  {
-  "c": "card",
-  "t": "Stained glass",
-  "f": "work/stained-glass.jpg",
-  "s": "work/stained-glass-s.jpg"
- },
- {
   "c": "pfp",
   "t": "Gothic profile picture with Gothita",
   "f": "work/pfp-joel.jpg",
   "s": "work/pfp-joel-s.jpg"
  },
  {
+  "c": "card",
+  "t": "Verde team card",
+  "f": "work/card-verde.jpg",
+  "s": "work/card-verde-s.jpg"
+ },
+ {
   "c": "key",
   "t": "Gothita keychain",
   "f": "work/key-gothita.jpg",
   "s": "work/key-gothita-s.jpg"
- },
- {
-  "c": "card",
-  "t": "Wisteria prom",
-  "f": "work/prom.jpg",
-  "s": "work/prom-s.jpg"
  },
  {
   "c": "pfp",
@@ -76,17 +70,5 @@
   "t": "Hakama keychain",
   "f": "work/key-marco.jpg",
   "s": "work/key-marco-s.jpg"
- },
- {
-  "c": "card",
-  "t": "Agility day",
-  "f": "work/agility.jpg",
-  "s": "work/agility-s.jpg"
- },
- {
-  "c": "card",
-  "t": "Moonlit adventure",
-  "f": "work/moonlit.jpg",
-  "s": "work/moonlit-s.jpg"
  }
 ]
