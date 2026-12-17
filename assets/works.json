@@ -48,6 +48,12 @@
   "s": "work/key-samantha-s.jpg"
  },
  {
+  "c": "card",
+  "t": "Maire's Mimikyu card",
+  "f": "work/card-mimikyu.jpg",
+  "s": "work/card-mimikyu-s.jpg"
+ },
+ {
   "c": "poko",
   "t": "Pokopia character with Sylveon",
   "f": "work/poko-lexie.jpg",
@@ -88,6 +94,12 @@
   "t": "Profile picture with Sylveon and Espurr",
   "f": "work/pfp-sylveon.jpg",
   "s": "work/pfp-sylveon-s.jpg"
+ },
+ {
+  "c": "card",
+  "t": "Birthday card",
+  "f": "work/card-birthday.jpg",
+  "s": "work/card-birthday-s.jpg"
  },
  {
   "c": "key",
