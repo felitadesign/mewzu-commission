@@ -25,6 +25,12 @@
  },
  {
   "c": "card",
+  "t": "Ron & Gabby card",
+  "f": "work/card-gabby.jpg",
+  "s": "work/card-gabby-s.jpg"
+ },
+ {
+  "c": "card",
   "t": "Gothita's tea party card",
   "f": "work/card-gothita.jpg",
   "s": "work/card-gothita-s.jpg"
@@ -46,6 +52,12 @@
   "t": "Gothic profile picture with Gothita",
   "f": "work/pfp-joel.jpg",
   "s": "work/pfp-joel-s.jpg"
+ },
+ {
+  "c": "card",
+  "t": "Marco & Samantha card",
+  "f": "work/card-samantha.jpg",
+  "s": "work/card-samantha-s.jpg"
  },
  {
   "c": "card",
