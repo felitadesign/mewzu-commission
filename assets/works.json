@@ -12,6 +12,12 @@
   "s": "work/pfp-j-s.jpg"
  },
  {
+  "c": "card",
+  "t": "Odd.ish Little Things card",
+  "f": "work/card-oddish.jpg",
+  "s": "work/card-oddish-s.jpg"
+ },
+ {
   "c": "key",
   "t": "Keychain art in a red shirt",
   "f": "work/key-tu.jpg",
@@ -70,6 +76,12 @@
   "t": "Gothita keychain",
   "f": "work/key-gothita.jpg",
   "s": "work/key-gothita-s.jpg"
+ },
+ {
+  "c": "card",
+  "t": "Kelsea's Espurr card",
+  "f": "work/card-espurr.jpg",
+  "s": "work/card-espurr-s.jpg"
  },
  {
   "c": "pfp",
