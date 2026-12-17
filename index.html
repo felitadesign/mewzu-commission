@@ -295,6 +295,8 @@ nav .logo img{height:44px}
 .slots h3{font-size:19px}.slots p{margin:4px 0 0;font-size:15px;color:var(--soft)}
 .toggle.off{opacity:.55;cursor:not-allowed}
 .toggle small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.tfile{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding-top:14px;border-top:2px dashed var(--line)}
+.tfb{margin-top:14px}.tfb textarea{margin:6px 0 10px}
 .qline{display:inline-block;background:var(--blush);border-radius:12px;padding:8px 14px;font-weight:700;margin:4px 0 12px}
 .mtot{display:none;font-weight:800;align-self:center}
 @media(max-width:880px){
@@ -580,7 +582,7 @@ nav .logo img{height:44px}
   <div class="wrap track">
     <div>
       <p class="kick">Already ordered?</p><h2>Track my order</h2>
-      <p class="sub">Enter your order number and the email you used.</p>
+      <p class="sub">Enter your order number and the email you used. Your place in line, your sketch and your finished files all show up here.</p>
       <div class="tform">
         <input type="text" id="tId" placeholder="MZ-0001" aria-label="Order number" autocapitalize="characters">
         <input type="email" id="tEmail" placeholder="you@example.com" aria-label="Email">
@@ -736,18 +738,37 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
 
 // tracking
 const STAGES=['Waiting for payment','Paid','Sketching','Sketch sent','Coloring','Done','Delivered'];
+// track page also accepts ?order=MZ-0001 links from emails
+let TQ=null;
 const showTrack=r=>{const box=$('tRes');
   if(!r){box.innerHTML='<p>I couldn\'t find that order. Check the number and email, or message me.</p>';return}
   let idx=STAGES.indexOf(r.status==='New'?'Waiting for payment':r.status);
   if(r.payment==='Paid'&&idx<1)idx=1;
   const place=r.position?`<span class="qline">${r.ahead?`#${r.position} in line, ${r.ahead} order${r.ahead>1?'s':''} ahead of you`:'You\'re next in line'}${r.month?' · '+esc(r.month):''}</span>`:'';
   box.innerHTML=`<h3>${esc(r.id)} · ${esc(r.commission)}</h3>${place}<p class="note">${r.status==='Cancelled'?'This order was cancelled.':r.finalDue?'Estimated finish: '+esc(r.finalDue):''}</p>`+
-   `<ol class="stages">${STAGES.map((s,i)=>`<li class="${i<=idx?'ok':''}${i===idx?' now':''}"><i></i>${s}</li>`).join('')}</ol>`};
+   `<ol class="stages">${STAGES.map((s,i)=>`<li class="${i<=idx?'ok':''}${i===idx?' now':''}"><i></i>${s}</li>`).join('')}</ol>`+fileBox(r)};
+const safeUrl=u=>/^https:\/\/(drive|docs)\.google\.com\//.test(u||'')?u:'';
+const fileBox=r=>{let h='';const sk=safeUrl(r.sketchLink),fi=safeUrl(r.finalLink);
+  if(fi)h+=`<div class="tfile"><b>Your finished art is ready</b><a class="btn rose" href="${esc(fi)}" target="_blank" rel="noopener">Open your files</a></div>`;
+  if(sk)h+=`<div class="tfile"><b>${fi?'Sketch':'Your sketch is ready'}</b><a class="btn ghost" href="${esc(sk)}" target="_blank" rel="noopener">View the sketch</a></div>`;
+  if(sk&&r.status==='Sketch sent')h+=`<div class="tfb"><p class="note">Happy with it? Up to 2 minor changes are included.</p>
+    <button type="button" class="btn rose" data-fb="1">Approve sketch</button>
+    <label for="fbTxt" class="note" style="display:block;margin-top:12px">Or tell me what to change</label>
+    <textarea id="fbTxt" placeholder="Make the hair a bit longer, move Pikachu to the left..."></textarea>
+    <button type="button" class="btn ghost" data-fb="0">Ask for changes</button><p class="err" id="fbErr"></p></div>`;
+  return h};
+$('tRes').addEventListener('click',e=>{const b=e.target.closest('[data-fb]');if(!b||!TQ)return;
+  const ok=b.dataset.fb==='1',txt=($('fbTxt')||{}).value||'';
+  if(!ok&&!txt.trim()){$('fbErr').textContent='Please write what you\'d like changed.';return}
+  b.disabled=true;b.textContent='Sending...';
+  const done=()=>{$('tRes').querySelector('.tfb').innerHTML=`<p><b>${ok?'Thank you! Sketch approved, I\'ll start coloring.':'Got it! I\'ll work on the changes and send the new sketch here and by email.'}</b></p>`};
+  if(live)call('sketchFeedback',[TQ.id,TQ.email,ok,txt],done,err=>{b.disabled=false;b.textContent=ok?'Approve sketch':'Ask for changes';$('fbErr').textContent=(err&&err.message)||'Something went wrong. Please try again.'});
+  else done()});
 $('tGo').addEventListener('click',()=>{const id=$('tId').value.trim().toUpperCase(),em=$('tEmail').value.trim();
   if(!id||!em){$('tRes').innerHTML='<p>Please enter both your order number and email.</p>';return}
-  $('tRes').innerHTML='<p class="note">Checking...</p>';
+  $('tRes').innerHTML='<p class="note">Checking...</p>';TQ={id:id,email:em};
   if(live)call('trackOrder',[id,em],showTrack,()=>{$('tRes').innerHTML='<p>Something went wrong. Please try again later.</p>'});
-  else showTrack({id:id,commission:'Custom card',status:'Sketching',payment:'Paid',finalDue:'Wed 30 Dec',month:'December 2026',position:3,ahead:2})});
+  else showTrack({id:id,commission:'Custom card',status:'Sketch sent',payment:'Paid',finalDue:'Wed 30 Dec',month:'December 2026',position:3,ahead:2,sketchLink:'https://drive.google.com/drive/folders/example'})});
 
 // monthly slots
 const showSlots=r=>{if(!r)return;SL=r;

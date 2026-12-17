@@ -61,6 +61,7 @@ const CONFIG = {
   RUSH_SKETCH_DAYS: 2,              // rush: business days for the sketch
   RUSH_FINAL_DAYS: 5,               // rush: business days until final
   COMMERCIAL_MULTIPLIER: 2,         // commercial use costs this many times the normal price
+  PORTFOLIO_FOLDER_ID: '1KhTJO1bcYg812dg6i1xHWX-suMygL0Pr', // your Drive "Portfolio" folder: big images get a web-size JPG copy
 };
 
 const STATUSES = ['New', 'Waiting for payment', 'Paid', 'Sketching', 'Sketch sent', 'Coloring',
@@ -68,7 +69,8 @@ const STATUSES = ['New', 'Waiting for payment', 'Paid', 'Sketching', 'Sketch sen
 const PAYMENTS = ['To confirm', 'Unpaid', 'Paid', 'Refunded'];
 const HEADERS = ['Order ID', 'Received', 'Source', 'Client', 'Contact', 'Email', 'Commission',
   'Details', 'Est. price (USD)', 'Paid via', 'Payment', 'Amount received', 'Status',
-  'Sketch due', 'Final due', 'Notes', 'Response link', 'Queue month', 'Rush', 'Usage'];
+  'Sketch due', 'Final due', 'Notes', 'Response link', 'Queue month', 'Rush', 'Usage',
+  'Client folder', 'Sketch link', 'Final link', 'Last emailed'];
 const COL = {}; HEADERS.forEach((h, i) => COL[h] = i + 1);
 
 const TYPES = {
@@ -346,6 +348,7 @@ function doPost(e) {
     try {
       if (api.action === 'submitOrder') result = { ok: true, data: submitOrder(api.args && api.args[0]) };
       else if (api.action === 'slots') result = { ok: true, data: slotsInfo() };
+      else if (api.action === 'sketchFeedback') result = { ok: true, data: sketchFeedback.apply(null, api.args || []) };
       else if (api.action === 'trackOrder') result = { ok: true, data: trackOrder(api.args && api.args[0], api.args && api.args[1]) };
       else result = { ok: false, error: 'Unknown action' };
     } catch (err) { result = { ok: false, error: err.message }; }
@@ -412,6 +415,7 @@ function appendOrder(row, beforeSave) {
     const id = 'MZ-' + String(next).padStart(4, '0');
     props.setProperty('NEXT_ID', String(next + 1));
     row['Order ID'] = id;
+    if (row['Last emailed'] == null) row['Last emailed'] = row['Status'] || '';
     sh.appendRow(HEADERS.map(h => row[h] == null ? '' : row[h]));
     return { id: id, row: sh.getLastRow(), sheet: sh };
   } finally {
@@ -681,6 +685,7 @@ function trackOrder(id, email) {
     finalDue: d instanceof Date ? Utilities.formatDate(d, CONFIG.TIMEZONE, 'EEE d MMM') : '',
     month: qm instanceof Date ? monthLabel_(monthKey_(qm)) : '',
     position: position, ahead: Math.max(0, position - 1),
+    sketchLink: String(v[COL['Sketch link'] - 1] || ''), finalLink: String(v[COL['Final link'] - 1] || ''),
   };
 }
 
@@ -742,3 +747,263 @@ function sendClientConfirmation(email, name, id, typeName, price, sketchDue, fin
       `<p>Thank you for supporting my art!<br>${esc(CONFIG.ARTIST_NAME)}</p></div>`,
   });
 }
+
+/* ---------------------------------------------------------------- client updates (sketch and final files) */
+/*
+ * How it works for you:
+ *  - Every paid order gets a Drive folder "MZ-0012 Name" inside "MEWZU client files", with two folders in it:
+ *    "Sketch" and "Final". The link is in the "Client folder" column of the Orders tab.
+ *  - Upload the sketch JPEG into "Sketch" (or the final files into "Final") from the Google Drive app.
+ *  - Within about 10 minutes the system shares that folder (view only), fills in "Sketch link" / "Final link",
+ *    moves the Status to "Sketch sent" / "Delivered", and emails the client the link.
+ *  - Clients can also open it under "Track my order" on the website, and approve the sketch or ask for changes there.
+ *  - Changing the Status by hand (Paid, Sketching, Delivered) also emails the client once.
+ *  - You can also paste any link into "Sketch link" or "Final link" yourself; it is sent the same way.
+ */
+
+const CLIENT_EMAIL_STATUSES_ = ['Paid', 'Sketching', 'Sketch sent', 'Delivered'];
+const PREVIEW_MAX_BYTES_ = 9500000;
+
+/** Runs every 10 minutes (installed by refreshNow in the loader). */
+function tick() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return;
+  const started = Date.now();
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const sh = SpreadsheetApp.openById(props.getProperty('SHEET_ID')).getSheetByName('Orders');
+    ensureColumns_(sh);
+    if (!props.getProperty('UPDATES_INIT')) {
+      // First run: remember every order's current status so nobody gets an email about old changes.
+      const n = sh.getLastRow() - 1;
+      if (n > 0) {
+        const st = sh.getRange(2, COL['Status'], n, 1).getValues();
+        const le = sh.getRange(2, COL['Last emailed'], n, 1).getValues();
+        sh.getRange(2, COL['Last emailed'], n, 1).setValues(st.map((s, i) => [le[i][0] || s[0]]));
+      }
+      props.setProperty('UPDATES_INIT', '1');
+    }
+    clientUpdates_(sh, started);
+  } finally {
+    lock.releaseLock();
+  }
+  try { if (Date.now() - started < 200000) makeWebPreviews_(started); } catch (err) { Logger.log('Previews: ' + err.message); }
+}
+
+function clientFilesRoot_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('CLIENT_ROOT_ID');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (err) { /* deleted */ } }
+  const f = DriveApp.createFolder(CONFIG.ARTIST_NAME + ' client files');
+  props.setProperty('CLIENT_ROOT_ID', f.getId());
+  return f;
+}
+
+function subFolder_(parent, name) {
+  const it = parent.getFoldersByName(name);
+  return it.hasNext() ? it.next() : parent.createFolder(name);
+}
+
+function folderIdFromUrl_(url) {
+  const m = String(url || '').match(/folders\/([\w-]{10,})/);
+  return m ? m[1] : '';
+}
+
+function countFiles_(folder) {
+  let n = 0; const it = folder.getFiles();
+  while (it.hasNext()) { const f = it.next(); if (!f.isTrashed()) n++; }
+  return n;
+}
+
+function shareView_(folder) {
+  try { folder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); }
+  catch (err) { Logger.log('Could not share ' + folder.getName() + ': ' + err.message); }
+  return folder.getUrl();
+}
+
+function clientUpdates_(sh, started) {
+  const props = PropertiesService.getScriptProperties();
+  const vals = sh.getDataRange().getValues();
+  for (let i = 1; i < vals.length; i++) {
+    if (Date.now() - started > 240000) break;
+    const v = vals[i], r = i + 1, id = String(v[0] || '');
+    if (!id) continue;
+    const get = h => v[COL[h] - 1];
+    const set = (h, x) => { sh.getRange(r, COL[h]).setValue(x); v[COL[h] - 1] = x; };
+    let status = String(get('Status') || '');
+    if (status === 'Cancelled' || status === 'Tip / donation') continue;
+    const paid = String(get('Payment')) === 'Paid' || ['Paid', 'Sketching', 'Sketch sent', 'Coloring', 'Done'].indexOf(status) > -1;
+    if (String(get('Payment')) === 'Paid' && (status === 'New' || status === 'Waiting for payment')) { set('Status', 'Paid'); status = 'Paid'; }
+
+    // 1. A folder for each paid, unfinished order
+    let folderId = folderIdFromUrl_(get('Client folder'));
+    if (!folderId && paid && status !== 'Delivered') {
+      try {
+        const f = clientFilesRoot_().createFolder(id + ' ' + String(get('Client') || '').slice(0, 60));
+        subFolder_(f, 'Sketch'); subFolder_(f, 'Final');
+        folderId = f.getId();
+        set('Client folder', f.getUrl());
+      } catch (err) { Logger.log(id + ' folder: ' + err.message); }
+    }
+
+    // 2. New files in Sketch / Final
+    let revised = false;
+    if (folderId) {
+      try {
+        const f = DriveApp.getFolderById(folderId);
+        [['Sketch', 'Sketch link', 'Sketch sent'], ['Final', 'Final link', 'Delivered']].forEach(([name, col, newStatus]) => {
+          const sub = subFolder_(f, name);
+          const n = countFiles_(sub), key = 'files:' + id + ':' + name;
+          const before = parseInt(props.getProperty(key) || '0', 10);
+          if (n > before) {
+            props.setProperty(key, String(n));
+            if (before > 0) revised = true;
+            if (!get(col)) set(col, shareView_(sub)); else shareView_(sub);
+            const order = STATUSES.indexOf(status), target = STATUSES.indexOf(newStatus);
+            if (order < target || status === 'Coloring' && newStatus === 'Sketch sent' && before > 0) {
+              set('Status', newStatus); status = newStatus;
+            }
+            if (before > 0 && String(get('Last emailed')) === newStatus) {
+              set('Last emailed', newStatus + ' (updated)'); // a new version: email again below
+            }
+          }
+        });
+      } catch (err) { Logger.log(id + ' files: ' + err.message); }
+    }
+
+    // 3. Email the client when the status moved to something they care about
+    const last = String(get('Last emailed') || '');
+    if (status !== last && CLIENT_EMAIL_STATUSES_.indexOf(status) > -1 && get('Email')) {
+      try {
+        sendStatusEmail_(v, status, revised || last.indexOf('(updated)') > -1);
+        set('Last emailed', status);
+      } catch (err) { set('Notes', 'Update email failed: ' + err.message); }
+    } else if (status !== last && CLIENT_EMAIL_STATUSES_.indexOf(status) === -1) {
+      set('Last emailed', status); // Coloring, Done...: no email, just remember
+    }
+  }
+}
+
+function sendStatusEmail_(v, status, updated) {
+  const get = h => v[COL[h] - 1];
+  const id = String(v[0]), name = String(get('Client') || 'there'), email = String(get('Email'));
+  const site = CONFIG.SITE_URL || ScriptApp.getService().getUrl();
+  const track = site + '#track';
+  const btn = (href, label) => `<a href="${href}" style="display:inline-block;background:#d9637f;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px;margin:4px 6px 4px 0">${label}</a>`;
+  let subject, body;
+  if (status === 'Paid') {
+    const line = queueState_().line, pos = line.findIndex(o => o.id === id) + 1;
+    subject = `Payment received for ${id}`;
+    body = `<p>Thank you, your payment for <b>${esc(id)}</b> arrived and your spot is confirmed.` +
+      (pos ? ` You're <b>#${pos} in line</b>.` : '') + ` I'll email you again when I start.</p>`;
+  } else if (status === 'Sketching') {
+    subject = `I've started your commission ${id}`;
+    body = `<p>Good news: I've started working on <b>${esc(id)}</b>. I'll email you as soon as there's something to see.</p>`;
+  } else if (status === 'Sketch sent') {
+    subject = `${updated ? 'Updated sketch' : 'Your sketch is ready'} (${id})`;
+    body = `<p>${updated ? 'I updated your sketch' : 'Your sketch is ready'} for <b>${esc(id)}</b>!</p>` +
+      `<p>${btn(String(get('Sketch link')), 'View the sketch')}</p>` +
+      `<p>Then let me know: open <a href="${track}" style="color:#c24c69">Track my order</a> with your order number and this email, ` +
+      `and tap <b>Approve sketch</b> or <b>Ask for changes</b>. You can also just reply to this email.</p>`;
+  } else if (status === 'Delivered') {
+    subject = `${updated ? 'Updated files' : 'Your art is ready'} (${id})`;
+    body = `<p>${updated ? 'I added updated files' : 'Your finished art is ready'} for <b>${esc(id)}</b>!</p>` +
+      `<p>${btn(String(get('Final link')), 'Open your files')}</p>` +
+      `<p>Please download them soon and keep a copy. Thank you so much for commissioning me!</p>`;
+  } else return;
+  MailApp.sendEmail({
+    to: email, name: CONFIG.ARTIST_NAME, replyTo: notifyEmail(), subject: `${CONFIG.ARTIST_NAME}: ${subject}`,
+    htmlBody: `<div style="font-family:Arial,sans-serif;max-width:560px;color:#4a2430;line-height:1.55"><p>Hi ${esc(name)}!</p>${body}` +
+      `<p>You can check your order anytime at <a href="${track}" style="color:#c24c69">my commission page</a>.</p>` +
+      `<p>${esc(CONFIG.ARTIST_NAME)}</p></div>`,
+  });
+}
+
+/** Public: the client approves the sketch or asks for changes from the website. */
+function sketchFeedback(id, email, approve, comment) {
+  const found = findOrder(String(id || '').trim().toUpperCase());
+  if (!found) throw new Error('Order not found');
+  const v = found.values, sh = found.sheet, r = found.row;
+  const em = String(v[COL['Email'] - 1]).trim().toLowerCase();
+  if (!em || em !== String(email || '').trim().toLowerCase()) throw new Error('Order not found');
+  if (String(v[COL['Status'] - 1]) !== 'Sketch sent') throw new Error('There is no sketch waiting for feedback on this order');
+  const text = String(comment || '').trim().slice(0, 2000);
+  if (!approve && !text) throw new Error('Please tell me what to change');
+  const stamp = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'd MMM HH:mm');
+  const note = `[${stamp}] ${approve ? 'Sketch APPROVED' : 'Changes asked'}${text ? ': ' + text : ''}`;
+  const prev = String(v[COL['Notes'] - 1] || '');
+  sh.getRange(r, COL['Notes']).setValue(prev ? prev + '\n' + note : note);
+  const newStatus = approve ? 'Coloring' : 'Sketching';
+  sh.getRange(r, COL['Status']).setValue(newStatus);
+  sh.getRange(r, COL['Last emailed']).setValue(newStatus); // no email back to the client for this
+  notify(`${approve ? 'Sketch approved' : 'Sketch changes asked'}: ${v[0]} (${v[COL['Client'] - 1]})`, String(v[0]),
+    { 'Client': v[COL['Client'] - 1], 'Commission': v[COL['Commission'] - 1], 'Details': note }, em);
+  return { status: newStatus };
+}
+
+/* ---------------------------------------------------------------- web copies of big portfolio files */
+
+/** Makes a JPG copy of any portfolio image over ~9.5 MB, in "Web copies (auto)" next to it, so it can be used online. */
+function makeWebPreviews_(started) {
+  if (!CONFIG.PORTFOLIO_FOLDER_ID) return;
+  const props = PropertiesService.getScriptProperties();
+  let root;
+  try { root = DriveApp.getFolderById(CONFIG.PORTFOLIO_FOLDER_ID); } catch (err) { return; }
+  const stack = [root];
+  while (stack.length) {
+    const folder = stack.pop();
+    if (folder.getName() === 'Web copies (auto)') continue;
+    const subs = folder.getFolders(); while (subs.hasNext()) stack.push(subs.next());
+    const files = folder.getFiles();
+    while (files.hasNext()) {
+      if (Date.now() - started > 270000) return;
+      const f = files.next();
+      if (f.getSize() <= PREVIEW_MAX_BYTES_ || String(f.getMimeType()).indexOf('image/') !== 0) continue;
+      const key = 'pv:' + f.getId() + ':' + f.getLastUpdated().getTime();
+      if (props.getProperty(key)) continue;
+      const blob = webCopy_(f);
+      const outName = f.getName().replace(/\.[^.]+$/, '') + ' (web).jpg';
+      if (blob) {
+        const out = subFolder_(folder, 'Web copies (auto)');
+        const old = out.getFilesByName(outName); while (old.hasNext()) old.next().setTrashed(true);
+        out.createFile(blob.setName(outName));
+        props.setProperty(key, 'ok');
+      } else {
+        props.setProperty(key, 'failed');
+      }
+    }
+  }
+}
+
+function webCopy_(file) {
+  const token = ScriptApp.getOAuthToken(), id = file.getId();
+  const tries = [
+    () => { // Drive's own large preview image
+      const meta = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + id + '?fields=thumbnailLink',
+        { headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true });
+      const link = meta.getResponseCode() === 200 && JSON.parse(meta.getContentText()).thumbnailLink;
+      if (!link) return null;
+      const r = UrlFetchApp.fetch(link.replace(/=s\d+$/, '') + '=s2400', { headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true });
+      return r.getResponseCode() === 200 ? r.getBlob() : null;
+    },
+    () => { // same image, other address
+      const r = UrlFetchApp.fetch('https://drive.google.com/thumbnail?sz=w2400&id=' + id,
+        { headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true });
+      return r.getResponseCode() === 200 && String(r.getHeaders()['Content-Type'] || '').indexOf('image/') === 0 ? r.getBlob() : null;
+    },
+    () => file.getBlob().getAs('image/jpeg'), // full size, converted to JPG
+  ];
+  for (const t of tries) {
+    try {
+      const b = t();
+      if (b && b.getBytes().length > 20000 && b.getBytes().length <= PREVIEW_MAX_BYTES_) return b.getAs('image/jpeg');
+    } catch (err) { Logger.log('Web copy of ' + file.getName() + ': ' + err.message); }
+  }
+  return null;
+}
+
+/** Everything the loader can call. */
+const EXPORTS_ = {
+  doGet: doGet, doPost: doPost, submitOrder: submitOrder, trackOrder: trackOrder, onFormSubmit: onFormSubmit,
+  setup: setup, fixResponseColumns: fixResponseColumns, tick: tick, sketchFeedback: sketchFeedback, slotsInfo: slotsInfo,
+};

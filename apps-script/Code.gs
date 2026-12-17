@@ -6,7 +6,7 @@
  * latest version. Changes there go live within about 10 minutes, with no redeploy.
  * If GitHub can't be reached, the last working copy is used.
  *
- * One-time setup:
+ * One-time setup (version 2, adds sketch/final updates):
  *  1. Replace everything in Code.gs with this file. Save.
  *  2. Choose "refreshNow" in the function menu and click Run (allow permissions if asked).
  *  3. Deploy > Manage deployments > pencil icon > Version: New version > Deploy.
@@ -24,6 +24,11 @@ function trackOrder(id, email) { return app_().trackOrder(id, email); }
 function onFormSubmit(e) { return app_().onFormSubmit(e); }
 function setup() { return app_().setup(); }
 function fixResponseColumns() { return app_().fixResponseColumns(); }
+function tick() { return call_('tick', []); }
+function sketchFeedback(id, email, approve, comment) { return call_('sketchFeedback', [id, email, approve, comment]); }
+function slotsInfo() { return call_('slotsInfo', []); }
+/** Any newer feature: runs it if the code on GitHub has it. */
+function call_(name, args) { const a = app_(); return a[name] ? a[name].apply(null, args) : null; }
 
 /** Run by hand to load the newest code right now instead of waiting for the cache. */
 function refreshNow() {
@@ -31,7 +36,12 @@ function refreshNow() {
   CacheService.getScriptCache().removeAll(files.map(f => 'src:' + f + ':n'));
   files.forEach(f => loadText_(f));
   cleanOldTriggers_();
-  Logger.log('Loaded the latest code from GitHub.');
+  // Every 10 minutes: share new sketch/final uploads, email clients about status changes, make web copies.
+  if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'tick')) {
+    ScriptApp.newTrigger('tick').timeBased().everyMinutes(10).create();
+  }
+  tick();
+  Logger.log('Loaded the latest code from GitHub. Automatic updates run every 10 minutes.');
 }
 
 /** An older version installed an "autoUpdate" trigger; this removes it. */
@@ -45,8 +55,8 @@ function cleanOldTriggers_() {
 function app_() {
   if (!APP_) {
     APP_ = new Function(loadText_('app.js') +
-      '\n;return {doGet: doGet, doPost: doPost, submitOrder: submitOrder, trackOrder: trackOrder,' +
-      ' onFormSubmit: onFormSubmit, setup: setup, fixResponseColumns: fixResponseColumns};')();
+      '\n;return typeof EXPORTS_ !== "undefined" ? EXPORTS_ : {doGet: doGet, doPost: doPost, submitOrder: submitOrder,' +
+      ' trackOrder: trackOrder, onFormSubmit: onFormSubmit, setup: setup, fixResponseColumns: fixResponseColumns};')();
   }
   return APP_;
 }
