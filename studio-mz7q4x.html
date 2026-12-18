@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
@@ -143,7 +144,7 @@ function render(){
   const f=TABS.find(t=>t[0]===tab)[2];
   let list=D.orders.filter(f);
   list.sort(tab==='done'?(a,b)=>b.id.localeCompare(a.id):(a,b)=>(a.position||999)-(b.position||999)||a.id.localeCompare(b.id));
-  $('list').innerHTML=list.length?list.map(o=>`<button type="button" class="card" data-id="${esc(o.id)}"><div class="r1"><span class="id">${esc(o.id)}</span>${o.position?`<span class="pos">#${o.position} in line</span>`:''}</div><div class="nm">${esc(o.client||'(no name)')}</div><div class="sub">${esc(o.commission)}${o.finalDue?` · final due ${esc(o.finalDue)}`:''}</div>${chips(o)}</button>`).join(''):'<p class="empty">Nothing here right now ✨</p>';
+  $('list').innerHTML=list.length?list.map(o=>`<button type="button" class="card" data-id="${esc(o.id)}"><div class="r1"><span class="id">${esc(o.id)}</span>${o.position?`<span class="pos">#${o.position} in line</span>`:''}</div><div class="nm">${esc(o.client||'(no name)')}${o.status==='Sketching'&&/Changes asked[^\n]*$/.test(o.feedback||'')?' <span class="chip" style="background:var(--rose);color:#fff">💬 changes asked</span>':''}</div><div class="sub">${esc(o.commission)}${o.finalDue?` · final due ${esc(o.finalDue)}`:''}</div>${chips(o)}</button>`).join(''):'<p class="empty">Nothing here right now ✨</p>';
   const s=D.slots;$('slots').textContent=s?(s.left>0?`${s.slots-s.left} of ${s.slots} spots taken for ${s.month}`:`${s.month} is full · new orders go to ${s.openMonth}`):'';
 }
 function load(quiet){if(!quiet)$('list').innerHTML='<p class="empty"><span class="spin"></span></p>';
@@ -180,6 +181,7 @@ function openOrder(id,keep){const o=D.orders.find(x=>x.id===id);if(!o)return;cur
   <div class="sec"><h3>Status</h3><div class="st-opts">${D.statuses.map(s=>`<button type="button" data-set-status="${esc(s)}" aria-pressed="${s===o.status}">${esc(s)}</button>`).join('')}</div>
     <p class="hint">Paid, Sketching, Sketch sent and Delivered email the client. Other statuses don't.</p></div>
   <div class="sec"><h3>Payment</h3><div class="st-opts">${D.payments.map(s=>`<button type="button" data-set-pay="${esc(s)}" aria-pressed="${s===o.payment}">${esc(s)}</button>`).join('')}</div></div>
+  ${o.feedback?`<div class="sec" style="border-color:var(--rose)"><h3>💬 Client feedback on the sketch</h3><pre style="color:var(--ink)">${esc(o.feedback)}</pre></div>`:''}
   <div class="sec"><h3>Order details</h3><pre>${esc(o.details||'No details')}</pre></div>
   <div class="sec"><h3>My notes</h3><textarea id="notes" placeholder="Only you see this">${esc(o.notes)}</textarea><button class="btn" style="width:100%;margin-top:8px" data-save-notes>Save notes</button></div>`;
   if(!keep||!$('dlg').open)$('dlg').showModal();

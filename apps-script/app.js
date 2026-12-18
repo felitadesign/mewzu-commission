@@ -71,7 +71,7 @@ const PAYMENTS = ['To confirm', 'Unpaid', 'Paid', 'Refunded'];
 const HEADERS = ['Order ID', 'Received', 'Source', 'Client', 'Contact', 'Email', 'Commission',
   'Details', 'Est. price (USD)', 'Paid via', 'Payment', 'Amount received', 'Status',
   'Sketch due', 'Final due', 'Notes', 'Response link', 'Queue month', 'Rush', 'Usage',
-  'Client folder', 'Sketch link', 'Final link', 'Last emailed', 'Border'];
+  'Client folder', 'Sketch link', 'Final link', 'Last emailed', 'Border', 'Client feedback'];
 const COL = {}; HEADERS.forEach((h, i) => COL[h] = i + 1);
 
 const TYPES = {
@@ -717,7 +717,20 @@ function trackOrder(id, email) {
     month: qm instanceof Date ? monthLabel_(monthKey_(qm)) : '',
     position: position, ahead: Math.max(0, position - 1),
     sketchLink: String(v[COL['Sketch link'] - 1] || ''), finalLink: String(v[COL['Final link'] - 1] || ''),
+    sketchImages: sketchImages_(v), feedback: String(v[COL['Client feedback'] - 1] || ''),
   };
+}
+
+/** Ids of the newest images in the order's Sketch folder, so the Track page can show them inline. */
+function sketchImages_(v) {
+  if (!v[COL['Sketch link'] - 1]) return [];
+  try {
+    const id = folderIdFromUrl_(v[COL['Client folder'] - 1]);
+    if (!id) return [];
+    const it = subFolder_(DriveApp.getFolderById(id), 'Sketch').getFiles(), out = [];
+    while (it.hasNext()) { const f = it.next(); if (!f.isTrashed() && /^image\//.test(f.getMimeType())) out.push({ id: f.getId(), t: f.getDateCreated().getTime() }); }
+    return out.sort((a, b) => b.t - a.t).slice(0, 4).map(o => o.id);
+  } catch (err) { return []; }
 }
 
 function findOrder(id) {
@@ -947,7 +960,7 @@ function sendStatusEmail_(v, status, updated) {
   const get = h => v[COL[h] - 1];
   const id = String(v[0]), name = String(get('Client') || 'there'), email = String(get('Email'));
   const site = CONFIG.SITE_URL || ScriptApp.getService().getUrl();
-  const track = site + '#track';
+  const track = site.replace(/\/$/, '') + '/?order=' + encodeURIComponent(id) + '#track';
   const btn = (href, label) => `<a href="${href}" style="display:inline-block;background:#d9637f;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px;margin:4px 6px 4px 0">${label}</a>`;
   let subject, body;
   if (status === 'Paid') {
@@ -979,7 +992,7 @@ function sendStatusEmail_(v, status, updated) {
 }
 
 /** Public: the client approves the sketch or asks for changes from the website. */
-function sketchFeedback(id, email, approve, comment) {
+function sketchFeedback(id, email, approve, comment, images) {
   const found = findOrder(String(id || '').trim().toUpperCase());
   if (!found) throw new Error('Order not found');
   const v = found.values, sh = found.sheet, r = found.row;
@@ -989,9 +1002,20 @@ function sketchFeedback(id, email, approve, comment) {
   const text = String(comment || '').trim().slice(0, 2000);
   if (!approve && !text) throw new Error('Please tell me what to change');
   const stamp = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'd MMM HH:mm');
-  const note = `[${stamp}] ${approve ? 'Sketch APPROVED' : 'Changes asked'}${text ? ': ' + text : ''}`;
-  const prev = String(v[COL['Notes'] - 1] || '');
-  sh.getRange(r, COL['Notes']).setValue(prev ? prev + '\n' + note : note);
+  let pics = '';
+  if (!approve && Array.isArray(images) && images.length) {
+    try {
+      let folderId = folderIdFromUrl_(v[COL['Client folder'] - 1]);
+      const fb = subFolder_(folderId ? DriveApp.getFolderById(folderId) : referencesFolder(), 'Client feedback');
+      const urls = images.slice(0, 3).map((im, i) => fb.createFile(Utilities.newBlob(Utilities.base64Decode(String(im.b64 || '')),
+        String(im.type || 'image/jpeg'), v[0] + ' feedback ' + stamp + ' ' + (i + 1) + '.jpg')).getUrl());
+      pics = ' (pictures: ' + urls.join(' , ') + ')';
+    } catch (err) { Logger.log('Feedback pictures: ' + err.message); }
+  }
+  const note = `[${stamp}] ${approve ? 'Sketch APPROVED' : 'Changes asked'}${text ? ': ' + text : ''}${pics}`;
+  ensureColumns_(sh);
+  const prev = String(v[COL['Client feedback'] - 1] || '');
+  sh.getRange(r, COL['Client feedback']).setValue(prev ? prev + '\n' + note : note);
   const newStatus = approve ? 'Coloring' : 'Sketching';
   sh.getRange(r, COL['Status']).setValue(newStatus);
   sh.getRange(r, COL['Last emailed']).setValue(newStatus); // no email back to the client for this
@@ -1147,6 +1171,7 @@ function adminRow_(v, pos) {
     month: qm instanceof Date ? monthLabel_(monthKey_(qm)) : '', rush: String(get('Rush') || '') === 'Yes',
     folder: String(get('Client folder') || ''), sketchLink: String(get('Sketch link') || ''), finalLink: String(get('Final link') || ''),
     refs: String(get('Response link') || ''), source: String(get('Source') || ''), position: pos || 0,
+    feedback: String(get('Client feedback') || ''),
   };
 }
 
