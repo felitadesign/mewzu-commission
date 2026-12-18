@@ -330,7 +330,7 @@ function onFormSubmit(e) {
 
 function estimate(kind, n, v) {
   const extra = (count, included, each) => Math.max(0, count - included) * each;
-  if (kind === 'card') return 25 + extra(n('card_h'), 3, 5) + extra(n('card_p'), 5, 3) + (v('card_outline').indexOf('+$10') > -1 ? 10 : 0);
+  if (kind === 'card') return 25 + extra(n('card_h'), 2, 5) + extra(n('card_p'), 2, 3) + (v('card_outline').indexOf('+$10') > -1 ? 10 : 0);
   if (kind === 'pfp') return 10 + extra(n('pfp_h'), 1, 5) + extra(n('pfp_p'), 3, 3);
   if (kind === 'key') return 10 + extra(n('key_p'), 1, 3);
   return 10 + extra(n('poko_h'), 1, 5) + n('poko_p') * 3 + (v('poko_clothes').indexOf('+$3') > -1 ? 3 : 0);
@@ -461,9 +461,12 @@ function esc(s) {
 /* ---------------------------------------------------------------- website (version 2) */
 
 const SITE_TYPES = {
-  card: { name: 'Custom card', base: 25, h: 2, p: 2, x: 10, xName: 'Colored outline', sketch: true },
+  card: { name: 'Custom card', base: 25, h: 2, p: 2, x: 10, xName: 'Colored outline', sketch: true, card: true },
   pfp: { name: 'Profile picture', base: 10, h: 1, p: 3 },
   key: { name: 'Keychain art', base: 10, h: 1, p: 1, fixH: true },
+  bduo: { name: 'Christmas bundle: Matching set', base: 30, h: 2, p: 2, x: 10, xName: 'Colored outline', sketch: true, card: true, bundle: true },
+  btrio: { name: 'Christmas bundle: Merry trio', base: 36, h: 2, p: 2, x: 10, xName: 'Colored outline', sketch: true, card: true, bundle: true },
+  bgift: { name: 'Christmas bundle: Gift duo', base: 42, h: 4, p: 4, x: 20, xName: 'Colored outline', sketch: true, card: true, bundle: true },
   poko: { name: 'Pokopia custom character', base: 10, h: 1, p: 0, x: 3, xName: 'Change clothes' },
 };
 
@@ -478,6 +481,7 @@ function doGet() {
 
 /** Price of a website order: base + extras, then x2 for commercial use, then +50% for rush. */
 /** Sale: keep in step with SALE in index.html. Switches itself off after the end date (Jakarta time). */
+const BUNDLE_END = '2027-01-01'; // Christmas bundles stop being accepted after this day (GMT+7)
 const SALE = { name: 'Christmas sale', pct: 0, ends: '2026-12-31' };
 function saleOn_() { return SALE.pct > 0 && new Date() <= new Date(SALE.ends + 'T23:59:59+07:00'); }
 
@@ -610,6 +614,7 @@ function submitOrder(p) {
   if (p.website) return { id: 'MZ-0000', price: 0 }; // spam bot filled the hidden field
   const t = SITE_TYPES[p.type];
   if (!t) throw new Error('Please choose a commission type');
+  if (t.bundle && new Date() > new Date(BUNDLE_END + 'T23:59:59+07:00')) throw new Error('The Christmas bundles have ended. Please pick a single commission.');
   const str = (x, max) => String(x == null ? '' : x).trim().slice(0, max || 3000);
   const int = (x, lo, hi) => Math.min(hi, Math.max(lo, parseInt(x, 10) || 0));
   const name = str(p.name, 120), email = str(p.email, 200);
@@ -640,7 +645,7 @@ function submitOrder(p) {
     'Commission': t.name, 'Details': lines, 'Est. price (USD)': price,
     'Paid via': str(p.pay, 20), 'Payment': 'Unpaid', 'Status': 'Waiting for payment',
     'Rush': rush ? 'Yes' : '', 'Usage': commercial ? 'Commercial' : 'Personal',
-    'Border': p.type === 'card' ? (str(p.border, 40) || (str(p.bnote, 60) ? 'Other' : 'Not chosen')) : '',
+    'Border': t.card ? (str(p.border, 40) || (str(p.bnote, 60) ? 'Other' : 'Not chosen')) : '',
   };
   let key = '', dates = null;
   const saved = appendOrder(row, sh => {
