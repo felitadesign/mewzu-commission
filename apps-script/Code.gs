@@ -27,6 +27,8 @@ function fixResponseColumns() { return app_().fixResponseColumns(); }
 function tick() { return call_('tick', []); }
 function sketchFeedback(id, email, approve, comment) { return call_('sketchFeedback', [id, email, approve, comment]); }
 function slotsInfo() { return call_('slotsInfo', []); }
+/** Run once after setting SENDER_EMAIL: checks the sender and emails you a test. (GmailApp here lets Google ask for the Gmail permission.) */
+function testSender() { if (false) GmailApp.getAliases(); return call_('testSender', []); }
 /** Any newer feature: runs it if the code on GitHub has it. */
 function call_(name, args) { const a = app_(); return a[name] ? a[name].apply(null, args) : null; }
 

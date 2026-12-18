@@ -46,6 +46,7 @@
 const CONFIG = {
   ARTIST_NAME: 'MEWZU',
   NOTIFY_EMAIL: '',                 // leave empty to use your own Google account email
+  SENDER_EMAIL: '',                 // address clients see; or set SENDER_EMAIL in Script Properties (needs Gmail "Send mail as" if it is another account)
   SEND_CLIENT_CONFIRMATION: true,   // clients get an automatic "I got your request" email with their order code
   SITE_URL: 'https://commission.mewzu.com',                     // your website link for client emails, e.g. 'https://mewzu.com' (empty = this web app's link)
   PAYPAL_ME: 'highschool31',
@@ -117,7 +118,7 @@ function setup() {
     'Tracker sheet (only you)': ss.getUrl(),
   };
   Object.keys(links).forEach(k => Logger.log(k + ': ' + links[k]));
-  MailApp.sendEmail({
+  sendMail_({
     to: notifyEmail(),
     subject: 'Your commission system is ready',
     htmlBody: '<p>Everything is set up. Your links:</p><ul>' +
@@ -318,7 +319,7 @@ function onFormSubmit(e) {
   notify(`New commission ${id}: ${row['Commission']} from ${row['Client']}`, id, row, email);
 
   if (CONFIG.SEND_CLIENT_CONFIRMATION && email) {
-    MailApp.sendEmail({
+    sendMail_({
       to: email,
       subject: `${CONFIG.ARTIST_NAME}: I got your commission request (${id})`,
       htmlBody: `<p>Hi ${esc(row['Client'])}!</p><p>Thank you for your ${esc(row['Commission'])} request. ` +
@@ -440,7 +441,7 @@ function notify(subject, id, row, replyTo) {
       `<p><a href="${sheetUrl}">Open your tracker</a></p>`,
   };
   if (replyTo) msg.replyTo = replyTo;
-  MailApp.sendEmail(msg);
+  sendMail_(msg);
 }
 
 function addBusinessDays(date, days) {
@@ -760,7 +761,7 @@ function sendClientConfirmation(email, name, id, typeName, price, sketchDue, fin
       `This month is fully booked, so your commission is scheduled for ${esc(q.month)}. Paying now locks in your spot.`) + '</p>' : '';
   const when = finalDue ? slot + `<p>Once your payment arrives your spot is confirmed. I aim to finish by <b>${esc(finalDue)}</b>` +
     (sketchDue ? `, with your sketch ready by <b>${esc(sketchDue)}</b>` : '') + '.</p>' : slot;
-  MailApp.sendEmail({
+  sendMail_({
     to: email,
     name: CONFIG.ARTIST_NAME,
     subject: `Your ${CONFIG.ARTIST_NAME} commission request ${id}`,
@@ -968,7 +969,7 @@ function sendStatusEmail_(v, status, updated) {
       `<p>${btn(String(get('Final link')), 'Open your files')}</p>` +
       `<p>Please download them soon and keep a copy. Thank you so much for commissioning me!</p>`;
   } else return;
-  MailApp.sendEmail({
+  sendMail_({
     to: email, name: CONFIG.ARTIST_NAME, replyTo: notifyEmail(), subject: `${CONFIG.ARTIST_NAME}: ${subject}`,
     htmlBody: `<div style="font-family:Arial,sans-serif;max-width:560px;color:#4a2430;line-height:1.55"><p>Hi ${esc(name)}!</p>${body}` +
       `<p>You can check your order anytime at <a href="${track}" style="color:#c24c69">my commission page</a>.</p>` +
@@ -1076,7 +1077,7 @@ function adminKey_() {
 
 function sendAdminLink_(k) {
   const link = (CONFIG.SITE_URL || 'https://commission.mewzu.com') + '/admin.html#k=' + k;
-  MailApp.sendEmail({
+  sendMail_({
     to: notifyEmail(), name: CONFIG.ARTIST_NAME, subject: CONFIG.ARTIST_NAME + ': your private order manager link',
     htmlBody: '<div style="font-family:Arial,sans-serif;max-width:560px;color:#4a2430;line-height:1.55">' +
       '<p>Open this on your phone to manage orders without Google Sheets:</p>' +
@@ -1208,7 +1209,7 @@ function adminAdd(key, o) {
 
 function sendOrderNumberEmail_(id, client, email) {
   const track = (CONFIG.SITE_URL || ScriptApp.getService().getUrl()) + '#track';
-  MailApp.sendEmail({
+  sendMail_({
     to: email, name: CONFIG.ARTIST_NAME, replyTo: notifyEmail(), subject: `${CONFIG.ARTIST_NAME}: your order number is ${id}`,
     htmlBody: `<div style="font-family:Arial,sans-serif;max-width:560px;color:#4a2430;line-height:1.55"><p>Hi ${esc(client)}!</p>` +
       `<p>Your commission now has an order number: <b style="font-size:20px">${esc(id)}</b>.</p>` +
@@ -1218,7 +1219,50 @@ function sendOrderNumberEmail_(id, client, email) {
   });
 }
 
+/* ---------------------------------------------------------------- who client emails come from */
+
+/** The address clients see. Set it in Apps Script > Project Settings > Script Properties as SENDER_EMAIL.
+ *  Empty = the Google account that runs this script. */
+function senderEmail_() {
+  return String(PropertiesService.getScriptProperties().getProperty('SENDER_EMAIL') || CONFIG.SENDER_EMAIL || '').trim();
+}
+
+/** Sends every email. Client emails go out from SENDER_EMAIL when that address is the script's own account
+ *  or a verified Gmail "Send mail as" address; otherwise they go out normally with replies going to SENDER_EMAIL. */
+function sendMail_(msg) {
+  const from = senderEmail_();
+  const toMe = String(msg.to).toLowerCase() === String(notifyEmail()).toLowerCase();
+  if (from && !toMe) {
+    msg.replyTo = from;
+    msg.name = msg.name || CONFIG.ARTIST_NAME;
+    const me = String(Session.getEffectiveUser().getEmail() || '').toLowerCase();
+    if (from.toLowerCase() !== me) {
+      try {
+        const aliases = GmailApp.getAliases().map(a => a.toLowerCase());
+        if (aliases.indexOf(from.toLowerCase()) > -1) {
+          GmailApp.sendEmail(msg.to, msg.subject, '', { htmlBody: msg.htmlBody, name: msg.name, replyTo: from, from: from });
+          return;
+        }
+        Logger.log(from + ' is not a "Send mail as" address in Gmail yet; sending normally with Reply-To.');
+      } catch (err) { Logger.log('Send as ' + from + ': ' + err.message); }
+    }
+  }
+  MailApp.sendEmail(msg);
+}
+
+/** Run once by hand: emails you a test from SENDER_EMAIL and logs which address it really came from. */
+function testSender() {
+  const from = senderEmail_(), me = Session.getEffectiveUser().getEmail();
+  let aliases = [];
+  try { aliases = GmailApp.getAliases(); } catch (err) { Logger.log('Gmail permission missing: ' + err.message); }
+  const ok = !from || from.toLowerCase() === me.toLowerCase() || aliases.map(a => a.toLowerCase()).indexOf(from.toLowerCase()) > -1;
+  Logger.log('Script account: ' + me + ' | SENDER_EMAIL: ' + (from || '(not set)') + ' | Send-as addresses: ' + (aliases.join(', ') || 'none') +
+    (ok ? ' | OK: clients will see ' + (from || me) : ' | Not ready: add ' + from + ' under Gmail > Settings > Accounts > Send mail as'));
+  sendMail_({ to: from || me, subject: CONFIG.ARTIST_NAME + ': test email', htmlBody: '<p>If this came from ' + esc(from || me) + ', client emails will too.</p>' });
+  return ok;
+}
+
 const EXPORTS_ = {
   doGet: doGet, doPost: doPost, submitOrder: submitOrder, trackOrder: trackOrder, onFormSubmit: onFormSubmit,
-  setup: setup, fixResponseColumns: fixResponseColumns, tick: tick, sketchFeedback: sketchFeedback, slotsInfo: slotsInfo, newAdminLink: newAdminLink,
+  setup: setup, fixResponseColumns: fixResponseColumns, tick: tick, sketchFeedback: sketchFeedback, slotsInfo: slotsInfo, newAdminLink: newAdminLink, testSender: testSender,
 };
