@@ -8,7 +8,7 @@
 <title>MEWZU orders</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<link rel="manifest" href="admin.webmanifest">
+<link rel="manifest" href="studio.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MEWZU orders">
@@ -85,6 +85,16 @@ textarea{min-height:80px;resize:vertical}
   <p class="meta">Open the private link from the email "your private order manager link". It logs you in on this phone.</p>
 </div>
 
+<div class="lock" id="pinBox" hidden>
+  <img src="assets/logo-full.png" alt="MEWZU">
+  <h1 id="pinTitle">Enter your PIN</h1>
+  <p class="meta" id="pinNote">Only you know this PIN.</p>
+  <form id="pinForm"><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" pattern="[0-9]*" maxlength="8" aria-label="PIN" style="width:100%;min-height:56px;font-size:28px;text-align:center;letter-spacing:.4em;border:2.5px solid var(--ink);border-radius:14px;background:var(--paper)">
+  <input id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" aria-label="Repeat PIN" placeholder="repeat PIN" hidden style="width:100%;min-height:56px;font-size:28px;text-align:center;letter-spacing:.4em;border:2.5px solid var(--ink);border-radius:14px;background:var(--paper);margin-top:10px">
+  <button class="btn rose" style="width:100%;margin-top:14px">Unlock</button></form>
+  <p class="meta" id="pinErr" style="color:#a12d2d;margin-top:10px"></p>
+</div>
+
 <div id="app" hidden>
 <header>
   <div class="top"><img src="assets/logo-full.png" alt=""><h1>Orders</h1><button class="ib" id="reload" aria-label="Refresh">↻</button></div>
@@ -104,13 +114,14 @@ const API_URL="https://script.google.com/macros/s/AKfycbxX4UyffkYwWF67hkfKtyGO_1
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>/^https:\/\/(drive|docs)\.google\.com\//.test(String(u))?u:'';
-const KK='mewzu-admin-key';
+const KK='mewzu-admin-key',PK='mewzu-admin-pin';
 const m=location.hash.match(/k=([\w-]+)/);
 if(m){localStorage.setItem(KK,m[1]);history.replaceState(null,'',location.pathname)}
 const KEY=localStorage.getItem(KK);
 let D={orders:[],statuses:[],payments:[]},tab='active',cur=null;
 
-const api=(action,args)=>fetch(API_URL,{method:'POST',body:JSON.stringify({action,args:[KEY,...args]})})
+let PIN=localStorage.getItem(PK)||'';
+const api=(action,args)=>fetch(API_URL,{method:'POST',body:JSON.stringify({action,args:[KEY+'|'+PIN,...args]})})
   .then(r=>r.text()).then(t=>{let j;try{j=JSON.parse(t)}catch(e){throw new Error('The order system is updating. Try again in a minute.')}
   if(!j.ok)throw new Error(j.error||'Something went wrong');return j.data});
 let tt;const toast=(msg,err)=>{const t=$('toast');t.textContent=msg;t.className='toast on'+(err?' err':'');clearTimeout(tt);tt=setTimeout(()=>t.className='toast',err?5000:3000)};
@@ -136,7 +147,21 @@ function render(){
   const s=D.slots;$('slots').textContent=s?(s.left>0?`${s.slots-s.left} of ${s.slots} spots taken for ${s.month}`:`${s.month} is full · new orders go to ${s.openMonth}`):'';
 }
 function load(quiet){if(!quiet)$('list').innerHTML='<p class="empty"><span class="spin"></span></p>';
-  return api('adminList',[]).then(d=>{D=d;render();if(cur)openOrder(cur,true)}).catch(e=>{$('list').innerHTML=`<p class="empty">${esc(e.message)}</p>`;if(/not valid/.test(e.message)){localStorage.removeItem(KK)}})}
+  return api('adminList',[]).then(d=>{D=d;$('pinBox').hidden=true;$('app').hidden=false;render();if(cur)openOrder(cur,true)}).catch(e=>{
+    if(e.message==='SET_PIN')return askPin(true);
+    if(e.message==='NEED_PIN')return askPin(false,'');
+    if(/PIN/.test(e.message)){localStorage.removeItem(PK);PIN='';return askPin(false,e.message)}
+    $('list').innerHTML=`<p class="empty">${esc(e.message)}</p>`;if(/not valid/.test(e.message)){localStorage.removeItem(KK);localStorage.removeItem(PK)}})}
+let setting=false;
+function askPin(isNew,err){setting=isNew;$('app').hidden=true;$('pinBox').hidden=false;$('pin2').hidden=!isNew;
+  $('pinTitle').textContent=isNew?'Choose your PIN':'Enter your PIN';
+  $('pinNote').textContent=isNew?'Pick 6 to 8 digits that only you know. You will need it on any new phone or browser.':'Only you know this PIN.';
+  $('pinErr').textContent=err||'';$('pin').value='';$('pin2').value='';$('pin').focus()}
+$('pinForm').addEventListener('submit',e=>{e.preventDefault();const a=$('pin').value.trim(),b=$('pin2').value.trim();$('pinErr').textContent='';
+  if(!/^\d{6,8}$/.test(a))return $('pinErr').textContent='Use 6 to 8 digits.';
+  if(setting&&a!==b)return $('pinErr').textContent='The two PINs are different.';
+  const go=()=>{PIN=a;localStorage.setItem(PK,a);load()};
+  if(setting)api('adminSetPin',[a]).then(go).catch(er=>$('pinErr').textContent=er.message);else go()});
 
 function openOrder(id,keep){const o=D.orders.find(x=>x.id===id);if(!o)return;cur=id;
   const nx=NEXT[o.status];
@@ -198,7 +223,7 @@ function addForm(){cur=null;
 }
 
 if(!KEY){$('lock').hidden=false}else{
-  $('app').hidden=false;load();
+  load();
   $('reload').addEventListener('click',()=>load());
   $('add').addEventListener('click',addForm);
   $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}});

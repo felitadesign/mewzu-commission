@@ -350,6 +350,7 @@ function doPost(e) {
       if (api.action === 'submitOrder') result = { ok: true, data: submitOrder(api.args && api.args[0]) };
       else if (api.action === 'slots') result = { ok: true, data: slotsInfo() };
       else if (api.action === 'sketchFeedback') result = { ok: true, data: sketchFeedback.apply(null, api.args || []) };
+      else if (api.action === 'adminSetPin') result = { ok: true, data: adminSetPin.apply(null, api.args || []) };
       else if (api.action === 'adminList') result = { ok: true, data: adminList(api.args && api.args[0]) };
       else if (api.action === 'adminUpdate') result = { ok: true, data: adminUpdate.apply(null, api.args || []) };
       else if (api.action === 'adminUpload') result = { ok: true, data: adminUpload.apply(null, api.args || []) };
@@ -1061,13 +1062,15 @@ function webCopy_(file) {
 }
 
 /** Everything the loader can call. */
-/* ---------------------------------------------------------------- phone admin page (admin.html) */
+/* ---------------------------------------------------------------- phone admin page (studio-mz7q4x.html) */
 
 /** The secret key in your private admin link. Made once, then emailed to you. */
 function adminKey_() {
   const props = PropertiesService.getScriptProperties();
   let k = props.getProperty('ADMIN_KEY');
+  if (k && props.getProperty('ADMIN_LINK_V') !== '2') { props.deleteProperty('ADMIN_PIN_HASH'); k = null; } // new page address: send a fresh link
   if (!k) {
+    props.setProperty('ADMIN_LINK_V', '2');
     k = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 8);
     props.setProperty('ADMIN_KEY', k);
     sendAdminLink_(k);
@@ -1076,12 +1079,13 @@ function adminKey_() {
 }
 
 function sendAdminLink_(k) {
-  const link = (CONFIG.SITE_URL || 'https://commission.mewzu.com') + '/admin.html#k=' + k;
+  const link = (CONFIG.SITE_URL || 'https://commission.mewzu.com') + '/studio-mz7q4x.html#k=' + k;
   sendMail_({
     to: notifyEmail(), name: CONFIG.ARTIST_NAME, subject: CONFIG.ARTIST_NAME + ': your private order manager link',
     htmlBody: '<div style="font-family:Arial,sans-serif;max-width:560px;color:#4a2430;line-height:1.55">' +
       '<p>Open this on your phone to manage orders without Google Sheets:</p>' +
       '<p><a href="' + link + '" style="display:inline-block;background:#d9637f;color:#fff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Open my order manager</a></p>' +
+      '<p>The first time, you choose a 6 to 8 digit PIN. After that the page asks for it on any new phone or browser.</p>' +
       '<p>Then tap your browser menu and choose <b>Add to Home screen</b> so it opens like an app.</p>' +
       '<p><b>Keep this link private.</b> Anyone with it can update your orders. To get a new link and switch this one off, ' +
       'open Apps Script, Project Settings, Script Properties, delete <code>ADMIN_KEY</code>, and a new link arrives within 10 minutes.</p></div>',
@@ -1094,9 +1098,37 @@ function newAdminLink() {
   adminKey_();
 }
 
-function checkAdmin_(key) {
-  const k = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
-  if (!k || String(key || '') !== k) throw new Error('This admin link is not valid. Open the newest link from your email.');
+/** auth is "linkKey|PIN". The link key comes from your private email; the PIN is one only you know. */
+function checkAdmin_(auth, allowNoPin) {
+  const props = PropertiesService.getScriptProperties();
+  const k = props.getProperty('ADMIN_KEY');
+  const parts = String(auth || '').split('|'), key = parts[0], pin = parts[1] || '';
+  if (!k || key !== k) throw new Error('This admin link is not valid. Open the newest link from your email.');
+  const cache = CacheService.getScriptCache();
+  const fails = parseInt(cache.get('admin_fails') || '0', 10);
+  if (fails >= 5) throw new Error('Too many wrong PINs. Try again in 15 minutes.');
+  const hash = props.getProperty('ADMIN_PIN_HASH');
+  if (!hash) { if (allowNoPin) return; throw new Error('SET_PIN'); }
+  if (!pin) throw new Error('NEED_PIN');
+  if (pinHash_(pin, k) !== hash) {
+    cache.put('admin_fails', String(fails + 1), 900);
+    throw new Error(fails + 1 >= 5 ? 'Too many wrong PINs. Try again in 15 minutes.' : 'Wrong PIN');
+  }
+}
+
+function pinHash_(pin, salt) {
+  return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + ':' + pin, Utilities.Charset.UTF_8));
+}
+
+/** First time on the order manager: choose your PIN. To reset it, delete ADMIN_PIN_HASH in Script Properties. */
+function adminSetPin(auth, pin) {
+  checkAdmin_(auth, true);
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('ADMIN_PIN_HASH')) throw new Error('A PIN is already set');
+  pin = String(pin || '');
+  if (!/^\d{6,8}$/.test(pin)) throw new Error('Use 6 to 8 digits');
+  props.setProperty('ADMIN_PIN_HASH', pinHash_(pin, props.getProperty('ADMIN_KEY')));
+  return true;
 }
 
 function ordersSheet_() {
