@@ -155,7 +155,7 @@ function buildForm(form) {
   // Custom card
   const pCard = form.addPageBreakItem().setTitle(TYPES.card)
     .setHelpText('Includes 1 to 2 people, 2 Pokémon, a detailed background and black outline. Free request for border color or template.');
-  list('card_h', 'How many human characters?', range(1, 10), '3 included, +$5 for each extra.', true);
+  list('card_h', 'How many people?', range(1, 10), '3 included, +$5 for each extra.', true);
   list('card_p', 'How many Pokémon?', range(0, 15), '5 included, +$3 for each extra.', true);
   para('card_pw', 'Which Pokémon would you like?', 'List them in order of importance.', false);
   pick('card_concept', 'Do you already have a concept in mind?',
@@ -171,8 +171,8 @@ function buildForm(form) {
 
   // Profile picture
   const pPfp = form.addPageBreakItem().setTitle(TYPES.pfp)
-    .setHelpText('Includes 1 human character, 3 Pokémon and a simple background with a random pattern.');
-  list('pfp_h', 'How many human characters?', range(1, 6), '1 included, +$5 for each extra.', true);
+    .setHelpText('Includes 1 person, 3 Pokémon and a simple background with a random pattern.');
+  list('pfp_h', 'How many people?', range(1, 6), '1 included, +$5 for each extra.', true);
   list('pfp_p', 'How many Pokémon?', range(0, 10), '3 included, +$3 for each extra.', true);
   para('pfp_pw', 'Which Pokémon would you like?', '', false);
   para('pfp_bg', 'Background colors or pattern ideas', 'Optional. Otherwise I will choose a pattern that fits.', false);
@@ -180,7 +180,7 @@ function buildForm(form) {
 
   // Keychain
   const pKey = form.addPageBreakItem().setTitle(TYPES.key)
-    .setHelpText('Includes 1 human character and 1 Pokémon in a template pose.');
+    .setHelpText('Includes 1 person and 1 Pokémon in a template pose.');
   list('key_p', 'How many Pokémon?', range(0, 6), '1 included, +$3 for each extra.', true);
   para('key_pw', 'Which Pokémon would you like?', '', false);
   para('key_pose', 'Any expression or small detail you want?', 'Optional. The pose follows my keychain template.', false);
@@ -198,7 +198,7 @@ function buildForm(form) {
   const pFinal = form.addPageBreakItem().setTitle('Character details and payment');
   para('refs', 'Reference links', 'Upload your photos or references to Google Drive, Pinterest or Imgur and paste the links here. ' +
     'If that is a hassle, just send them to me in our chat.', false);
-  para('describe', 'Describe each character', 'Skin tone, eye color, hair style and color, outfit and body type. ' +
+  para('describe', 'Describe each person', 'Skin tone, eye color, hair style and color, outfit and body type. ' +
     'I especially need the eye color, because it is not always clear in photos!', false);
   keep('date', form.addDateItem().setTitle('Do you need it by a specific date?')
     .setHelpText('Optional, for birthdays or anniversaries. Normal turnaround is about 1 to 2 weeks.'));
@@ -288,13 +288,13 @@ function onFormSubmit(e) {
   const price = estimate(kind, n, v);
 
   const labels = {
-    card: [['card_h', 'Humans'], ['card_p', 'Pokémon'], ['card_pw', 'Which Pokémon'], ['card_concept', 'Concept'],
+    card: [['card_h', 'People'], ['card_p', 'Pokémon'], ['card_pw', 'Which Pokémon'], ['card_concept', 'Concept'],
       ['card_idea', 'Idea'], ['card_persona', 'Personality'], ['card_vibe', 'Vibe'], ['card_outline', 'Outline'],
       ['card_title', 'Card name'], ['card_text', 'Card text'], ['card_border', 'Border']],
-    pfp: [['pfp_h', 'Humans'], ['pfp_p', 'Pokémon'], ['pfp_pw', 'Which Pokémon'], ['pfp_bg', 'Background'], ['pfp_vibe', 'Vibe']],
+    pfp: [['pfp_h', 'People'], ['pfp_p', 'Pokémon'], ['pfp_pw', 'Which Pokémon'], ['pfp_bg', 'Background'], ['pfp_vibe', 'Vibe']],
     key: [['key_p', 'Pokémon'], ['key_pw', 'Which Pokémon'], ['key_pose', 'Details']],
     poko: [['poko_h', 'Characters'], ['poko_p', 'Pokémon'], ['poko_pw', 'Which Pokémon'], ['poko_clothes', 'Clothes'], ['poko_outfit', 'Outfit']],
-  }[kind].concat([['refs', 'References'], ['describe', 'Characters'], ['date', 'Needed by'], ['payname', 'Payment name'], ['other', 'Other'], ['country', 'Country']]);
+  }[kind].concat([['refs', 'References'], ['describe', 'People'], ['date', 'Needed by'], ['payname', 'Payment name'], ['other', 'Other'], ['country', 'Country']]);
   const details = labels.filter(([k]) => v(k)).map(([k, l]) => `${l}: ${v(k)}`).join('\n');
 
   const paidVia = v('paidvia');
@@ -627,7 +627,7 @@ function submitOrder(p) {
   const price = priceFor(p.type, h, pk, extra, commercial, rush);
   const vibe = Array.isArray(p.vibe) ? p.vibe.map(v => str(v, 40)).join(', ') : '';
   const lines = [
-    [!t.fixH && 'Characters', h], ['Pokémon', pk], ['Which Pokémon', str(p.pw)],
+    [!t.fixH && (p.type === 'poko' ? 'Characters' : 'People'), h], ['Pokémon', pk], ['Which Pokémon', str(p.pw)],
     [t.x && t.xName, extra ? 'Yes (+$' + t.x + ')' : ''],
     ['Usage', commercial ? 'COMMERCIAL (x' + CONFIG.COMMERCIAL_MULTIPLIER + ')' : ''], ['Rush', rush ? 'YES (+' + CONFIG.RUSH_PERCENT + '%)' : ''],
     ['Concept', str(p.concept, 100)], ['Scene', str(p.idea)], ['Personality', str(p.persona)],
