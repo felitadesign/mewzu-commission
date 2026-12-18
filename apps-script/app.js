@@ -349,6 +349,10 @@ function doPost(e) {
       if (api.action === 'submitOrder') result = { ok: true, data: submitOrder(api.args && api.args[0]) };
       else if (api.action === 'slots') result = { ok: true, data: slotsInfo() };
       else if (api.action === 'sketchFeedback') result = { ok: true, data: sketchFeedback.apply(null, api.args || []) };
+      else if (api.action === 'adminList') result = { ok: true, data: adminList(api.args && api.args[0]) };
+      else if (api.action === 'adminUpdate') result = { ok: true, data: adminUpdate.apply(null, api.args || []) };
+      else if (api.action === 'adminUpload') result = { ok: true, data: adminUpload.apply(null, api.args || []) };
+      else if (api.action === 'adminAdd') result = { ok: true, data: adminAdd.apply(null, api.args || []) };
       else if (api.action === 'trackOrder') result = { ok: true, data: trackOrder(api.args && api.args[0], api.args && api.args[1]) };
       else result = { ok: false, error: 'Unknown action' };
     } catch (err) { result = { ok: false, error: err.message }; }
@@ -809,6 +813,7 @@ function tick() {
       props.setProperty('UPDATES_INIT', '1');
     }
     numberManualOrders_(sh);
+    try { adminKey_(); } catch (err) { Logger.log('Admin link: ' + err.message); }
     clientUpdates_(sh, started);
   } finally {
     lock.releaseLock();
@@ -837,15 +842,7 @@ function numberManualOrders_(sh) {
     sh.getRange(r, COL['Status']).setValue(status);
     sh.getRange(r, COL['Last emailed']).setValue(status); // no extra status email for the current status
     try {
-      const track = (CONFIG.SITE_URL || ScriptApp.getService().getUrl()) + '#track';
-      MailApp.sendEmail({
-        to: email, name: CONFIG.ARTIST_NAME, replyTo: notifyEmail(), subject: `${CONFIG.ARTIST_NAME}: your order number is ${id}`,
-        htmlBody: `<div style="font-family:Arial,sans-serif;max-width:560px;color:#4a2430;line-height:1.55"><p>Hi ${esc(client)}!</p>` +
-          `<p>Your commission now has an order number: <b style="font-size:20px">${esc(id)}</b>.</p>` +
-          `<p>Open <a href="${track}" style="color:#c24c69">Track my order</a> and enter this number with this email to see your place in line, ` +
-          `your sketch and your finished files. I'll also email you here whenever there's an update.</p>` +
-          `<p>Thank you!<br>${esc(CONFIG.ARTIST_NAME)}</p></div>`,
-      });
+      sendOrderNumberEmail_(id, client, email);
     } catch (err) { Logger.log('Order number email: ' + err.message); }
   }
 }
@@ -881,13 +878,13 @@ function shareView_(folder) {
   return folder.getUrl();
 }
 
-function clientUpdates_(sh, started) {
+function clientUpdates_(sh, started, onlyId) {
   const props = PropertiesService.getScriptProperties();
   const vals = sh.getDataRange().getValues();
   for (let i = 1; i < vals.length; i++) {
     if (Date.now() - started > 240000) break;
     const v = vals[i], r = i + 1, id = String(v[0] || '');
-    if (!id) continue;
+    if (!id || (onlyId && id !== onlyId)) continue;
     const get = h => v[COL[h] - 1];
     const set = (h, x) => { sh.getRange(r, COL[h]).setValue(x); v[COL[h] - 1] = x; };
     let status = String(get('Status') || '');
@@ -1063,7 +1060,165 @@ function webCopy_(file) {
 }
 
 /** Everything the loader can call. */
+/* ---------------------------------------------------------------- phone admin page (admin.html) */
+
+/** The secret key in your private admin link. Made once, then emailed to you. */
+function adminKey_() {
+  const props = PropertiesService.getScriptProperties();
+  let k = props.getProperty('ADMIN_KEY');
+  if (!k) {
+    k = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 8);
+    props.setProperty('ADMIN_KEY', k);
+    sendAdminLink_(k);
+  }
+  return k;
+}
+
+function sendAdminLink_(k) {
+  const link = (CONFIG.SITE_URL || 'https://commission.mewzu.com') + '/admin.html#k=' + k;
+  MailApp.sendEmail({
+    to: notifyEmail(), name: CONFIG.ARTIST_NAME, subject: CONFIG.ARTIST_NAME + ': your private order manager link',
+    htmlBody: '<div style="font-family:Arial,sans-serif;max-width:560px;color:#4a2430;line-height:1.55">' +
+      '<p>Open this on your phone to manage orders without Google Sheets:</p>' +
+      '<p><a href="' + link + '" style="display:inline-block;background:#d9637f;color:#fff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Open my order manager</a></p>' +
+      '<p>Then tap your browser menu and choose <b>Add to Home screen</b> so it opens like an app.</p>' +
+      '<p><b>Keep this link private.</b> Anyone with it can update your orders. To get a new link and switch this one off, ' +
+      'open Apps Script, Project Settings, Script Properties, delete <code>ADMIN_KEY</code>, and a new link arrives within 10 minutes.</p></div>',
+  });
+}
+
+/** Run once from the Apps Script editor if your admin link ever leaks: the old link stops working and a new one is emailed. */
+function newAdminLink() {
+  PropertiesService.getScriptProperties().deleteProperty('ADMIN_KEY');
+  adminKey_();
+}
+
+function checkAdmin_(key) {
+  const k = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
+  if (!k || String(key || '') !== k) throw new Error('This admin link is not valid. Open the newest link from your email.');
+}
+
+function ordersSheet_() {
+  return SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID')).getSheetByName('Orders');
+}
+
+function adminRow_(v, pos) {
+  const get = h => v[COL[h] - 1];
+  const day = d => d instanceof Date ? Utilities.formatDate(d, CONFIG.TIMEZONE, 'EEE d MMM') : String(d || '');
+  const qm = get('Queue month');
+  return {
+    id: String(v[0]), client: String(get('Client') || ''), email: String(get('Email') || ''), contact: String(get('Contact') || ''),
+    commission: String(get('Commission') || ''), details: String(get('Details') || ''), price: get('Est. price (USD)'),
+    payment: String(get('Payment') || ''), status: String(get('Status') || ''), notes: String(get('Notes') || ''),
+    received: day(get('Received')), sketchDue: day(get('Sketch due')), finalDue: day(get('Final due')),
+    month: qm instanceof Date ? monthLabel_(monthKey_(qm)) : '', rush: String(get('Rush') || '') === 'Yes',
+    folder: String(get('Client folder') || ''), sketchLink: String(get('Sketch link') || ''), finalLink: String(get('Final link') || ''),
+    refs: String(get('Response link') || ''), source: String(get('Source') || ''), position: pos || 0,
+  };
+}
+
+/** Everything the phone page shows: active orders in work order, then the last finished ones. */
+function adminList(key) {
+  checkAdmin_(key);
+  const sh = ordersSheet_();
+  ensureColumns_(sh);
+  const vals = sh.getDataRange().getValues();
+  const line = queueState_(sh).line;
+  const out = [];
+  for (let i = 1; i < vals.length; i++) {
+    const v = vals[i]; if (!String(v[0] || '')) continue;
+    out.push(adminRow_(v, line.findIndex(o => o.id === String(v[0])) + 1));
+  }
+  return { orders: out, statuses: STATUSES, payments: PAYMENTS, slots: slotsInfo() };
+}
+
+/** Runs the same client updates as the 10-minute check, right now, for one order. Returns the fresh row. */
+function adminRefresh_(id) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = ordersSheet_();
+    clientUpdates_(sh, Date.now(), id);
+  } finally { lock.releaseLock(); }
+  const f = findOrder(id);
+  const line = queueState_(f.sheet).line;
+  return adminRow_(f.values, line.findIndex(o => o.id === id) + 1);
+}
+
+/** Change Payment, Status or Notes for one order. Client emails go out right away. */
+function adminUpdate(key, id, changes) {
+  checkAdmin_(key);
+  id = String(id || '').toUpperCase();
+  const f = findOrder(id);
+  if (!f) throw new Error('Order ' + id + ' not found');
+  const before = String(f.values[COL['Last emailed'] - 1] || '');
+  changes = changes || {};
+  if (changes.status != null) {
+    if (STATUSES.indexOf(changes.status) === -1) throw new Error('Unknown status');
+    f.sheet.getRange(f.row, COL['Status']).setValue(changes.status);
+  }
+  if (changes.payment != null) f.sheet.getRange(f.row, COL['Payment']).setValue(String(changes.payment).slice(0, 40));
+  if (changes.notes != null) f.sheet.getRange(f.row, COL['Notes']).setValue(String(changes.notes).slice(0, 2000));
+  SpreadsheetApp.flush();
+  const row = adminRefresh_(id);
+  return { order: row, emailed: CLIENT_EMAIL_STATUSES_.indexOf(row.status) > -1 && before !== row.status };
+}
+
+/** Save a sketch or final file from the phone into the order's Drive folder, then share it and email the client. */
+function adminUpload(key, id, kind, name, mime, b64) {
+  checkAdmin_(key);
+  id = String(id || '').toUpperCase();
+  if (kind !== 'Sketch' && kind !== 'Final') throw new Error('Unknown folder');
+  const f = findOrder(id);
+  if (!f) throw new Error('Order ' + id + ' not found');
+  let folderId = folderIdFromUrl_(f.values[COL['Client folder'] - 1]);
+  if (!folderId) {
+    const folder = clientFilesRoot_().createFolder(id + ' ' + String(f.values[COL['Client'] - 1] || '').slice(0, 60));
+    subFolder_(folder, 'Sketch'); subFolder_(folder, 'Final');
+    folderId = folder.getId();
+    f.sheet.getRange(f.row, COL['Client folder']).setValue(folder.getUrl());
+  }
+  const sub = subFolder_(DriveApp.getFolderById(folderId), kind);
+  const safe = String(name || (kind.toLowerCase() + '.jpg')).replace(/[^\w.\- ]+/g, '_').slice(0, 80);
+  sub.createFile(Utilities.newBlob(Utilities.base64Decode(String(b64 || '')), String(mime || 'image/jpeg'), id + ' ' + safe));
+  const before = String(f.values[COL['Last emailed'] - 1] || '');
+  SpreadsheetApp.flush();
+  const row = adminRefresh_(id);
+  return { order: row, emailed: before !== row.status || /Sketch sent|Delivered/.test(row.status) };
+}
+
+/** Add an order you took outside the website (chat, DM). It gets an order number and the client gets an email with it. */
+function adminAdd(key, o) {
+  checkAdmin_(key);
+  o = o || {};
+  const str = (x, max) => String(x == null ? '' : x).trim().slice(0, max || 500);
+  const client = str(o.client, 120), email = str(o.email, 200);
+  if (!client) throw new Error('Please add the client name');
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('That email does not look right');
+  const status = STATUSES.indexOf(o.status) > -1 ? o.status : 'Paid';
+  const res = appendOrder({
+    'Received': new Date(), 'Source': 'Added by me', 'Client': client, 'Email': email, 'Contact': str(o.contact, 170),
+    'Commission': str(o.commission, 120), 'Details': str(o.details, 3000), 'Est. price (USD)': o.price === '' || o.price == null ? '' : Number(o.price) || '',
+    'Payment': str(o.payment, 40) || (status === 'Waiting for payment' || status === 'New' ? 'Unpaid' : 'Paid'),
+    'Status': status, 'Last emailed': status, 'Notes': str(o.notes, 2000),
+  });
+  if (email) { try { sendOrderNumberEmail_(res.id, client, email); } catch (err) { Logger.log('Order number email: ' + err.message); } }
+  return { order: adminRefresh_(res.id), emailed: !!email };
+}
+
+function sendOrderNumberEmail_(id, client, email) {
+  const track = (CONFIG.SITE_URL || ScriptApp.getService().getUrl()) + '#track';
+  MailApp.sendEmail({
+    to: email, name: CONFIG.ARTIST_NAME, replyTo: notifyEmail(), subject: `${CONFIG.ARTIST_NAME}: your order number is ${id}`,
+    htmlBody: `<div style="font-family:Arial,sans-serif;max-width:560px;color:#4a2430;line-height:1.55"><p>Hi ${esc(client)}!</p>` +
+      `<p>Your commission now has an order number: <b style="font-size:20px">${esc(id)}</b>.</p>` +
+      `<p>Open <a href="${track}" style="color:#c24c69">Track my order</a> and enter this number with this email to see your place in line, ` +
+      `your sketch and your finished files. I'll also email you here whenever there's an update.</p>` +
+      `<p>Thank you!<br>${esc(CONFIG.ARTIST_NAME)}</p></div>`,
+  });
+}
+
 const EXPORTS_ = {
   doGet: doGet, doPost: doPost, submitOrder: submitOrder, trackOrder: trackOrder, onFormSubmit: onFormSubmit,
-  setup: setup, fixResponseColumns: fixResponseColumns, tick: tick, sketchFeedback: sketchFeedback, slotsInfo: slotsInfo,
+  setup: setup, fixResponseColumns: fixResponseColumns, tick: tick, sketchFeedback: sketchFeedback, slotsInfo: slotsInfo, newAdminLink: newAdminLink,
 };
