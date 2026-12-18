@@ -23,7 +23,7 @@
 <meta name="twitter:title" content="MEWZU · Custom Pokémon art commissions">
 <meta name="twitter:description" content="Custom Pokémon cards, profile pictures, keychains and Pokopia characters, hand-drawn just for you.">
 <meta name="twitter:image" content="https://commission.mewzu.com/assets/og.jpg">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfessionalService", "name": "MEWZU Commissions", "url": "https://commission.mewzu.com/", "image": "https://commission.mewzu.com/assets/og.jpg", "logo": "https://commission.mewzu.com/assets/icon-512.png", "description": "Hand-drawn custom Pokémon art commissions: trading card style illustrations, profile pictures, keychain art and Pokopia characters by Indonesian illustrator MEWZU.", "areaServed": "Worldwide", "address": {"@type": "PostalAddress", "addressCountry": "ID"}, "priceRange": "$10 to $25+", "openingHours": "Mo-Fr", "sameAs": ["https://ko-fi.com/mewzu"], "makesOffer": [{"@type": "Offer", "name": "Custom Pokémon card illustration", "price": "25", "priceCurrency": "USD", "description": "Up to 3 humans and 5 Pokémon with a detailed background"}, {"@type": "Offer", "name": "Pokémon profile picture", "price": "10", "priceCurrency": "USD", "description": "1 human and 3 Pokémon on a patterned background"}, {"@type": "Offer", "name": "Pokémon keychain art", "price": "10", "priceCurrency": "USD", "description": "1 human and 1 Pokémon in a template pose"}, {"@type": "Offer", "name": "Pokopia character", "price": "10", "priceCurrency": "USD", "description": "Default template with 1 character"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfessionalService", "name": "MEWZU Commissions", "url": "https://commission.mewzu.com/", "image": "https://commission.mewzu.com/assets/og.jpg", "logo": "https://commission.mewzu.com/assets/icon-512.png", "description": "Hand-drawn custom Pokémon art commissions: trading card style illustrations, profile pictures, keychain art and Pokopia characters by illustrator MEWZU.", "areaServed": "Worldwide", "priceRange": "$10 to $25+", "openingHours": "Mo-Fr", "sameAs": ["https://ko-fi.com/mewzu"], "makesOffer": [{"@type": "Offer", "name": "Custom Pokémon card illustration", "price": "25", "priceCurrency": "USD", "description": "Up to 3 humans and 5 Pokémon with a detailed background"}, {"@type": "Offer", "name": "Pokémon profile picture", "price": "10", "priceCurrency": "USD", "description": "1 human and 3 Pokémon on a patterned background"}, {"@type": "Offer", "name": "Pokémon keychain art", "price": "10", "priceCurrency": "USD", "description": "1 human and 1 Pokémon in a template pose"}, {"@type": "Offer", "name": "Pokopia character", "price": "10", "priceCurrency": "USD", "description": "Default template with 1 character"}]}</script>
 <meta name="claude:search" content="An illustrator's commission website with a portfolio gallery, prices, a step-by-step order builder with live pricing and reference photo upload, payment links with an order number, terms, and order status lookup. Sketchbook look with dotted paper, hand-lettered headings, polaroid-style artwork and chunky outlined buttons, like an artist's portfolio and commission shop.">
 <link rel="icon" href="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/icon-32.png">
@@ -404,10 +404,25 @@ input[type=text]:focus,input[type=email]:focus,input[type=date]:focus,textarea:f
   .extras,.dd{gap:12px;margin-top:18px}
 }
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.mbar{transition:none}}
+
+/* sale */
+[hidden]{display:none!important}
+.sale{background:#b8322f;color:#fff;font-size:15px;text-align:center;padding:9px 16px;position:relative;z-index:31;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 12px,transparent 12px 24px)}
+.sale-in{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 14px}
+.sale b{font-weight:800}
+.sale-end{background:rgba(255,255,255,.18);border-radius:999px;padding:2px 10px;font-weight:700;font-size:13.5px}
+.sale a{color:#fff;font-weight:800;text-underline-offset:3px}
+.sticker{position:absolute;z-index:6;right:2%;bottom:6%;width:112px;height:112px;border-radius:50%;background:#b8322f;color:#fff;display:grid;place-content:center;text-align:center;transform:rotate(10deg);border:3px solid var(--ink);box-shadow:var(--sh);line-height:1}
+.sticker b{font:800 34px var(--f-hand);white-space:nowrap}.sticker>span{font:700 18px var(--f-note)}
+.was{color:var(--soft);font:700 18px var(--f-body);margin-right:2px}
+.type .pr s{color:var(--soft);font-weight:600;margin-right:6px}
+.sum .neg{color:#2f8f57}
+@media(max-width:640px){.sale{font-size:13.5px;padding:8px 12px}.sticker{width:88px;height:88px;right:0;bottom:2%}.sticker b{font-size:26px}.sticker>span{font-size:15px}}
 </style>
 </head>
 <body>
 
+<div class="sale" id="sale" hidden><span class="sale-in"><b>🎄 <span id="saleName">Christmas sale</span>: <span id="salePct">20</span>% off every commission</b><span class="sale-end" id="saleEnd"></span><a href="#order">Order now →</a></span></div>
 <nav>
   <a class="logo" href="#top"><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/logo-full.png" alt="MEWZU" width="36" height="44"></a>
   <a href="https://commission.mewzu.com/portfolio.html">Portfolio</a><a class="hide-s" href="#prices">Prices</a><a class="hide-s" href="#how">How it works</a><a class="hide-s" href="#track">Track order</a><a class="cta" href="#order">Order</a>
@@ -418,11 +433,12 @@ input[type=text]:focus,input[type=email]:focus,input[type=date]:focus,textarea:f
     <div>
       <div class="slot" id="slot"><span class="open" id="slotTxt"><i></i>Commissions open</span><span class="meter" id="meter" aria-hidden="true"></span><small id="slotNote">I take 10 commissions a month, first come, first served.</small></div>
       <h1>Pokémon art, drawn <em>just for you</em></h1>
-      <p class="lead">Custom cards, profile pictures, keychain art and Pokopia characters, hand-drawn in Indonesia. Pick a style, see your price right away, and send everything in one go.</p>
+      <p class="lead">Custom cards, profile pictures, keychain art and Pokopia characters, hand-drawn. Pick a style, see your price right away, and send everything in one go.</p>
       <div class="acts"><a class="btn rose" href="#order">Start your commission</a><a class="btn ghost" href="https://commission.mewzu.com/portfolio.html">See my work</a></div>
-      <p class="clock" id="clock">I'm based in Indonesia (GMT+7) and work Monday to Friday.</p>
+      <p class="clock" id="clock">I work Monday to Friday, GMT+7.</p>
     </div>
     <div class="board" aria-label="Sample commissions">
+      <div class="sticker" id="sticker" hidden><b>−<span id="stPct">20</span>%</b><span>Christmas<br>sale</span></div>
       <figure class="pin p1"><img alt="Custom card of a picnic with Pokémon" src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/card-lexie-s.jpg"><figcaption>Custom card</figcaption></figure>
       <figure class="pin p2"><img alt="Round profile picture of a man with Spheal, Machamp and Ceruledge" src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/pfp-j-s.jpg"><figcaption>Profile picture</figcaption></figure>
       <figure class="pin p3"><img alt="Keychain art of a man in glasses and a red shirt" src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/key-tu-s.jpg"><figcaption>Keychain</figcaption></figure>
@@ -442,7 +458,7 @@ input[type=text]:focus,input[type=email]:focus,input[type=date]:focus,textarea:f
       <article>
         <span class="tag">Most loved</span>
         <div class="ph"><img class="cd" src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/card-gothita-s.jpg" alt="Custom card sample: Gothita tea party" draggable="false"><img class="cd" src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/card-verde-s.jpg" alt="Custom card sample: Verde team" draggable="false"></div>
-        <h3>Custom card</h3><div class="from">from <b>$25</b></div>
+        <h3>Custom card</h3><div class="from">from <s class="was" hidden>$25</s> <b data-base="25">$25</b></div>
         <dl><dt>Includes</dt><dd>3 humans, 5 Pokémon, detailed background, black outline, free border color or template request</dd>
         <dt>Add-ons</dt><dd>+$5 per extra human, +$3 per extra Pokémon, +$10 colored outline</dd>
         <dt>You get</dt><dd>The full art plus the card template version, JPEG and PNG, high resolution. 1 or 2 sketch options to approve first.</dd></dl>
@@ -450,7 +466,7 @@ input[type=text]:focus,input[type=email]:focus,input[type=date]:focus,textarea:f
       </article>
       <article>
         <div class="ph"><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/pfp-k-s.jpg" alt="Profile picture sample with Espurr, Psyduck and Mimikyu" draggable="false"><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/pfp-joel-s.jpg" alt="Profile picture sample in black and grey with Gothita" draggable="false"></div>
-        <h3>Profile picture</h3><div class="from">from <b>$10</b></div>
+        <h3>Profile picture</h3><div class="from">from <s class="was" hidden>$10</s> <b data-base="10">$10</b></div>
         <dl><dt>Includes</dt><dd>1 human, 3 Pokémon, patterned background</dd>
         <dt>Add-ons</dt><dd>+$5 per extra human, +$3 per extra Pokémon</dd>
         <dt>You get</dt><dd>Square full art, JPEG and PNG, high resolution</dd></dl>
@@ -458,7 +474,7 @@ input[type=text]:focus,input[type=email]:focus,input[type=date]:focus,textarea:f
       </article>
       <article>
         <div class="ph"><img class="ct" src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/key-samantha-s.jpg" alt="Keychain art sample of a woman in a kimono" draggable="false"><img class="ct" src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/key-gothita-s.jpg" alt="Keychain art sample of Gothita in a dress" draggable="false"></div>
-        <h3>Keychain art</h3><div class="from">from <b>$10</b></div>
+        <h3>Keychain art</h3><div class="from">from <s class="was" hidden>$10</s> <b data-base="10">$10</b></div>
         <dl><dt>Includes</dt><dd>1 human and 1 Pokémon in my keychain template pose</dd>
         <dt>Add-ons</dt><dd>+$3 per extra Pokémon</dd>
         <dt>You get</dt><dd>Print-ready art on a clean background, JPEG and PNG, high resolution</dd></dl>
@@ -466,7 +482,7 @@ input[type=text]:focus,input[type=email]:focus,input[type=date]:focus,textarea:f
       </article>
       <article>
         <div class="ph"><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/poko-lexie-s.jpg" alt="Pokopia character sample of a girl with Sylveon" draggable="false"></div>
-        <h3>Pokopia character</h3><div class="from">from <b>$10</b></div>
+        <h3>Pokopia character</h3><div class="from">from <s class="was" hidden>$10</s> <b data-base="10">$10</b></div>
         <dl><dt>Includes</dt><dd>Default template with 1 character</dd>
         <dt>Add-ons</dt><dd>+$5 per extra character, +$3 per Pokémon, +$3 to change clothes</dd>
         <dt>You get</dt><dd>Full art, JPEG and PNG, high resolution</dd></dl>
@@ -624,7 +640,7 @@ input[type=text]:focus,input[type=email]:focus,input[type=date]:focus,textarea:f
         <div><span>Sketch</span><i style="min-width:40%">4 business days</i></div>
         <div><span>Revision and coloring</span><i class="r" style="min-width:60%">4 to 6 business days</i></div>
       </div>
-      <p class="note">Business days are Monday to Friday, Indonesia time (GMT+7): 12 hours ahead of US Eastern and 6 to 7 hours ahead of the UK.</p>
+      <p class="note">Business days are Monday to Friday, GMT+7: 12 hours ahead of US Eastern and 6 to 7 hours ahead of the UK.</p>
       <div class="slots">
         <div><h3>10 spots a month</h3><p>So every piece gets proper time.</p></div>
         <div><h3>First come, first served</h3><p>I work in order number order. Rush orders go first.</p></div>
@@ -686,6 +702,10 @@ const T={
   poko:{nm:'Pokopia character',base:10,h:1,p:0,x:3,xl:'Change clothes (+$3)',inc:'Default template with 1 character',isNew:true,img:'work/poko-lexie-s.jpg'}
 };
 const $=id=>document.getElementById(id);
+/* Sale: change pct and ends here (and in apps-script/app.js CONFIG.SALE). It switches itself off after the end date. */
+const SALE={name:'Christmas sale',pct:0,ends:'2026-12-31'};
+const saleOn=()=>SALE.pct>0&&new Date()<=new Date(SALE.ends+'T23:59:59+07:00');
+const sp=v=>Math.round(v*(100-SALE.pct))/100;
 const gs=window.google&&google.script&&google.script.run;
 const API_URL="";
 const live=!!(gs||API_URL);
@@ -695,7 +715,7 @@ const call=(fn,args,ok,fail)=>{
     .then(r=>r.ok?ok(r.data):fail(new Error(r.error||'Request failed'))).catch(fail)};
 const KEY='mewzu-order-draft';
 let S={type:'',h:1,p:0},files=[],step=1,sent=null,SL=null;
-const money=n=>'$'+(Math.round(n*100)%100?(Math.round(n*100)/100).toFixed(2):Math.round(n));
+const money=n=>n<0?'−'+money(-n):'$'+(Math.round(n*100)%100?(Math.round(n*100)/100).toFixed(2):Math.round(n));
 const wiz=$('wiz');
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -713,6 +733,7 @@ const price=()=>{const t=T[S.type];if(!t)return{lines:[],tot:0};
   let tot=L.reduce((a,l)=>a+l[1],0);
   if(S.commercial){L.push(['Commercial use (×2)',tot]);tot*=2}
   if(S.rush&&!(SL&&!SL.rushOk)){const r=Math.round(tot*50)/100;L.push(['Rush (+50%)',r]);tot+=r}
+  if(saleOn()){const d=Math.round(tot*SALE.pct)/100;L.push([`${SALE.name} (−${SALE.pct}%)`,-d]);tot-=d}
   return{lines:L,tot:Math.round(tot*100)/100}};
 
 const val=n=>{const els=wiz.elements[n];if(!els)return'';
@@ -866,7 +887,7 @@ if(live){try{call('slots',[],showSlots,()=>{})}catch(e){}}
 else showSlots(PREVIEW_SLOTS);
 
 // clock
-const tick=()=>{try{$('clock').textContent="I'm based in Indonesia (GMT+7) and work Monday to Friday. Right now it's "+new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Jakarta',weekday:'long',hour:'numeric',minute:'2-digit'}).format(new Date())+' for me.'}catch(e){}};
+const tick=()=>{try{$('clock').textContent="I work Monday to Friday, GMT+7. Right now it's "+new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Jakarta',weekday:'long',hour:'numeric',minute:'2-digit'}).format(new Date())+' for me.'}catch(e){}};
 tick();setInterval(tick,30000);
 
 
@@ -893,6 +914,19 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-pick]');if
     const rv=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rv.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
     document.querySelectorAll('.rv').forEach(el=>rv.observe(el));
   }else document.querySelectorAll('.rv').forEach(el=>el.classList.add('in'))})();
+
+/* sale display */
+(()=>{if(!saleOn())return;
+  const left=Math.ceil((new Date(SALE.ends+'T23:59:59+07:00')-new Date())/86400000);
+  const endTxt=new Date(SALE.ends+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  $('sale').hidden=false;$('saleName').textContent=SALE.name;$('salePct').textContent=SALE.pct;
+  $('saleEnd').textContent=left<=1?'Last day!':`Ends ${endTxt} · ${left} days left`;
+  $('sticker').hidden=false;$('stPct').textContent=SALE.pct;
+  document.querySelectorAll('[data-base]').forEach(b=>{b.textContent='$'+sp(+b.dataset.base);b.previousElementSibling.hidden=false});
+  const fix=()=>document.querySelectorAll('.type .pr').forEach(e=>{if(e.dataset.s)return;const v=+e.textContent.replace('$','');e.dataset.s=1;e.innerHTML=`<s>$${v}</s>$${sp(v)}`});
+  fix();new MutationObserver(fix).observe($('types'),{childList:true});
+  const m=$('mbarTxt');if(m)m.insertAdjacentHTML('afterbegin',`🎄 ${SALE.pct}% off · `);
+})();
 }
 </script>
 </body>

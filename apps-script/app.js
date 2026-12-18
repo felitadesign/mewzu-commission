@@ -138,7 +138,7 @@ function buildForm(form) {
   form.setTitle('So you want to commission ' + CONFIG.ARTIST_NAME + '...')
     .setDescription('Thank you for considering me! Please fill in these details so I can get started.' +
       (CONFIG.GUIDELINES_URL ? '\n\nPlease read my guidelines first: ' + CONFIG.GUIDELINES_URL : '') +
-      '\n\nI am based in Indonesia (GMT+7) and work Monday to Friday.')
+      '\n\nI work Monday to Friday, GMT+7.')
     .setAllowResponseEdits(true)
     .setConfirmationMessage('Thank you! I got your request and will reply in our chat soon. ' +
       'You can edit your answers with the link on this page if you need to.');
@@ -477,11 +477,16 @@ function doGet() {
 }
 
 /** Price of a website order: base + extras, then x2 for commercial use, then +50% for rush. */
+/** Sale: keep in step with SALE in index.html. Switches itself off after the end date (Jakarta time). */
+const SALE = { name: 'Christmas sale', pct: 0, ends: '2026-12-31' };
+function saleOn_() { return SALE.pct > 0 && new Date() <= new Date(SALE.ends + 'T23:59:59+07:00'); }
+
 function priceFor(type, h, p, extra, commercial, rush) {
   const t = SITE_TYPES[type];
   let total = t.base + (t.fixH ? 0 : Math.max(0, h - t.h) * 5) + Math.max(0, p - t.p) * 3 + (t.x && extra ? t.x : 0);
   if (commercial) total *= CONFIG.COMMERCIAL_MULTIPLIER;
   if (rush) total += Math.round(total * CONFIG.RUSH_PERCENT) / 100;
+  if (saleOn_()) total -= Math.round(total * SALE.pct) / 100;
   return Math.round(total * 100) / 100;
 }
 
