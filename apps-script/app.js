@@ -808,11 +808,46 @@ function tick() {
       }
       props.setProperty('UPDATES_INIT', '1');
     }
+    numberManualOrders_(sh);
     clientUpdates_(sh, started);
   } finally {
     lock.releaseLock();
   }
   try { if (Date.now() - started < 200000) makeWebPreviews_(started); } catch (err) { Logger.log('Previews: ' + err.message); }
+}
+
+/** Orders you type into the sheet yourself (no Order ID yet): once Client and Email are filled in,
+ *  give them the next order number and email the client their number and the Track my order link. */
+function numberManualOrders_(sh) {
+  const props = PropertiesService.getScriptProperties();
+  const vals = sh.getDataRange().getValues();
+  for (let i = 1; i < vals.length; i++) {
+    const v = vals[i], r = i + 1;
+    if (String(v[0] || '').trim()) continue;
+    const get = h => v[COL[h] - 1];
+    const client = String(get('Client') || '').trim(), email = String(get('Email') || '').trim();
+    if (!client || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) continue;
+    const next = parseInt(props.getProperty('NEXT_ID') || '1', 10);
+    const id = 'MZ-' + String(next).padStart(4, '0');
+    props.setProperty('NEXT_ID', String(next + 1));
+    const status = String(get('Status') || '').trim() || 'Paid';
+    sh.getRange(r, 1).setValue(id);
+    if (!get('Received')) sh.getRange(r, COL['Received']).setValue(new Date());
+    if (!get('Source')) sh.getRange(r, COL['Source']).setValue('Added by me');
+    sh.getRange(r, COL['Status']).setValue(status);
+    sh.getRange(r, COL['Last emailed']).setValue(status); // no extra status email for the current status
+    try {
+      const track = (CONFIG.SITE_URL || ScriptApp.getService().getUrl()) + '#track';
+      MailApp.sendEmail({
+        to: email, name: CONFIG.ARTIST_NAME, replyTo: notifyEmail(), subject: `${CONFIG.ARTIST_NAME}: your order number is ${id}`,
+        htmlBody: `<div style="font-family:Arial,sans-serif;max-width:560px;color:#4a2430;line-height:1.55"><p>Hi ${esc(client)}!</p>` +
+          `<p>Your commission now has an order number: <b style="font-size:20px">${esc(id)}</b>.</p>` +
+          `<p>Open <a href="${track}" style="color:#c24c69">Track my order</a> and enter this number with this email to see your place in line, ` +
+          `your sketch and your finished files. I'll also email you here whenever there's an update.</p>` +
+          `<p>Thank you!<br>${esc(CONFIG.ARTIST_NAME)}</p></div>`,
+      });
+    } catch (err) { Logger.log('Order number email: ' + err.message); }
+  }
 }
 
 function clientFilesRoot_() {
