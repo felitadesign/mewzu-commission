@@ -70,7 +70,7 @@ const PAYMENTS = ['To confirm', 'Unpaid', 'Paid', 'Refunded'];
 const HEADERS = ['Order ID', 'Received', 'Source', 'Client', 'Contact', 'Email', 'Commission',
   'Details', 'Est. price (USD)', 'Paid via', 'Payment', 'Amount received', 'Status',
   'Sketch due', 'Final due', 'Notes', 'Response link', 'Queue month', 'Rush', 'Usage',
-  'Client folder', 'Sketch link', 'Final link', 'Last emailed'];
+  'Client folder', 'Sketch link', 'Final link', 'Last emailed', 'Border'];
 const COL = {}; HEADERS.forEach((h, i) => COL[h] = i + 1);
 
 const TYPES = {
@@ -497,7 +497,7 @@ function nextMonthKey_(key) { const [y, m] = key.split('-').map(Number); return 
 function ensureColumns_(sh) {
   const width = sh.getLastColumn();
   const have = sh.getRange(1, 1, 1, Math.max(width, 1)).getValues()[0];
-  if (have.length >= HEADERS.length && have[HEADERS.length - 1] === HEADERS[HEADERS.length - 1]) return;
+  if (have.length >= HEADERS.length && have[HEADERS.length - 1] === HEADERS[HEADERS.length - 1]) { ensureStatsSheet_(sh.getParent()); return; }
   HEADERS.forEach((h, i) => {
     if (have[i] !== h) {
       sh.getRange(1, i + 1).setValue(h).setFontWeight('bold').setBackground('#d9637f').setFontColor('#ffffff');
@@ -508,6 +508,20 @@ function ensureColumns_(sh) {
   sh.getRange(2, COL['Rush'], rows, 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(['Yes', ''], true).setAllowInvalid(true).build());
   ensureQueueSheet_(sh.getParent());
+  ensureStatsSheet_(sh.getParent());
+}
+
+/** A "Stats" tab that counts what clients pick, so you can see which card border is most loved. */
+function ensureStatsSheet_(ss) {
+  if (ss.getSheetByName('Stats')) return;
+  const st = ss.insertSheet('Stats');
+  const col = String.fromCharCode(64 + COL['Border']), typ = String.fromCharCode(64 + COL['Commission']);
+  st.getRange('A1').setValue('Updates by itself from the Orders tab.').setFontStyle('italic');
+  st.getRange('A2:B2').setValues([['Card border', 'Orders']]).setFontWeight('bold').setBackground('#d9637f').setFontColor('#ffffff');
+  st.getRange('A3').setFormula('=IFERROR(QUERY({Orders!' + col + '2:' + col + '},"select ' + 'Col1, count(Col1) where Col1 is not null group by Col1 order by count(Col1) desc label count(Col1) \'\'",0),"No card orders yet")');
+  st.getRange('D2:E2').setValues([['Commission', 'Orders']]).setFontWeight('bold').setBackground('#d9637f').setFontColor('#ffffff');
+  st.getRange('D3').setFormula('=IFERROR(QUERY({Orders!' + typ + '2:' + typ + '},"select Col1, count(Col1) where Col1 is not null group by Col1 order by count(Col1) desc label count(Col1) \'\'",0),"No orders yet")');
+  [170, 80, 30, 200, 80].forEach((w, i) => st.setColumnWidth(i + 1, w));
 }
 
 /** A "Queue" tab that always lists active orders in the order you should work on them. */
@@ -607,7 +621,7 @@ function submitOrder(p) {
     [t.x && t.xName, extra ? 'Yes (+$' + t.x + ')' : ''],
     ['Usage', commercial ? 'COMMERCIAL (x' + CONFIG.COMMERCIAL_MULTIPLIER + ')' : ''], ['Rush', rush ? 'YES (+' + CONFIG.RUSH_PERCENT + '%)' : ''],
     ['Concept', str(p.concept, 100)], ['Scene', str(p.idea)], ['Personality', str(p.persona)],
-    ['Card name', str(p.title, 200)], ['Card text', str(p.ctext, 300)], ['Border', str(p.border, 300)],
+    ['Card name', str(p.title, 200)], ['Card text', str(p.ctext, 300)], ['Border', [str(p.border, 40), str(p.bnote, 300)].filter(String).join(', ')],
     ['Background', str(p.bg, 300)], ['Details', str(p.pose, 300)], ['Outfit', str(p.outfit)], ['Vibe', vibe],
     ['Characters described', str(p.describe)], ['Needed by', str(p.date, 20)],
     ['Country', str(p.country, 80)], ['Other', str(p.other)],
@@ -621,6 +635,7 @@ function submitOrder(p) {
     'Commission': t.name, 'Details': lines, 'Est. price (USD)': price,
     'Paid via': str(p.pay, 20), 'Payment': 'Unpaid', 'Status': 'Waiting for payment',
     'Rush': rush ? 'Yes' : '', 'Usage': commercial ? 'Commercial' : 'Personal',
+    'Border': p.type === 'card' ? (str(p.border, 40) || (str(p.bnote, 60) ? 'Other' : 'Not chosen')) : '',
   };
   let key = '', dates = null;
   const saved = appendOrder(row, sh => {

@@ -155,6 +155,18 @@ textarea{min-height:92px;resize:vertical}
 .chips input:focus-visible+span{outline:3px solid var(--rose);outline-offset:2px}
 .toggle{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;background:var(--blush);cursor:pointer;font-weight:600}
 .toggle input{width:24px;height:24px;accent-color:var(--rose);flex:none}
+.borders{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:6px}
+.borders label{position:relative;display:block}
+.borders input{position:absolute;opacity:0;inset:0}
+.borders span{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;padding:8px 6px 10px;border:var(--bd-soft,2px dashed #ddd);border-radius:14px;background:var(--paper);cursor:pointer;text-align:center}
+.borders img{width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:6px;pointer-events:none}
+.borders .mm{width:100%;aspect-ratio:5/7;display:grid;place-items:center;border-radius:6px;background:var(--blush);font:800 34px 'Shantell Sans',sans-serif;color:var(--rose2)}
+.borders em{font-style:normal;font-weight:800;font-size:14px;line-height:1.2}
+.borders small{font-size:12px;color:var(--soft);line-height:1.25}
+.borders input:checked+span{border:2.5px solid var(--rose);background:var(--blush)}
+.borders input:focus-visible+span{outline:3px solid var(--rose);outline-offset:2px}
+.lbl{display:block;font-weight:700;margin-bottom:4px}.lbl small{font-weight:400;color:var(--soft)}
+@media(max-width:640px){.borders{grid-template-columns:repeat(3,1fr);gap:8px}.borders small{display:none}}
 .drop{display:block;border:2px dashed var(--rose);border-radius:20px;padding:26px;text-align:center;background:var(--bg);cursor:pointer;margin-top:12px}
 .drop.over{background:var(--blush)}
 .drop input{display:none}
@@ -510,7 +522,8 @@ input[type=text]:focus,input[type=email]:focus,input[type=date]:focus,textarea:f
                 <div class="f"><label for="title">Name(s) on the card <small>Like "The Marchel Family"</small></label><input type="text" id="title" name="title"></div>
                 <div class="f"><label for="ctext">Other text on the card <small>Optional</small></label><input type="text" id="ctext" name="ctext" placeholder="Happy Anniversary"></div>
               </div>
-              <div class="f"><label for="border">Border color or template <small>Optional, free</small></label><input type="text" id="border" name="border"></div>
+              <div class="f"><span class="lbl">Card border <small>Free. Not sure? Pick "Match my art".</small></span><div class="borders"><label><input type="radio" name="border" value="Classic yellow"><span><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/card-lexie-s.jpg" alt="" loading="lazy" draggable="false"><em>Classic yellow</em><small>Bright, like the original cards</small></span></label><label><input type="radio" name="border" value="Silver holo"><span><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/card-mimikyu-s.jpg" alt="" loading="lazy" draggable="false"><em>Silver holo</em><small>Shiny rainbow foil look</small></span></label><label><input type="radio" name="border" value="Dark"><span><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/card-gothita-s.jpg" alt="" loading="lazy" draggable="false"><em>Dark</em><small>Moody, makes colors pop</small></span></label><label><input type="radio" name="border" value="Holo pattern"><span><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/card-oddish-s.jpg" alt="" loading="lazy" draggable="false"><em>Holo pattern</em><small>Colorful swirl foil</small></span></label><label><input type="radio" name="border" value="Match my art"><span><b class="mm">?</b><em>Match my art</em><small>I pick the one that suits your scene</small></span></label></div></div>
+              <div class="f"><label for="bnote">Other border or template request <small>Optional</small></label><input type="text" id="bnote" name="bnote" placeholder="Like a Full Art or Trainer card frame"></div>
             </div>
             <div data-for="pfp">
               <div class="f"><label for="bg">Background colors or pattern <small>Optional</small></label><input type="text" id="bg" name="bg"></div>
@@ -705,7 +718,7 @@ const price=()=>{const t=T[S.type];if(!t)return{lines:[],tot:0};
 const val=n=>{const els=wiz.elements[n];if(!els)return'';
   if(els instanceof RadioNodeList||els.length>1&&els[0]&&els[0].type){const a=[...els].filter(e=>e.checked).map(e=>e.value);return els[0].type==='checkbox'?a:(a[0]||'')}
   return els.type==='checkbox'?els.checked:els.value};
-const FIELDS=['pw','extra','commercial','rush','concept','idea','persona','title','ctext','border','bg','pose','outfit','vibe','describe','date','name','email','chat','handle','country','pay','other','agree'];
+const FIELDS=['pw','extra','commercial','rush','concept','idea','persona','title','ctext','border','bnote','bg','pose','outfit','vibe','describe','date','name','email','chat','handle','country','pay','other','agree'];
 const collect=()=>{for(const f of FIELDS)S[f]=val(f)};
 const restore=()=>{for(const f of FIELDS){const v=S[f],els=wiz.elements[f];if(v==null||!els)continue;
   if(els.length>1&&els[0].type){for(const e of els)e.checked=Array.isArray(v)?v.includes(e.value):e.value===v}
