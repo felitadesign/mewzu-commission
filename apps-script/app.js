@@ -154,7 +154,7 @@ function buildForm(form) {
 
   // Custom card
   const pCard = form.addPageBreakItem().setTitle(TYPES.card)
-    .setHelpText('Includes 3 human characters, 5 Pokémon, a detailed background and black outline. Free request for border color or template.');
+    .setHelpText('Includes 1 to 2 people, 2 Pokémon, a detailed background and black outline. Free request for border color or template.');
   list('card_h', 'How many human characters?', range(1, 10), '3 included, +$5 for each extra.', true);
   list('card_p', 'How many Pokémon?', range(0, 15), '5 included, +$3 for each extra.', true);
   para('card_pw', 'Which Pokémon would you like?', 'List them in order of importance.', false);
@@ -461,7 +461,7 @@ function esc(s) {
 /* ---------------------------------------------------------------- website (version 2) */
 
 const SITE_TYPES = {
-  card: { name: 'Custom card', base: 25, h: 3, p: 5, x: 10, xName: 'Colored outline', sketch: true },
+  card: { name: 'Custom card', base: 25, h: 2, p: 2, x: 10, xName: 'Colored outline', sketch: true },
   pfp: { name: 'Profile picture', base: 10, h: 1, p: 3 },
   key: { name: 'Keychain art', base: 10, h: 1, p: 1, fixH: true },
   poko: { name: 'Pokopia custom character', base: 10, h: 1, p: 0, x: 3, xName: 'Change clothes' },
