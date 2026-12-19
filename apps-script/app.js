@@ -438,8 +438,9 @@ function notify(subject, id, row, replyTo) {
       `<td style="padding:4px 0;white-space:pre-wrap">${esc(fmt(row[h]))}</td></tr>`).join('');
   const msg = {
     to: notifyEmail(), subject: subject,
-    htmlBody: `<h2 style="color:#d9637f">${esc(id)}</h2><table>${rows}</table>` +
-      `<p><a href="${sheetUrl}">Open your tracker</a></p>`,
+    htmlBody: mailLayout_({ kicker: 'For you', title: subject, footer: 'Only you get this email.',
+      body: mCode_(id) + `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="font:15px/1.5 ${MAIL_.body};color:${MAIL_.ink}">${rows}</table>` +
+        `<div style="margin-top:16px">${mBtn_(sheetUrl, 'Open my tracker', 'ghost')}</div>` }),
   };
   if (replyTo) msg.replyTo = replyTo;
   sendMail_(msg);
@@ -767,28 +768,21 @@ function fixResponseColumns() {
 
 function sendClientConfirmation(email, name, id, typeName, price, sketchDue, finalDue, q) {
   q = q || {};
-  const site = CONFIG.SITE_URL || ScriptApp.getService().getUrl();
+  const site = siteUrl_();
   const paypal = `https://paypal.me/${CONFIG.PAYPAL_ME}/${price}USD`;
-  const btn = (href, label) => `<a href="${href}" style="display:inline-block;background:#d9637f;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px;margin:4px 6px 4px 0">${label}</a>`;
-  const slot = q.month ? `<p>Your spot: <b>${esc(q.month)}</b>${q.position ? `, <b>#${q.position} in line</b>` : ''}${q.rush ? ' (rush)' : ''}. ` +
-    (q.isNow ? 'I work through orders in this order, so you always know where you stand.' :
-      `This month is fully booked, so your commission is scheduled for ${esc(q.month)}. Paying now locks in your spot.`) + '</p>' : '';
-  const when = finalDue ? slot + `<p>Once your payment arrives your spot is confirmed. I aim to finish by <b>${esc(finalDue)}</b>` +
-    (sketchDue ? `, with your sketch ready by <b>${esc(sketchDue)}</b>` : '') + '.</p>' : slot;
+  const spot = q.month ? `${q.month}${q.position ? ` · #${q.position} in line` : ''}${q.rush ? ' · rush' : ''}` : '';
+  const body =
+    mP_(`Thank you for your <b>${esc(typeName)}</b> request! Here is your order number. Keep it to track your order:`) +
+    mCode_(id) +
+    mInfo_([['Total', '$' + price], ['Your spot', spot], ['Sketch by', sketchDue || ''], ['Finish by', finalDue || '']]) +
+    mP_(`<b>Pay in full to confirm your spot</b>, and put <b>${esc(id)}</b> in the payment note.` +
+      (q.month && !q.isNow ? ` This month is fully booked, so your commission is booked for <b>${esc(q.month)}</b>. Paying now locks in that spot.` : '') +
+      (q.month ? ' Unpaid orders hold their spot for 3 days.' : '')) +
+    `<div style="margin:4px 0 14px">${mBtn_(paypal, 'Pay $' + price + ' with PayPal')}${mBtn_(CONFIG.KOFI_URL, 'Pay with Ko-fi', 'ghost')}</div>` +
+    mP_(`Check your place in line, your sketch and your files anytime on <a href="${site}/?order=${encodeURIComponent(id)}#track" style="color:${MAIL_.rose2};font-weight:700">Track my order</a> with your order number and this email.`);
   sendMail_({
-    to: email,
-    name: CONFIG.ARTIST_NAME,
-    subject: `Your ${CONFIG.ARTIST_NAME} commission request ${id}`,
-    htmlBody:
-      `<div style="font-family:Arial,sans-serif;max-width:560px;color:#4a2430;line-height:1.55">` +
-      `<p>Hi ${esc(name)}!</p>` +
-      `<p>Thank you for your <b>${esc(typeName)}</b> request. I've received it, and here is your order code:</p>` +
-      `<p style="font-size:30px;font-weight:bold;color:#c24c69;background:#fbe7ea;display:inline-block;padding:8px 20px;border-radius:14px;margin:4px 0">${esc(id)}</p>` +
-      `<p>Total: <b>$${price}</b>. Please pay in full to confirm your spot, and include <b>${esc(id)}</b> in the payment note.</p>` +
-      `<p>${btn(paypal, 'Pay $' + price + ' with PayPal')}${btn(CONFIG.KOFI_URL, 'Pay with Ko-fi')}</p>` +
-      when +
-      `<p>You can check your order status anytime with your code and this email at <a href="${site}" style="color:#c24c69">my commission page</a> (Track my order).</p>` +
-      `<p>Thank you for supporting my art!<br>${esc(CONFIG.ARTIST_NAME)}</p></div>`,
+    to: email, name: CONFIG.ARTIST_NAME, subject: `Your ${CONFIG.ARTIST_NAME} commission request ${id}`,
+    htmlBody: mailLayout_({ preheader: `Order ${id}: $${price}. Pay to confirm your spot.`, kicker: 'Request received', title: 'Thank you, I got your order!', hi: name, body: body }),
   });
 }
 
@@ -959,35 +953,40 @@ function clientUpdates_(sh, started, onlyId) {
 function sendStatusEmail_(v, status, updated) {
   const get = h => v[COL[h] - 1];
   const id = String(v[0]), name = String(get('Client') || 'there'), email = String(get('Email'));
-  const site = CONFIG.SITE_URL || ScriptApp.getService().getUrl();
-  const track = site.replace(/\/$/, '') + '/?order=' + encodeURIComponent(id) + '#track';
-  const btn = (href, label) => `<a href="${href}" style="display:inline-block;background:#d9637f;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px;margin:4px 6px 4px 0">${label}</a>`;
-  let subject, body;
+  const track = siteUrl_() + '/?order=' + encodeURIComponent(id) + '#track';
+  const fd = get('Final due'), finalDue = fd instanceof Date ? Utilities.formatDate(fd, CONFIG.TIMEZONE, 'EEE d MMM') : '';
+  let subject, kicker, title, pre, body;
   if (status === 'Paid') {
     const line = queueState_().line, pos = line.findIndex(o => o.id === id) + 1;
-    subject = `Payment received for ${id}`;
-    body = `<p>Thank you, your payment for <b>${esc(id)}</b> arrived and your spot is confirmed.` +
-      (pos ? ` You're <b>#${pos} in line</b>.` : '') + ` I'll email you again when I start.</p>`;
+    subject = `Payment received for ${id}`; kicker = 'Spot confirmed'; title = 'Payment received, thank you!';
+    pre = pos ? `You're #${pos} in line.` : 'Your spot is confirmed.';
+    body = mP_(`Your payment for <b>${esc(id)}</b> arrived and your spot is confirmed.`) +
+      mInfo_([['Order', id], ['Place in line', pos ? '#' + pos : ''], ['Finish by', finalDue]]) +
+      mP_(`I'll email you again as soon as I start drawing.`) + mBtn_(track, 'Track my order', 'ghost');
   } else if (status === 'Sketching') {
-    subject = `I've started your commission ${id}`;
-    body = `<p>Good news: I've started working on <b>${esc(id)}</b>. I'll email you as soon as there's something to see.</p>`;
+    subject = `I've started your commission ${id}`; kicker = 'Work in progress'; title = "I've started drawing!";
+    pre = `Your commission ${id} is on my desk.`;
+    body = mP_(`Good news: <b>${esc(id)}</b> is on my desk now. I'll email you as soon as there's something to see.`) +
+      mInfo_([['Order', id], ['Finish by', finalDue]]) + mBtn_(track, 'Track my order', 'ghost');
   } else if (status === 'Sketch sent') {
-    subject = `${updated ? 'Updated sketch' : 'Your sketch is ready'} (${id})`;
-    body = `<p>${updated ? 'I updated your sketch' : 'Your sketch is ready'} for <b>${esc(id)}</b>!</p>` +
-      `<p>${btn(String(get('Sketch link')), 'View the sketch')}</p>` +
-      `<p>Then let me know: open <a href="${track}" style="color:#c24c69">Track my order</a> with your order number and this email, ` +
-      `and tap <b>Approve sketch</b> or <b>Ask for changes</b>. You can also just reply to this email.</p>`;
+    subject = `${updated ? 'Updated sketch' : 'Your sketch is ready'} (${id})`; kicker = updated ? 'New version' : 'Sketch time';
+    title = updated ? 'Your updated sketch is here' : 'Your sketch is ready!';
+    pre = 'Take a look and tell me what you think.';
+    body = mP_(`${updated ? 'I made the changes you asked for' : 'Here is the first look at your commission'} (<b>${esc(id)}</b>). Open it, then tap <b>Approve sketch</b> or tell me what to change. You can add pictures with your marks too.`) +
+      `<div style="margin:4px 0 14px">${mBtn_(track, 'See my sketch and reply')}${mBtn_(String(get('Sketch link')), 'Open in Drive', 'ghost')}</div>` +
+      mP_(`<span style="color:${MAIL_.soft};font-size:14px">Up to 2 minor changes are included. You can also just reply to this email.</span>`);
   } else if (status === 'Delivered') {
-    subject = `${updated ? 'Updated files' : 'Your art is ready'} (${id})`;
-    body = `<p>${updated ? 'I added updated files' : 'Your finished art is ready'} for <b>${esc(id)}</b>!</p>` +
-      `<p>${btn(String(get('Final link')), 'Open your files')}</p>` +
-      `<p>Please download them soon and keep a copy. Thank you so much for commissioning me!</p>`;
+    subject = `${updated ? 'Updated files' : 'Your art is ready'} (${id})`; kicker = updated ? 'Fresh files' : 'All done';
+    title = updated ? 'I added updated files' : 'Your art is ready! 🎉';
+    pre = 'Your high-resolution files are ready to download.';
+    body = mP_(`${updated ? 'New files for' : 'Your finished art for'} <b>${esc(id)}</b> ${updated ? 'are' : 'is'} ready: high-resolution JPEG and PNG.`) +
+      `<div style="margin:4px 0 14px">${mBtn_(String(get('Final link')), 'Download my files')}</div>` +
+      mP_(`Please download them soon and keep a copy. I'd love to see it if you share it, tag me!`) +
+      mP_(`Thank you so much for commissioning me. ♡`);
   } else return;
   sendMail_({
     to: email, name: CONFIG.ARTIST_NAME, replyTo: notifyEmail(), subject: `${CONFIG.ARTIST_NAME}: ${subject}`,
-    htmlBody: `<div style="font-family:Arial,sans-serif;max-width:560px;color:#4a2430;line-height:1.55"><p>Hi ${esc(name)}!</p>${body}` +
-      `<p>You can check your order anytime at <a href="${track}" style="color:#c24c69">my commission page</a>.</p>` +
-      `<p>${esc(CONFIG.ARTIST_NAME)}</p></div>`,
+    htmlBody: mailLayout_({ preheader: pre, kicker: kicker, title: title, hi: name, body: body }),
   });
 }
 
@@ -1106,13 +1105,9 @@ function sendAdminLink_(k) {
   const link = (CONFIG.SITE_URL || 'https://commission.mewzu.com') + '/studio-mz7q4x.html#k=' + k;
   sendMail_({
     to: notifyEmail(), name: CONFIG.ARTIST_NAME, subject: CONFIG.ARTIST_NAME + ': your private order manager link',
-    htmlBody: '<div style="font-family:Arial,sans-serif;max-width:560px;color:#4a2430;line-height:1.55">' +
-      '<p>Open this on your phone to manage orders without Google Sheets:</p>' +
-      '<p><a href="' + link + '" style="display:inline-block;background:#d9637f;color:#fff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Open my order manager</a></p>' +
-      '<p>The first time, you choose a 6 to 8 digit PIN. After that the page asks for it on any new phone or browser.</p>' +
-      '<p>Then tap your browser menu and choose <b>Add to Home screen</b> so it opens like an app.</p>' +
-      '<p><b>Keep this link private.</b> Anyone with it can update your orders. To get a new link and switch this one off, ' +
-      'open Apps Script, Project Settings, Script Properties, delete <code>ADMIN_KEY</code>, and a new link arrives within 10 minutes.</p></div>',
+    htmlBody: mailLayout_({ kicker: 'Just for you', title: 'Your order manager', footer: 'Only you get this email. Keep the link private.',
+      body: mP_('Open this on your phone to manage orders without Google Sheets.') + mBtn_(link, 'Open my order manager') +
+        mInfo_([['First time', 'Choose a 6 to 8 digit PIN'], ['Tip', 'Browser menu > Add to Home screen'], ['Link leaked?', 'Delete ADMIN_KEY in Script Properties for a new one']]) }),
   });
 }
 
@@ -1265,15 +1260,80 @@ function adminAdd(key, o) {
 }
 
 function sendOrderNumberEmail_(id, client, email) {
-  const track = (CONFIG.SITE_URL || ScriptApp.getService().getUrl()) + '#track';
+  const track = siteUrl_() + '/?order=' + encodeURIComponent(id) + '#track';
+  const body = mP_('Your commission now has its own order number:') + mCode_(id) +
+    mP_('Open Track my order and enter this number with this email to see your place in line, your sketch and your finished files. I\'ll also email you here at every step.') +
+    mBtn_(track, 'Track my order');
   sendMail_({
     to: email, name: CONFIG.ARTIST_NAME, replyTo: notifyEmail(), subject: `${CONFIG.ARTIST_NAME}: your order number is ${id}`,
-    htmlBody: `<div style="font-family:Arial,sans-serif;max-width:560px;color:#4a2430;line-height:1.55"><p>Hi ${esc(client)}!</p>` +
-      `<p>Your commission now has an order number: <b style="font-size:20px">${esc(id)}</b>.</p>` +
-      `<p>Open <a href="${track}" style="color:#c24c69">Track my order</a> and enter this number with this email to see your place in line, ` +
-      `your sketch and your finished files. I'll also email you here whenever there's an update.</p>` +
-      `<p>Thank you!<br>${esc(CONFIG.ARTIST_NAME)}</p></div>`,
+    htmlBody: mailLayout_({ preheader: `Your order number is ${id}.`, kicker: 'All set', title: 'Here is your order number', hi: client, body: body }),
   });
+}
+
+/* ---------------------------------------------------------------- email design (matches commission.mewzu.com) */
+
+const MAIL_ = {
+  bg: '#fbf6ee', paper: '#ffffff', ink: '#221a1b', soft: '#6f5a5f', rose: '#e0607e', rose2: '#c44b69', blush: '#fde8ec', hi: '#ffd37a', line: '#eadde0',
+  hand: "'Shantell Sans','Trebuchet MS','Arial Rounded MT Bold',Arial,sans-serif",
+  note: "Caveat,'Segoe Print','Bradley Hand','Comic Sans MS',cursive",
+  body: "Nunito,'Helvetica Neue',Helvetica,Arial,sans-serif",
+};
+function siteUrl_() { return String(CONFIG.SITE_URL || ScriptApp.getService().getUrl()).replace(/\/$/, ''); }
+
+/** A chunky outlined button like the website's. kind: 'rose' (default) or 'ghost'. */
+function mBtn_(href, label, kind) {
+  const ghost = kind === 'ghost', M = MAIL_;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="display:inline-table;margin:6px 8px 6px 0"><tr>` +
+    `<td style="background:${M.ink};border-radius:16px;padding:0 4px 4px 0"><a href="${esc(href)}" target="_blank" ` +
+    `style="display:block;background:${ghost ? M.paper : M.rose};color:${ghost ? M.ink : '#ffffff'};border:2.5px solid ${M.ink};border-radius:14px;` +
+    `padding:13px 24px;font:800 16px/1.2 ${M.hand};text-decoration:none;text-align:center;mso-padding-alt:0">${esc(label)}</a></td></tr></table>`;
+}
+/** The yellow order-number sticker. */
+function mCode_(id) {
+  const M = MAIL_;
+  return `<div style="margin:6px 0 14px"><span style="display:inline-block;background:${M.hi};color:${M.ink};border:2.5px solid ${M.ink};border-radius:14px;` +
+    `padding:8px 20px;font:800 30px/1.1 ${M.hand};letter-spacing:.5px">${esc(id)}</span></div>`;
+}
+/** A soft pink info box with label: value lines. */
+function mInfo_(pairs) {
+  const M = MAIL_;
+  const rows = pairs.filter(p => p && p[1] !== '' && p[1] != null).map(p =>
+    `<tr><td style="padding:5px 14px 5px 0;font:700 13px ${M.body};color:${M.soft};text-transform:uppercase;letter-spacing:.04em;vertical-align:top;white-space:nowrap">${esc(p[0])}</td>` +
+    `<td style="padding:5px 0;font:700 16px/1.45 ${M.body};color:${M.ink}">${p[2] ? p[1] : esc(p[1])}</td></tr>`).join('');
+  return rows ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${M.blush};border-radius:16px;margin:14px 0"><tr><td style="padding:14px 18px">` +
+    `<table role="presentation" cellpadding="0" cellspacing="0" border="0">${rows}</table></td></tr></table>` : '';
+}
+const mP_ = html => `<p style="margin:0 0 14px;font:16px/1.6 ${MAIL_.body};color:${MAIL_.ink}">${html}</p>`;
+
+/** Wraps any content in the MEWZU look: cream page, logo, white card with an ink outline and offset shadow, hand-lettered heading. */
+function mailLayout_(o) {
+  const M = MAIL_, site = siteUrl_();
+  const pre = o.preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${M.bg}">${esc(o.preheader)}&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;</div>` : '';
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
+    `<meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light">` +
+    `<link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@700;800&family=Caveat:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">` +
+    `<style>@media(max-width:600px){.mz-card{padding:22px 18px!important}.mz-h{font-size:26px!important}a[href]{word-break:break-word}}</style></head>` +
+    `<body style="margin:0;padding:0;background:${M.bg}">${pre}` +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${M.bg}"><tr><td align="center" style="padding:28px 14px 36px">` +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px">` +
+    // logo
+    `<tr><td align="center" style="padding:0 0 18px"><a href="${site}" target="_blank"><img src="${site}/assets/logo-full.png" width="46" height="56" alt="${esc(CONFIG.ARTIST_NAME)}" style="display:block;border:0;height:56px;width:auto"></a></td></tr>` +
+    // card with offset shadow
+    `<tr><td style="background:${M.ink};border-radius:24px;padding:0 6px 6px 0">` +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${M.paper};border:2.5px solid ${M.ink};border-radius:22px">` +
+    `<tr><td class="mz-card" style="padding:30px 30px 26px">` +
+    (o.kicker ? `<div style="font:700 22px/1.1 ${M.note};color:${M.rose2};margin:0 0 4px">${esc(o.kicker)}</div>` : '') +
+    (o.title ? `<h1 class="mz-h" style="margin:0 0 16px;font:800 30px/1.12 ${M.hand};color:${M.ink}">${esc(o.title)}</h1>` : '') +
+    (o.hi ? mP_(`Hi ${esc(o.hi)}!`) : '') + o.body +
+    `</td></tr></table></td></tr>` +
+    // footer
+    `<tr><td align="center" style="padding:22px 10px 0">` +
+    `<div style="font:700 24px/1.2 ${M.note};color:${M.ink};margin:0 0 10px">thank you for supporting my art &#9825;</div>` +
+    `<div style="font:700 14px ${M.body}"><a href="${site}/#track" style="color:${M.ink};text-decoration:none">Track my order</a>` +
+    ` &nbsp;&middot;&nbsp; <a href="${site}/portfolio.html" style="color:${M.ink};text-decoration:none">Portfolio</a>` +
+    ` &nbsp;&middot;&nbsp; <a href="${CONFIG.KOFI_URL}" style="color:${M.ink};text-decoration:none">Ko-fi</a></div>` +
+    `<div style="font:13px/1.5 ${M.body};color:${M.soft};margin-top:10px">${esc(o.footer || 'Questions? Just reply to this email.')}</div>` +
+    `</td></tr></table></td></tr></table></body></html>`;
 }
 
 /* ---------------------------------------------------------------- who client emails come from */
