@@ -242,8 +242,8 @@ function drawCart(){
     <div class="f"><label for="fEmail">Email <small>(your payment details and updates go here)</small></label><input type="email" id="fEmail" name="email" autocomplete="email" required value="${esc(buyer.email||'')}"></div>
     </fieldset>
     ${t.phys?`<fieldset><legend>Ship to</legend>
-    <div class="f"><label for="fCountry">Country</label><select id="fCountry" autocomplete="country-name">${COUNTRIES.map(c=>`<option${(buyer.country||D.shipping.homeCountry)===c?' selected':''}>${c}</option>`).join('')}<option value="Other"${buyer.country&&!known?' selected':''}>Another country…</option></select></div>
-    <div class="f" id="c2" ${buyer.country&&!known?'':'hidden'}><label for="fCountry2">Country name</label><input type="text" id="fCountry2" value="${known?'':esc(buyer.country||'')}"></div>
+    <div class="f"><label for="fCountry">Country</label><select id="fCountry" autocomplete="country-name">${(D.shipping.shipAbroad?COUNTRIES:[D.shipping.homeCountry]).map(c=>`<option${(buyer.country||D.shipping.homeCountry)===c?' selected':''}>${c}</option>`).join('')}${D.shipping.shipAbroad?`<option value="Other"${buyer.country&&!known?' selected':''}>Another country…</option>`:''}</select>${D.shipping.shipAbroad?'':`<small>Physical cards ship inside ${esc(D.shipping.homeCountry)} only for now. Digital cards work everywhere.</small>`}</div>
+    <div class="f" id="c2" ${D.shipping.shipAbroad&&buyer.country&&!known?'':'hidden'}><label for="fCountry2">Country name</label><input type="text" id="fCountry2" value="${known?'':esc(buyer.country||'')}"></div>
     <div class="f"><label for="fL1">Street address</label><input type="text" id="fL1" autocomplete="address-line1" value="${esc(buyer.line1||'')}"></div>
     <div class="f"><label for="fL2">Apartment, unit, kelurahan <small>(optional)</small></label><input type="text" id="fL2" autocomplete="address-line2" value="${esc(buyer.line2||'')}"></div>
     <div class="r2"><div class="f"><label for="fCity">City</label><input type="text" id="fCity" autocomplete="address-level2" value="${esc(buyer.city||'')}"></div>
@@ -287,7 +287,7 @@ function showDone(r){
   <p class="note">Your cards are held for ${D.holdDays||3} days. Didn't get the email? Check spam, or message me with your order number.</p></div>`}
 
 function info(){const s=D.shipping||{};
-  $('shipInfo').innerHTML=`<dt>${esc(s.homeCountry||'Indonesia')}</dt><dd>${money(+s.domestic||0)} per order</dd><dt>Other countries</dt><dd>${money(+s.international||0)} per order</dd>${s.freeOver>0?`<dt>Free</dt><dd>When your cards add up to ${money(s.freeOver)}</dd>`:''}<dt>Ships in</dt><dd>${esc(s.shipDays||'')} after payment, with tracking</dd><dt>Digital</dt><dd>No shipping: download link by email</dd>`;
+  $('shipInfo').innerHTML=`<dt>${esc(s.homeCountry||'Indonesia')}</dt><dd>${money(+s.domestic||0)} per order</dd><dt>Other countries</dt><dd>${s.shipAbroad?money(+s.international||0)+' per order':'Physical cards ship inside '+esc(s.homeCountry||'Indonesia')+' only for now; digital cards are available everywhere'}</dd>${s.freeOver>0?`<dt>Free</dt><dd>When your cards add up to ${money(s.freeOver)}</dd>`:''}<dt>Ships in</dt><dd>${esc(s.shipDays||'')} after payment, with tracking</dd><dt>Digital</dt><dd>No shipping: download link by email</dd>`;
   $('condInfo').innerHTML=Object.keys(COND).map(k=>`<dt>${k}</dt><dd>${COND[k]}</dd>`).join('');
   $('holdLi').textContent=`Your cards are held for ${D.holdDays||3} days while you pay; unpaid orders are cancelled after that.`;
   $('closed').hidden=!!D.open}

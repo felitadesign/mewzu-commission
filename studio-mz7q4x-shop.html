@@ -253,6 +253,8 @@ function settings(){const s=D.settings;
   <label class="f">Your country<input name="homeCountry" value="${esc(s.homeCountry)}"></label>
   <div class="grid2"><label class="f">Inside ${esc(s.homeCountry)}<input name="domestic" inputmode="decimal" value="${esc(s.domestic)}"></label>
   <label class="f">Other countries<input name="international" inputmode="decimal" value="${esc(s.international)}"></label></div>
+  <label class="sw"><input type="checkbox" name="shipAbroad"${s.shipAbroad?' checked':''}> Ship physical cards abroad</label>
+  <p class="hint" style="margin-top:-6px">Off: physical cards ship inside ${esc(s.homeCountry)} only, digital cards sell everywhere. Before turning it on, check your real cost in Kurasi or Pos Indonesia, and note US import duty and UK VAT rules.</p>
   <label class="f">Free shipping from (cards total, 0 = never)<input name="freeOver" inputmode="decimal" value="${esc(s.freeOver)}"></label>
   <label class="f">I ship within<input name="shipDays" value="${esc(s.shipDays)}"></label>
   <p class="hint">Digital-only orders never pay shipping.</p></div>
@@ -268,7 +270,7 @@ if(!KEY){$('lock').hidden=false}else{
   $('add').addEventListener('click',()=>cardForm(null));
   $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}});
   $('list').addEventListener('click',e=>{const b=e.target.closest('[data-card],[data-order]');if(!b)return;b.dataset.card?cardForm(b.dataset.card):openOrder(b.dataset.order)});
-  $('list').addEventListener('submit',e=>{if(e.target.id!=='sf')return;e.preventDefault();const f=new FormData(e.target);const s=Object.fromEntries(f);s.open=!!f.get('open');
+  $('list').addEventListener('submit',e=>{if(e.target.id!=='sf')return;e.preventDefault();const f=new FormData(e.target);const s=Object.fromEntries(f);s.open=!!f.get('open');s.shipAbroad=!!f.get('shipAbroad');
     toast('Saving…');api('adminShopSettings',[s]).then(r=>{D.settings=r;render();toast('Settings saved')}).catch(er=>toast(er.message,true))});
   $('sheet').addEventListener('submit',e=>{if(e.target.id==='cf')saveCard(e)});
   $('sheet').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;

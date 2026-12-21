@@ -1417,7 +1417,8 @@ const SHOP_DEFAULTS = {
   open: true,               // false hides the checkout (the cards still show)
   homeCountry: 'Indonesia', // shipping inside this country uses the "domestic" rate
   domestic: 3,              // USD per order, physical cards only
-  international: 12,        // USD per order to any other country
+  shipAbroad: false,        // false: physical cards ship inside homeCountry only (digital cards sell worldwide)
+  international: 15,        // USD per order to any other country (only when shipAbroad is on); check Kurasi / Pos for your real cost
   freeOver: 0,              // free shipping when the cards cost at least this much (0 = never)
   holdDays: 3,              // unpaid orders are cancelled after this many days and the cards go back in stock
   shipDays: '3 to 5 business days', // what buyers are told about when you ship
@@ -1523,7 +1524,7 @@ function shopList() {
     .map(r => shopCard_(r, false));
   return {
     open: !!s.open, cards: cards, conditions: SHOP_CONDITIONS,
-    shipping: { homeCountry: s.homeCountry, domestic: s.domestic, international: s.international, freeOver: s.freeOver, shipDays: s.shipDays },
+    shipping: { homeCountry: s.homeCountry, shipAbroad: !!s.shipAbroad, domestic: s.domestic, international: s.international, freeOver: s.freeOver, shipDays: s.shipDays },
     holdDays: s.holdDays,
   };
 }
@@ -1578,6 +1579,9 @@ function shopCheckout(p) {
     const phone = str(p.phone, 40);
     if (hasPhysical && (!addr.line1 || !addr.city || !addr.postal || !addr.country)) throw new Error('Please fill in your full shipping address');
     if (hasPhysical && !phone) throw new Error('Please add a phone number for the courier');
+    if (hasPhysical && !s.shipAbroad && addr.country.toLowerCase() !== String(s.homeCountry).trim().toLowerCase()) {
+      throw new Error(`Physical cards ship inside ${s.homeCountry} only for now. Digital cards are available everywhere.`);
+    }
     const subtotal = Math.round(items.reduce((t, i) => t + i.price * i.qty, 0) * 100) / 100;
     const shipping = shopShipping_(s, subtotal, addr.country, hasPhysical);
     const total = Math.round((subtotal + shipping) * 100) / 100;
@@ -1880,6 +1884,7 @@ function adminShopSettings(key, s) {
   const n = (x, d) => Math.max(0, Math.round(shopNum_(x, d) * 100) / 100);
   const next = {
     open: s.open == null ? cur.open : !!s.open,
+    shipAbroad: s.shipAbroad == null ? !!cur.shipAbroad : !!s.shipAbroad,
     homeCountry: String(s.homeCountry == null ? cur.homeCountry : s.homeCountry).trim().slice(0, 60) || 'Indonesia',
     domestic: n(s.domestic, cur.domestic), international: n(s.international, cur.international), freeOver: n(s.freeOver, cur.freeOver),
     holdDays: Math.min(14, Math.max(1, parseInt(s.holdDays, 10) || cur.holdDays)),
