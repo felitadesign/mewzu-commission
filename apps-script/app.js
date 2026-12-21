@@ -1415,10 +1415,15 @@ const SHOP_CONDITIONS = ['Near Mint', 'Lightly Played', 'Moderately Played', 'He
 const SHOP_FINISHES = ['Regular', 'Holo', 'Reverse holo', 'Foil'];
 const SHOP_DEFAULTS = {
   open: true,               // false hides the checkout (the cards still show)
-  homeCountry: 'Indonesia', // shipping inside this country uses the "domestic" rate
-  domestic: 3,              // USD per order, physical cards only
-  shipAbroad: false,        // false: physical cards ship inside homeCountry only (digital cards sell worldwide)
-  international: 15,        // USD per order to any other country (only when shipAbroad is on); check Kurasi / Pos for your real cost
+  homeCountry: 'Indonesia', // "home" couriers ship inside this country, "abroad" couriers everywhere else
+  shipAbroad: true,         // false: physical cards ship inside homeCountry only (digital cards sell worldwide)
+  // The buyer picks one. USD per order. Prices checked Dec 2026 for one small card parcel (100 to 500 g); change them in the Shop manager.
+  couriers: [
+    { id: 'local', name: 'Regular courier (JNE / J&T / Pos)', area: 'home', price: 3, days: '2 to 5 days', on: true },
+    { id: 'pos', name: 'Pos Indonesia (Pos Ekspor, tracked)', area: 'abroad', price: 35, days: '7 to 14 business days', on: true },
+    { id: 'lion', name: 'Lion Parcel Interpack (tracked)', area: 'abroad', price: 0, days: '7 to 14 business days', on: false },
+    { id: 'dhl', name: 'DHL Express (fastest)', area: 'abroad', price: 95, days: '3 to 6 business days', on: true },
+  ],
   freeOver: 0,              // free shipping when the cards cost at least this much (0 = never)
   holdDays: 3,              // unpaid orders are cancelled after this many days and the cards go back in stock
   shipDays: '3 to 5 business days', // what buyers are told about when you ship
@@ -1428,7 +1433,16 @@ const SHOP_DEFAULTS = {
 function shopSettings_() {
   let s = {};
   try { s = JSON.parse(PropertiesService.getScriptProperties().getProperty('SHOP_SETTINGS') || '{}'); } catch (err) { s = {}; }
-  return Object.assign({}, SHOP_DEFAULTS, s);
+  s = Object.assign({}, SHOP_DEFAULTS, s);
+  s.couriers = SHOP_DEFAULTS.couriers.map(d => Object.assign({}, d, (s.couriers || []).find(c => c.id === d.id) || {}));
+  return s;
+}
+
+/** Couriers a buyer can pick for this country (only switched-on ones with a price set). */
+function shopCouriersFor_(s, country) {
+  const home = String(country || '').trim().toLowerCase() === String(s.homeCountry || '').trim().toLowerCase();
+  if (!home && !s.shipAbroad) return [];
+  return s.couriers.filter(c => c.on && c.area === (home ? 'home' : 'abroad') && (c.price > 0 || c.area === 'home'));
 }
 
 /** A tab of the tracker with these headers (made if missing; missing headers are added at the end). */
@@ -1524,16 +1538,21 @@ function shopList() {
     .map(r => shopCard_(r, false));
   return {
     open: !!s.open, cards: cards, conditions: SHOP_CONDITIONS,
-    shipping: { homeCountry: s.homeCountry, shipAbroad: !!s.shipAbroad, domestic: s.domestic, international: s.international, freeOver: s.freeOver, shipDays: s.shipDays },
+    shipping: { homeCountry: s.homeCountry, shipAbroad: !!s.shipAbroad, freeOver: s.freeOver, shipDays: s.shipDays,
+      couriers: s.couriers.filter(c => c.on && (c.price > 0 || c.area === 'home') && (c.area === 'home' || s.shipAbroad)).map(c => ({ id: c.id, name: c.name, area: c.area, price: c.price, days: c.days })) },
     holdDays: s.holdDays,
   };
 }
 
-function shopShipping_(s, subtotal, country, hasPhysical) {
-  if (!hasPhysical) return 0;
-  if (Number(s.freeOver) > 0 && subtotal >= Number(s.freeOver)) return 0;
-  const home = String(s.homeCountry || '').trim().toLowerCase();
-  return String(country || '').trim().toLowerCase() === home ? Number(s.domestic) || 0 : Number(s.international) || 0;
+/** The courier and its price. Free shipping (freeOver) is for home deliveries only. */
+function shopShipping_(s, subtotal, country, hasPhysical, courierId) {
+  if (!hasPhysical) return { price: 0, courier: null };
+  const list = shopCouriersFor_(s, country);
+  if (!list.length) throw new Error(`Physical cards ship inside ${s.homeCountry} only for now. Digital cards are available everywhere.`);
+  const c = list.find(x => x.id === courierId) || (list.length === 1 ? list[0] : null);
+  if (!c) throw new Error('Please choose a shipping option');
+  const free = c.area === 'home' && Number(s.freeOver) > 0 && subtotal >= Number(s.freeOver);
+  return { price: free ? 0 : Number(c.price) || 0, courier: c };
 }
 
 /** Public: checkout from the shop page. Holds the cards, saves the order and emails the buyer how to pay. */
@@ -1579,11 +1598,9 @@ function shopCheckout(p) {
     const phone = str(p.phone, 40);
     if (hasPhysical && (!addr.line1 || !addr.city || !addr.postal || !addr.country)) throw new Error('Please fill in your full shipping address');
     if (hasPhysical && !phone) throw new Error('Please add a phone number for the courier');
-    if (hasPhysical && !s.shipAbroad && addr.country.toLowerCase() !== String(s.homeCountry).trim().toLowerCase()) {
-      throw new Error(`Physical cards ship inside ${s.homeCountry} only for now. Digital cards are available everywhere.`);
-    }
     const subtotal = Math.round(items.reduce((t, i) => t + i.price * i.qty, 0) * 100) / 100;
-    const shipping = shopShipping_(s, subtotal, addr.country, hasPhysical);
+    const ship = shopShipping_(s, subtotal, addr.country, hasPhysical, str(p.courier, 20));
+    const shipping = ship.price;
     const total = Math.round((subtotal + shipping) * 100) / 100;
 
     // Hold the cards: stock down, sold up.
@@ -1604,6 +1621,7 @@ function shopCheckout(p) {
       'Order ID': id, 'Received': new Date(), 'Buyer': name, 'Email': email, 'Phone': phone,
       'Items': items.map(shopItemLine_).join('\n'), 'Subtotal': subtotal, 'Shipping': shipping, 'Total (USD)': total,
       'Ship to': shipTo, 'Country': hasPhysical ? addr.country : '', 'Buyer note': str(p.note, 1000),
+      'Courier': ship.courier ? ship.courier.name : '',
       'Payment': 'Unpaid', 'Status': 'Waiting for payment', 'Last emailed': 'Waiting for payment',
       'Item data': JSON.stringify(items.map(i => ({ id: i.id, name: i.name, type: i.type, price: i.price, qty: i.qty }))),
     };
@@ -1643,8 +1661,10 @@ function shopPaymentEmail_(o) {
   const paypal = `https://paypal.me/${CONFIG.PAYPAL_ME}/${total}USD`;
   const body =
     mP_('Thank you for shopping my cards! Here is your order number:') + mCode_(id) +
-    mInfo_([['Cards', shopItemsHtml_(o), true], ['Shipping', Number(o['Shipping']) ? shopMoney_(o['Shipping']) : (o['Ship to'] ? 'Free' : '')],
+    mInfo_([['Cards', shopItemsHtml_(o), true], ['Shipping', o['Ship to'] ? (Number(o['Shipping']) ? shopMoney_(o['Shipping']) : 'Free') + (o['Courier'] ? ' · ' + esc(o['Courier']) : '') : '', true],
       ['Total', shopMoney_(total)], ['Ship to', esc(o['Ship to']).replace(/\n/g, '<br>'), true]]) +
+    (o['Ship to'] && String(o['Country']).trim().toLowerCase() !== String(s.homeCountry).trim().toLowerCase()
+      ? mP_('Import duty or VAT may be charged by your country when the parcel arrives. That is paid by you, not included in this total.') : '') +
     mP_(`<b>Please pay ${shopMoney_(total)} within ${esc(s.holdDays)} days</b> and put <b>${esc(id)}</b> in the payment note. ` +
       `Your cards are held for you until then; after that the order is cancelled and they go back in the shop.`) +
     `<div style="margin:4px 0 14px">${mBtn_(paypal, 'Pay ' + shopMoney_(total) + ' with PayPal')}${mBtn_(CONFIG.KOFI_URL, 'Pay with Ko-fi', 'ghost')}</div>` +
@@ -1886,7 +1906,13 @@ function adminShopSettings(key, s) {
     open: s.open == null ? cur.open : !!s.open,
     shipAbroad: s.shipAbroad == null ? !!cur.shipAbroad : !!s.shipAbroad,
     homeCountry: String(s.homeCountry == null ? cur.homeCountry : s.homeCountry).trim().slice(0, 60) || 'Indonesia',
-    domestic: n(s.domestic, cur.domestic), international: n(s.international, cur.international), freeOver: n(s.freeOver, cur.freeOver),
+    couriers: cur.couriers.map(c => {
+      const u = (Array.isArray(s.couriers) ? s.couriers : []).find(x => x && x.id === c.id);
+      if (!u) return c;
+      return { id: c.id, area: c.area, name: String(u.name || c.name).trim().slice(0, 60) || c.name, price: n(u.price, c.price),
+        days: String(u.days == null ? c.days : u.days).trim().slice(0, 40), on: !!u.on };
+    }),
+    freeOver: n(s.freeOver, cur.freeOver),
     holdDays: Math.min(14, Math.max(1, parseInt(s.holdDays, 10) || cur.holdDays)),
     shipDays: String(s.shipDays == null ? cur.shipDays : s.shipDays).trim().slice(0, 60) || SHOP_DEFAULTS.shipDays,
     payNote: String(s.payNote == null ? cur.payNote : s.payNote).slice(0, 600),

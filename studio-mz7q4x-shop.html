@@ -251,10 +251,13 @@ function settings(){const s=D.settings;
   <label class="sw"><input type="checkbox" name="open"${s.open?' checked':''}> Checkout open</label>
   <div class="sec"><h3>Shipping (USD per order)</h3>
   <label class="f">Your country<input name="homeCountry" value="${esc(s.homeCountry)}"></label>
-  <div class="grid2"><label class="f">Inside ${esc(s.homeCountry)}<input name="domestic" inputmode="decimal" value="${esc(s.domestic)}"></label>
-  <label class="f">Other countries<input name="international" inputmode="decimal" value="${esc(s.international)}"></label></div>
+  ${s.couriers.map(c=>`<div class="sec" style="background:var(--bg);margin-bottom:8px" data-cour="${esc(c.id)}">
+    <label class="sw" style="margin:0 0 8px"><input type="checkbox" data-k="on"${c.on?' checked':''}> ${c.area==='home'?'Inside '+esc(s.homeCountry):'Abroad'}</label>
+    <label class="f">Name buyers see<input data-k="name" value="${esc(c.name)}"></label>
+    <div class="grid2"><label class="f">Price (USD)<input data-k="price" inputmode="decimal" value="${esc(c.price)}"></label><label class="f">Delivery time<input data-k="days" value="${esc(c.days)}"></label></div></div>`).join('')}
+  <p class="hint">Buyers only see couriers that are ticked and have a price. Prices were checked in Dec 2026 for one small parcel: Pos Ekspor about Rp 533rb to the US, DHL about Rp 1,38 juta before fuel surcharge. Lion Parcel needs a quote from them before you turn it on.</p>
   <label class="sw"><input type="checkbox" name="shipAbroad"${s.shipAbroad?' checked':''}> Ship physical cards abroad</label>
-  <p class="hint" style="margin-top:-6px">Off: physical cards ship inside ${esc(s.homeCountry)} only, digital cards sell everywhere. Before turning it on, check your real cost in Kurasi or Pos Indonesia, and note US import duty and UK VAT rules.</p>
+  <p class="hint" style="margin-top:-6px">Off: physical cards ship inside ${esc(s.homeCountry)} only, digital cards sell everywhere.</p>
   <label class="f">Free shipping from (cards total, 0 = never)<input name="freeOver" inputmode="decimal" value="${esc(s.freeOver)}"></label>
   <label class="f">I ship within<input name="shipDays" value="${esc(s.shipDays)}"></label>
   <p class="hint">Digital-only orders never pay shipping.</p></div>
@@ -271,6 +274,7 @@ if(!KEY){$('lock').hidden=false}else{
   $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}});
   $('list').addEventListener('click',e=>{const b=e.target.closest('[data-card],[data-order]');if(!b)return;b.dataset.card?cardForm(b.dataset.card):openOrder(b.dataset.order)});
   $('list').addEventListener('submit',e=>{if(e.target.id!=='sf')return;e.preventDefault();const f=new FormData(e.target);const s=Object.fromEntries(f);s.open=!!f.get('open');s.shipAbroad=!!f.get('shipAbroad');
+    s.couriers=[...e.target.querySelectorAll('[data-cour]')].map(b=>{const o={id:b.dataset.cour};b.querySelectorAll('[data-k]').forEach(i=>o[i.dataset.k]=i.type==='checkbox'?i.checked:i.value);return o});
     toast('Saving…');api('adminShopSettings',[s]).then(r=>{D.settings=r;render();toast('Settings saved')}).catch(er=>toast(er.message,true))});
   $('sheet').addEventListener('submit',e=>{if(e.target.id==='cf')saveCard(e)});
   $('sheet').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
