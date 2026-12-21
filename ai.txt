@@ -1,0 +1,8 @@
+# MEWZU: all artwork on this site is copyrighted.
+# No AI training, dataset building, or generative reuse of any image or text.
+User-Agent: *
+Disallow: /
+Disallow: *.jpg
+Disallow: *.jpeg
+Disallow: *.png
+Disallow: *.webp

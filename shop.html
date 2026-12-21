@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card shop · MEWZU, custom Pokémon cards</title>
+<meta name="description" content="Buy MEWZU custom Pokémon cards: printed physical cards shipped from Indonesia, or digital cards to download.">
+<link rel="canonical" href="https://commission.mewzu.com/shop.html">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="robots" content="noai, noimageai">
+<meta name="tdm-reservation" content="1">
+<meta name="tdm-policy" content="https://commission.mewzu.com/#terms">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MEWZU Commissions">
+<meta property="og:url" content="https://commission.mewzu.com/shop.html">
+<meta property="og:title" content="MEWZU card shop: custom Pokémon cards">
+<meta property="og:description" content="Printed custom cards shipped from Indonesia, and digital cards to download.">
+<meta property="og:image" content="https://commission.mewzu.com/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta name="theme-color" content="#fbf6ee">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@500;700;800&family=Caveat:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--dot:#e7dccd;--hi:#ffd37a;--bg:#fbf6ee;--paper:#fff;--ink:#221a1b;--soft:#6f5a5f;--rose:#e0607e;--rose2:#c44b69;--blush:#fde8ec;--line:#eadde0;--ok:#2f8f57;--bd:2.5px solid var(--ink);--sh-s:3px 3px 0 var(--ink);--sh:4px 4px 0 var(--ink);--r-card:18px 26px 16px 24px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip;background:var(--bg) radial-gradient(var(--dot) 1.2px,transparent 1.3px) 0 0/22px 22px}
+h1,h2,h3{font-family:'Shantell Sans',system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(40px,6.4vw,68px)}
+h1 em,h2 em{font-style:normal;background:linear-gradient(transparent 60%,var(--hi) 60%,var(--hi) 90%,transparent 90%)}
+h2{font-size:clamp(30px,4.2vw,44px)}
+h3{font-size:20px}
+p{margin:0 0 12px}
+a{color:var(--rose2)}
+img{max-width:100%;display:block}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.band{padding-block:clamp(36px,6vw,80px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1160px;margin:0 auto}
+.kick{font:700 26px Caveat,cursive;color:var(--rose2);transform:rotate(-2deg);display:inline-block;margin-bottom:6px}
+.sub{color:var(--soft);max-width:38em;font-size:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 24px;border-radius:14px 18px 12px 20px;background:var(--ink);color:var(--bg);font:800 16px 'Shantell Sans',sans-serif;text-decoration:none;border:var(--bd);box-shadow:var(--sh);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translate(-1px,-2px);box-shadow:5px 6px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.rose{background:var(--rose);color:#fff}
+.btn.ghost{background:var(--paper);color:var(--ink)}
+.btn.sm{min-height:44px;padding:8px 16px;font-size:15px;box-shadow:var(--sh-s)}
+.btn[disabled]{opacity:.5;cursor:default;transform:none;box-shadow:2px 2px 0 var(--ink)}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;padding:16px max(5vw,16px);max-width:1260px;margin:0 auto}
+nav .logo{margin-right:auto}
+nav .logo img{height:44px;width:auto}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:8px 0}
+nav a[aria-current]{font-weight:800;text-decoration:underline 3px var(--hi);text-underline-offset:6px}
+nav .cartb{display:inline-flex;align-items:center;gap:8px;background:var(--rose);color:#fff;padding:8px 16px;border-radius:14px 18px 12px 20px;border:2px solid var(--ink);box-shadow:var(--sh-s);font-weight:800;cursor:pointer;font-size:15px}
+nav .cartb b{background:#fff;color:var(--ink);border-radius:999px;min-width:22px;padding:0 6px;font-size:13px;text-align:center}
+@media(max-width:640px){nav .hide-s{display:none}}
+
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px;margin-bottom:26px}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filters button{min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid var(--ink);background:var(--paper);font-weight:800;font-size:15px;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--hi)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:22px}
+.item{background:var(--paper);border:var(--bd);border-radius:var(--r-card);box-shadow:var(--sh);padding:12px 12px 16px;display:flex;flex-direction:column;gap:8px}
+.item .ph{position:relative;display:block;width:100%;padding:0;border:0;border-radius:10px;background:var(--blush);aspect-ratio:5/7;overflow:hidden;cursor:zoom-in}
+.item .ph img{width:100%;height:100%;object-fit:contain;transition:opacity .25s}
+.item .ph img.bk{position:absolute;inset:0;opacity:0}
+.item .ph:hover img.bk{opacity:1}
+.item .ph .so{position:absolute;inset:auto 0 12px;margin:auto;width:max-content;background:var(--ink);color:var(--bg);font-weight:800;padding:4px 14px;border-radius:999px;transform:rotate(-4deg)}
+.item.out .ph img{filter:grayscale(.7);opacity:.6}
+.item h3{margin-top:2px}
+.item .pr{font:800 26px 'Shantell Sans',sans-serif;color:var(--rose2);line-height:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--blush);border:0;cursor:default}
+.chip.dg{background:#e3eefc}.chip.cd{background:#dff3e6;cursor:help}.chip.lw{background:var(--hi)}
+.item .ft{margin-top:auto;display:flex;gap:8px;align-items:center}
+.item .ft .btn{flex:1}
+.empty{color:var(--soft);text-align:center;padding:40px 10px;grid-column:1/-1}
+
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
+.info>div{background:var(--paper);border:var(--bd);border-radius:var(--r-card);box-shadow:var(--sh);padding:20px}
+.info h3{margin-bottom:10px}
+.info dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px}
+.info dt{font-weight:800}.info dd{margin:0;color:var(--soft)}
+.info ul{margin:0;padding-left:20px;font-size:15px;color:var(--soft)}
+
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);border-radius:22px;width:min(96vw,560px);max-height:92vh;border:var(--bd);box-shadow:7px 7px 0 var(--ink)}
+dialog::backdrop{background:rgba(25,15,18,.6)}
+dialog.zoom{width:min(96vw,820px)}
+.dl{padding:20px clamp(16px,3vw,26px) 24px}
+.dl-h{display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:12px}
+.x{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);font-size:20px;cursor:pointer}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.pics img{width:100%;aspect-ratio:5/7;object-fit:contain;background:var(--blush);border-radius:10px}
+.pics img:only-child{grid-column:1/-1;max-height:60vh}
+.line{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.line img{width:56px;aspect-ratio:5/7;object-fit:cover;border-radius:6px;background:var(--blush)}
+.line .nm{font-weight:800;line-height:1.3}.line small{color:var(--soft);display:block}
+.qty{display:flex;align-items:center;gap:6px;margin-top:4px}
+.qty button{width:32px;height:32px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);cursor:pointer;font-weight:800;line-height:1}
+.qty .rm{width:auto;border:0;background:none;color:var(--rose2);text-decoration:underline;font-size:14px;padding:0 6px}
+.tot{margin:14px 0;font-size:16px}
+.tot div{display:flex;justify-content:space-between;padding:2px 0}
+.tot .big{font:800 22px 'Shantell Sans',sans-serif;border-top:2px solid var(--ink);margin-top:6px;padding-top:8px}
+.f{display:grid;gap:4px;margin:0 0 12px}
+.f label{font-weight:800;font-size:15px}.f small{color:var(--soft);font-size:13.5px;font-weight:400}
+input[type=text],input[type=email],input[type=tel],select,textarea{width:100%;min-height:48px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--paper);font-size:16px}
+input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:0;box-shadow:var(--sh-s)}
+textarea{min-height:76px;resize:vertical}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:480px){.r2{grid-template-columns:1fr}}
+fieldset{border:0;padding:0;margin:0}
+legend{font:800 18px 'Shantell Sans',sans-serif;margin:8px 0 10px}
+.toggle{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:10px 0 14px}
+.toggle input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--rose)}
+.err{color:#a12d2d;font-weight:700;margin:8px 0}
+.done{text-align:center}
+.oid{display:inline-block;background:var(--hi);border:var(--bd);box-shadow:var(--sh);border-radius:14px;padding:6px 20px;font:800 30px 'Shantell Sans',sans-serif;margin:8px 0 14px}
+.pay{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}
+.note{font-size:14px;color:var(--soft)}
+.closed{background:var(--hi);border:var(--bd);border-radius:14px;padding:10px 16px;font-weight:800;margin-bottom:18px}
+footer{text-align:center;font-size:16px;color:var(--soft)}
+footer img{height:56px;width:auto;margin:0 auto 10px}
+footer .ty{display:block;font:700 26px Caveat,cursive;color:var(--ink)}
+.foot{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin:14px 0 6px}
+.foot a{color:var(--ink);font-weight:700;text-decoration:none;font-size:15px}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-3px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="./"><img src="assets/logo-full.png" alt="MEWZU" width="36" height="44"></a>
+  <a class="hide-s" href="./">Commissions</a><a class="hide-s" href="portfolio.html">Portfolio</a><a href="shop.html" aria-current="page">Shop</a><a class="hide-s" href="#info">Shipping</a>
+  <button class="cartb" id="cartBtn" type="button">🛒 <span id="cartL">Cart</span> <b id="cartN">0</b></button>
+</nav>
+
+<main>
+<section class="band" style="padding-top:clamp(16px,3vw,36px)">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="kick">fresh from my desk</span><h1>Card <em>shop</em></h1>
+        <p class="sub" style="margin-top:12px">Custom Pokémon cards I drew. Printed cards ship from Indonesia; digital cards arrive by email as soon as you pay.</p></div>
+      <div class="filters" id="filters" role="group" aria-label="Show">
+        <button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="Physical" aria-pressed="false">Physical</button><button type="button" data-f="Digital" aria-pressed="false">Digital</button>
+      </div>
+    </div>
+    <p class="closed" id="closed" hidden>The shop is taking a short break, so checkout is closed. You can still look around!</p>
+    <div class="grid" id="grid"><p class="empty"><span class="spin"></span> Loading cards…</p></div>
+  </div>
+</section>
+
+<section class="band" id="info" style="padding-top:0">
+  <div class="wrap info">
+    <div><h3>📦 Shipping</h3><dl id="shipInfo"><dt>Rates</dt><dd>Shown at checkout</dd></dl></div>
+    <div><h3>🔍 Card condition</h3><dl id="condInfo"></dl></div>
+    <div><h3>💌 How buying works</h3><ul>
+      <li>Add cards to your cart and check out. No account needed.</li>
+      <li>You get an email with your order number and how to pay (PayPal or Ko-fi).</li>
+      <li id="holdLi">Your cards are held for 3 days while you pay.</li>
+      <li>Digital cards: a download link arrives once you've paid. Personal use only.</li>
+      <li>Physical cards: you get a tracking number when they ship.</li>
+      <li>Digital cards can't be refunded. If a physical card arrives damaged, message me with a photo within 7 days.</li>
+    </ul></div>
+  </div>
+</section>
+</main>
+
+<footer class="band"><img src="assets/logo-full.png" alt="MEWZU" loading="lazy"><div class="foot"><a href="./">Commissions</a><a href="portfolio.html">Portfolio</a><a href="shop.html">Shop</a><a href="./#track">Track a commission</a><a href="https://ko-fi.com/mewzu" rel="noopener">Ko-fi</a></div>Questions? Message me on Instagram or Facebook, or reply to your order email.<span class="ty">thank you for supporting my art ♡</span><small style="display:block;margin-top:8px;font-size:13px">© MEWZU. All artwork is copyrighted. Please don't repost, edit, or use it for AI training or datasets.</small></footer>
+
+<dialog id="zoom" class="zoom"><div class="dl" id="zoomIn"></div></dialog>
+<dialog id="cart"><div class="dl" id="cartIn"></div></dialog>
+
+<script>
+{
+const API_URL="https://script.google.com/macros/s/AKfycbxX4UyffkYwWF67hkfKtyGO_1R8KYAVeFtNSnbYRN8uECFdqzbhVQ1xk8x6qbzD-XCI/exec";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+(Math.round(n*100)%100?(Math.round(n*100)/100).toFixed(2):Math.round(n));
+const api=(action,args)=>fetch(API_URL,{method:'POST',body:JSON.stringify({action,args:args||[]})}).then(r=>r.text())
+  .then(t=>{let j;try{j=JSON.parse(t)}catch(e){throw new Error('The shop is updating. Please try again in a minute.')}if(!j.ok)throw new Error(j.error||'Something went wrong');return j.data});
+const COND={'Near Mint':'Like new: crisp corners, no visible wear.','Lightly Played':'Tiny edge wear or light scratches.','Moderately Played':'Visible wear or a small crease.','Heavily Played':'Lots of wear or creases, still whole.','Damaged':'Tears, bends or stains.'};
+const CK='mewzu-shop-cart',FK='mewzu-shop-buyer';
+let D={cards:[],open:true,shipping:{},holdDays:3},filter='all',done=null;
+let cart=[];try{cart=JSON.parse(localStorage.getItem(CK)||'[]')}catch(e){cart=[]}
+const saveCart=()=>{localStorage.setItem(CK,JSON.stringify(cart));$('cartN').textContent=cart.reduce((t,i)=>t+i.qty,0)};
+const card=id=>D.cards.find(c=>c.id===id);
+const COUNTRIES=['Indonesia','Malaysia','Singapore','Philippines','Thailand','Vietnam','Brunei','Japan','South Korea','China','Hong Kong','Taiwan','India','Australia','New Zealand','United States','Canada','Mexico','Brazil','United Kingdom','Ireland','Germany','France','Netherlands','Belgium','Spain','Italy','Portugal','Sweden','Norway','Denmark','Finland','Poland','Switzerland','Austria','United Arab Emirates','Saudi Arabia'];
+
+function chips(c){return `<div class="chips"><span class="chip ${c.type==='Digital'?'dg':''}">${c.type==='Digital'?'💾 Digital':'📦 Physical'}</span>${c.condition?`<span class="chip cd" title="${esc(COND[c.condition]||'')}">${esc(c.condition)}</span>`:''}${c.finish&&c.finish!=='Regular'?`<span class="chip">✨ ${esc(c.finish)}</span>`:''}${c.type==='Physical'&&c.stock>0&&c.stock<=3?`<span class="chip lw">Only ${c.stock} left</span>`:''}</div>`}
+const out=c=>c.type==='Physical'&&!(c.stock>0);
+function render(){
+  const list=D.cards.filter(c=>filter==='all'||c.type===filter);
+  $('grid').innerHTML=list.length?list.map(c=>`<article class="item${out(c)?' out':''}">
+    <button type="button" class="ph" data-zoom="${esc(c.id)}" aria-label="See ${esc(c.name)} bigger">${c.front?`<img src="${esc(c.front)}" alt="${esc(c.name)}" loading="lazy">`:''}${c.back?`<img class="bk" src="${esc(c.back)}" alt="" loading="lazy">`:''}${out(c)?'<span class="so">Sold out</span>':''}</button>
+    <h3>${esc(c.name)}</h3><span class="pr">${money(c.price)}</span>${chips(c)}
+    <div class="ft"><button type="button" class="btn sm rose" data-add="${esc(c.id)}"${out(c)||!D.open?' disabled':''}>${out(c)?'Sold out':inCart(c.id)?'Add one more':'Add to cart'}</button></div></article>`).join('')
+    :`<p class="empty">${D.cards.length?'Nothing here yet. Try another filter!':'New cards are coming soon ✨'}</p>`;
+}
+const inCart=id=>cart.some(i=>i.id===id);
+function add(id){const c=card(id);if(!c||out(c))return;const i=cart.find(x=>x.id===id);
+  if(i){if(c.type==='Digital'){openCart();return}if(i.qty>=c.stock){flash(`Only ${c.stock} in stock`);return}i.qty++}else cart.push({id,qty:1});
+  saveCart();render();flash(`Added ${c.name} 🛒`)}
+let ft;function flash(m){$('cartL').textContent=m;clearTimeout(ft);ft=setTimeout(()=>$('cartL').textContent='Cart',1600)}
+
+function zoom(id){const c=card(id);if(!c)return;
+  $('zoomIn').innerHTML=`<div class="dl-h"><div><h2 style="font-size:28px">${esc(c.name)}</h2><span class="pr" style="font:800 24px 'Shantell Sans';color:var(--rose2)">${money(c.price)}</span></div><button class="x" data-close aria-label="Close">✕</button></div>
+  <div class="pics">${c.front?`<img src="${esc(c.front.replace(/sz=w\d+/,'sz=w1600'))}" alt="Front">`:''}${c.back?`<img src="${esc(c.back.replace(/sz=w\d+/,'sz=w1600'))}" alt="Back">`:''}</div>
+  ${chips(c)}${c.condition?`<p class="note" style="margin-top:8px"><b>${esc(c.condition)}:</b> ${esc(COND[c.condition]||'')}</p>`:''}
+  ${c.description?`<p style="white-space:pre-line;margin-top:10px">${esc(c.description)}</p>`:''}
+  <button type="button" class="btn rose" style="width:100%;margin-top:10px" data-add="${esc(c.id)}"${out(c)||!D.open?' disabled':''}>${out(c)?'Sold out':'Add to cart'}</button>`;
+  $('zoom').showModal()}
+
+/* ---- cart and checkout */
+function totals(country){
+  const lines=cart.map(i=>({i,c:card(i.id)})).filter(x=>x.c);
+  const sub=lines.reduce((t,x)=>t+x.c.price*x.i.qty,0),phys=lines.some(x=>x.c.type==='Physical');
+  const s=D.shipping||{};let ship=0,cour=null;const opts=couriersFor(country);
+  if(phys){cour=opts.find(c=>c.id===pick)||(opts.length===1?opts[0]:null);
+    ship=!country||!cour?null:cour.area==='home'&&s.freeOver>0&&sub>=s.freeOver?0:+cour.price}
+  return{lines,sub,phys,ship,cour,opts,tot:sub+(ship||0)}}
+const isHome=c=>String(c||'').trim().toLowerCase()===String((D.shipping||{}).homeCountry||'').toLowerCase();
+function couriersFor(country){if(!country)return[];const s=D.shipping||{},home=isHome(country);
+  return(s.couriers||[]).filter(c=>c.area===(home?'home':'abroad'))}
+let pick=localStorage.getItem('mewzu-shop-courier')||'';
+function openCart(){done=null;drawCart();if(!$('cart').open)$('cart').showModal()}
+function keepForm(){if(!$('co'))return;const b=JSON.parse(localStorage.getItem(FK)||'{}');
+  [['fName','name'],['fEmail','email'],['fL1','line1'],['fL2','line2'],['fCity','city'],['fReg','region'],['fPost','postal'],['fPhone','phone'],['fNote','note']].forEach(([id,k])=>{if($(id))b[k]=$(id).value.trim()});
+  if($('fCountry'))b.country=country();localStorage.setItem(FK,JSON.stringify(b))}
+function drawCart(){
+  keepForm();
+  cart=cart.filter(i=>card(i.id)&&!out(card(i.id)));saveCart();
+  const buyer=JSON.parse(localStorage.getItem(FK)||'{}');
+  const cty=$('fCountry')?$('fCountry').value==='Other'?($('fCountry2')||{}).value||'':$('fCountry').value:buyer.country||'';
+  const t=totals(cty);
+  if(!t.lines.length){$('cartIn').innerHTML=`<div class="dl-h"><h2 style="font-size:28px">Your cart</h2><button class="x" data-close aria-label="Close">✕</button></div><p class="empty">Your cart is empty. Pick a card you love!</p>`;return}
+  const known=COUNTRIES.includes(buyer.country);
+  $('cartIn').innerHTML=`<div class="dl-h"><h2 style="font-size:28px">Your cart</h2><button class="x" data-close aria-label="Close">✕</button></div>
+  ${t.lines.map(({i,c})=>`<div class="line">${c.front?`<img src="${esc(c.front)}" alt="">`:'<span></span>'}<div><span class="nm">${esc(c.name)}</span><small>${c.type}${c.condition?' · '+esc(c.condition):''}${c.finish&&c.finish!=='Regular'?' · '+esc(c.finish):''}</small>
+    <div class="qty">${c.type==='Physical'?`<button type="button" data-q="${esc(c.id)}" data-d="-1" aria-label="One less">−</button><b>${i.qty}</b><button type="button" data-q="${esc(c.id)}" data-d="1" aria-label="One more"${i.qty>=c.stock?' disabled':''}>+</button>`:''}<button type="button" class="rm" data-rm="${esc(c.id)}">Remove</button></div></div><b>${money(c.price*i.qty)}</b></div>`).join('')}
+  <div class="tot" id="tot"></div>
+  <form id="co" novalidate>
+    <fieldset><legend>Your details</legend>
+    <div class="f"><label for="fName">Name</label><input type="text" id="fName" name="name" autocomplete="name" required value="${esc(buyer.name||'')}"></div>
+    <div class="f"><label for="fEmail">Email <small>(your payment details and updates go here)</small></label><input type="email" id="fEmail" name="email" autocomplete="email" required value="${esc(buyer.email||'')}"></div>
+    </fieldset>
+    ${t.phys?`<fieldset><legend>Ship to</legend>
+    <div class="f"><label for="fCountry">Country</label><select id="fCountry" autocomplete="country-name">${(D.shipping.shipAbroad?COUNTRIES:[D.shipping.homeCountry]).map(c=>`<option${(buyer.country||D.shipping.homeCountry)===c?' selected':''}>${c}</option>`).join('')}${D.shipping.shipAbroad?`<option value="Other"${buyer.country&&!known?' selected':''}>Another country…</option>`:''}</select>${D.shipping.shipAbroad?'':`<small>Physical cards ship inside ${esc(D.shipping.homeCountry)} only for now. Digital cards work everywhere.</small>`}</div>
+    <div class="f" id="c2" ${D.shipping.shipAbroad&&buyer.country&&!known?'':'hidden'}><label for="fCountry2">Country name</label><input type="text" id="fCountry2" value="${known?'':esc(buyer.country||'')}"></div>
+    <div class="f" id="cour"></div>
+    <div class="f"><label for="fL1">Street address</label><input type="text" id="fL1" autocomplete="address-line1" value="${esc(buyer.line1||'')}"></div>
+    <div class="f"><label for="fL2">Apartment, unit, kelurahan <small>(optional)</small></label><input type="text" id="fL2" autocomplete="address-line2" value="${esc(buyer.line2||'')}"></div>
+    <div class="r2"><div class="f"><label for="fCity">City</label><input type="text" id="fCity" autocomplete="address-level2" value="${esc(buyer.city||'')}"></div>
+    <div class="f"><label for="fReg">Province / state</label><input type="text" id="fReg" autocomplete="address-level1" value="${esc(buyer.region||'')}"></div></div>
+    <div class="r2"><div class="f"><label for="fPost">Postal code</label><input type="text" id="fPost" autocomplete="postal-code" value="${esc(buyer.postal||'')}"></div>
+    <div class="f"><label for="fPhone">Phone <small>(for the courier)</small></label><input type="tel" id="fPhone" autocomplete="tel" value="${esc(buyer.phone||'')}"></div></div>
+    </fieldset>`:''}
+    <div class="f"><label for="fNote">Note <small>(optional)</small></label><textarea id="fNote" placeholder="Anything I should know?">${esc(buyer.note||'')}</textarea></div>
+    <label class="toggle"><input type="checkbox" id="fAgree"><span>I'll pay within ${D.holdDays||3} days. ${t.lines.some(x=>x.c.type==='Digital')?'Digital cards are for personal use and can\'t be refunded.':'I\'ve checked my address.'}</span></label>
+    <p class="err" id="coErr" role="alert"></p>
+    <button class="btn rose" style="width:100%" id="coBtn"${D.open?'':' disabled'}>${D.open?'Place order':'Checkout is closed right now'}</button>
+    <p class="note" style="text-align:center;margin-top:10px">No payment yet: you get an email with the total and the PayPal / Ko-fi buttons.</p>
+  </form>`;
+  drawTot()}
+function country(){const s=$('fCountry');if(!s)return'';return s.value==='Other'?$('fCountry2').value.trim():s.value}
+function drawCour(){const box=$('cour');if(!box)return;const t=totals(country());
+  box.innerHTML=t.opts.length?`<label>Shipping</label>${t.opts.map(c=>`<label class="toggle" style="margin:2px 0"><input type="radio" name="cour" value="${esc(c.id)}"${t.cour&&t.cour.id===c.id?' checked':''}><span><b>${esc(c.name)}</b> · ${money(c.price)}<small style="display:block">${esc(c.days)}</small></span></label>`).join('')}${isHome(country())?'':'<small>Import duty or VAT from your country is not included and is paid on arrival.</small>'}`
+    :country()?`<p class="err" style="margin:0">Physical cards can't ship to ${esc(country())} yet. Digital cards are available everywhere.</p>`:''}
+function drawTot(){drawCour();const t=totals(country()),s=D.shipping||{};
+  $('tot').innerHTML=`<div><span>Cards</span><b>${money(t.sub)}</b></div>${t.phys?`<div><span>Shipping${t.ship===0?'':country()?' to '+esc(country()):''}</span><b>${t.ship===0?'Free':t.ship==null?(country()?'Choose below':'Pick a country'):money(t.ship)}</b></div>`:''}
+  ${t.phys&&s.freeOver>0&&t.sub<s.freeOver?`<div class="note"><span>Free shipping from ${money(s.freeOver)} in cards</span></div>`:''}
+  <div class="big"><span>Total</span><span>${money(t.tot)}</span></div>`}
+
+function checkout(e){e.preventDefault();const err=$('coErr');err.textContent='';
+  const v=id=>($(id)||{value:''}).value.trim();
+  const t=totals(country());
+  const b={name:v('fName'),email:v('fEmail'),country:country(),line1:v('fL1'),line2:v('fL2'),city:v('fCity'),region:v('fReg'),postal:v('fPost'),phone:v('fPhone')};
+  if(!b.name)return err.textContent='Please add your name.';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email))return err.textContent='Please check your email address.';
+  if(t.phys&&(!b.country||!b.line1||!b.city||!b.postal))return err.textContent='Please fill in your full address.';
+  if(t.phys&&!b.phone)return err.textContent='Please add a phone number for the courier.';
+  if(t.phys&&!t.cour)return err.textContent=t.opts.length?'Please choose a shipping option.':'Physical cards can\'t ship to this country yet.';
+  if(!$('fAgree').checked)return err.textContent='Please tick the box to confirm.';
+  keepForm();
+  const btn=$('coBtn');btn.disabled=true;btn.innerHTML='<span class="spin"></span> Placing your order…';
+  api('shopCheckout',[{items:cart,name:b.name,email:b.email,phone:b.phone,note:v('fNote'),courier:t.cour?t.cour.id:'',address:{line1:b.line1,line2:b.line2,city:b.city,region:b.region,postal:b.postal,country:b.country}}])
+    .then(r=>{done=r;cart=[];saveCart();const k=JSON.parse(localStorage.getItem(FK)||'{}');delete k.note;localStorage.setItem(FK,JSON.stringify(k));showDone(r);load(true)})
+    .catch(er=>{err.textContent=er.message;btn.disabled=false;btn.textContent='Place order';load(true)})}
+function showDone(r){
+  $('cartIn').innerHTML=`<div class="dl-h"><span></span><button class="x" data-close aria-label="Close">✕</button></div><div class="done">
+  <span class="kick">yay, thank you!</span><h2 style="font-size:30px">Order placed</h2><p style="margin-top:10px">Your order number:</p><div class="oid">${esc(r.id)}</div>
+  <div class="tot" style="text-align:left"><div><span>Cards</span><b>${money(r.subtotal)}</b></div>${r.shipping?`<div><span>Shipping</span><b>${money(r.shipping)}</b></div>`:''}<div class="big"><span>Total</span><span>${money(r.total)}</span></div></div>
+  <p>Pay now and put <b>${esc(r.id)}</b> in the payment note. I've also emailed you these buttons.</p>
+  <div class="pay"><a class="btn rose" href="${esc(r.paypal)}" target="_blank" rel="noopener">Pay ${money(r.total)} with PayPal</a><a class="btn ghost" href="${esc(r.kofi)}" target="_blank" rel="noopener">Pay with Ko-fi</a></div>
+  <p class="note">Your cards are held for ${D.holdDays||3} days. Didn't get the email? Check spam, or message me with your order number.</p></div>`}
+
+function info(){const s=D.shipping||{};
+  const cs=s.couriers||[],hm=cs.filter(c=>c.area==='home'),ab=cs.filter(c=>c.area==='abroad');
+  $('shipInfo').innerHTML=`${hm.map(c=>`<dt>${esc(s.homeCountry||'Indonesia')}</dt><dd>${esc(c.name)}: ${money(+c.price)}, ${esc(c.days)}</dd>`).join('')}${ab.length?ab.map(c=>`<dt>Abroad</dt><dd>${esc(c.name)}: ${money(+c.price)}, ${esc(c.days)}</dd>`).join('')+'<dt>Customs</dt><dd>Import duty or VAT is paid by you on arrival</dd>':`<dt>Abroad</dt><dd>Physical cards ship inside ${esc(s.homeCountry||'Indonesia')} only for now; digital cards are available everywhere</dd>`}${s.freeOver>0?`<dt>Free</dt><dd>Inside ${esc(s.homeCountry||'Indonesia')} when your cards add up to ${money(s.freeOver)}</dd>`:''}<dt>Ships in</dt><dd>${esc(s.shipDays||'')} after payment, with tracking</dd><dt>Digital</dt><dd>No shipping: download link by email</dd>`;
+  $('condInfo').innerHTML=Object.keys(COND).map(k=>`<dt>${k}</dt><dd>${COND[k]}</dd>`).join('');
+  $('holdLi').textContent=`Your cards are held for ${D.holdDays||3} days while you pay; unpaid orders are cancelled after that.`;
+  $('closed').hidden=!!D.open}
+function load(quiet){return api('shopList').then(d=>{D=d;info();render();if($('cart').open&&!done)drawCart()})
+  .catch(e=>{if(!quiet)$('grid').innerHTML=`<p class="empty">${esc(e.message)}</p>`})}
+
+saveCart();info();load();
+$('cartBtn').addEventListener('click',openCart);
+$('filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
+  if(t.dataset.zoom)zoom(t.dataset.zoom);
+  else if(t.dataset.add){add(t.dataset.add);if($('zoom').open)$('zoom').close()}
+  else if(t.hasAttribute('data-close'))t.closest('dialog').close();
+  else if(t.dataset.q){const i=cart.find(x=>x.id===t.dataset.q);if(i){i.qty+=+t.dataset.d;if(i.qty<1)cart=cart.filter(x=>x!==i);saveCart();drawCart();render()}}
+  else if(t.dataset.rm){cart=cart.filter(x=>x.id!==t.dataset.rm);saveCart();drawCart();render()}});
+$('cartIn').addEventListener('change',e=>{if(e.target.id==='fCountry'){$('c2').hidden=e.target.value!=='Other';drawTot()}
+  else if(e.target.name==='cour'){pick=e.target.value;localStorage.setItem('mewzu-shop-courier',pick);drawTot()}});
+$('cartIn').addEventListener('input',e=>{if(e.target.id==='fCountry2')drawTot()});
+$('cartIn').addEventListener('submit',checkout);
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+}
+</script>
+</body>
+</html>
