@@ -355,6 +355,14 @@ function doPost(e) {
       else if (api.action === 'adminUpdate') result = { ok: true, data: adminUpdate.apply(null, api.args || []) };
       else if (api.action === 'adminUpload') result = { ok: true, data: adminUpload.apply(null, api.args || []) };
       else if (api.action === 'adminAdd') result = { ok: true, data: adminAdd.apply(null, api.args || []) };
+      else if (api.action === 'shopList') result = { ok: true, data: shopList() };
+      else if (api.action === 'shopCheckout') result = { ok: true, data: shopCheckout(api.args && api.args[0]) };
+      else if (api.action === 'adminShop') result = { ok: true, data: adminShop(api.args && api.args[0]) };
+      else if (api.action === 'adminShopSave') result = { ok: true, data: adminShopSave.apply(null, api.args || []) };
+      else if (api.action === 'adminShopDelete') result = { ok: true, data: adminShopDelete.apply(null, api.args || []) };
+      else if (api.action === 'adminShopUpload') result = { ok: true, data: adminShopUpload.apply(null, api.args || []) };
+      else if (api.action === 'adminShopOrder') result = { ok: true, data: adminShopOrder.apply(null, api.args || []) };
+      else if (api.action === 'adminShopSettings') result = { ok: true, data: adminShopSettings.apply(null, api.args || []) };
       else if (api.action === 'trackOrder') result = { ok: true, data: trackOrder(api.args && api.args[0], api.args && api.args[1]) };
       else result = { ok: false, error: 'Unknown action' };
     } catch (err) { result = { ok: false, error: err.message }; }
@@ -372,6 +380,8 @@ function doPost(e) {
 
   const type = data.type || 'Ko-fi';
   const amountPaid = parseFloat(data.amount) || 0;
+  const shopMatch = String(data.message || '').toUpperCase().match(/MS-\d{4,}/); // shop order number in the Ko-fi note
+  if (shopMatch && shopKofiPaid_(shopMatch[0], amountPaid, data)) return out('ok');
   const match = String(data.message || '').toUpperCase().match(/MZ-\d{4,}/);
   if (match) {
     const found = findOrder(match[0]);
@@ -827,6 +837,7 @@ function tick() {
   } finally {
     lock.releaseLock();
   }
+  try { shopTick_(); } catch (err) { Logger.log('Shop: ' + err.message); }
   try { if (Date.now() - started < 200000) makeWebPreviews_(started); } catch (err) { Logger.log('Previews: ' + err.message); }
 }
 
@@ -1377,6 +1388,506 @@ function testSender() {
     (ok ? ' | OK: clients will see ' + (from || me) : ' | Not ready: add ' + from + ' under Gmail > Settings > Accounts > Send mail as'));
   sendMail_({ to: from || me, subject: CONFIG.ARTIST_NAME + ': test email', htmlBody: '<p>If this came from ' + esc(from || me) + ', client emails will too.</p>' });
   return ok;
+}
+
+/* ---------------------------------------------------------------- card shop (shop.html + studio-mz7q4x-shop.html) */
+/*
+ * How it works for you:
+ *  - Your tracker sheet gets two new tabs the first time the shop is used: "Shop" (your cards) and "Shop orders".
+ *  - Add and edit cards from the Shop manager on your phone (or type them straight into the Shop tab).
+ *  - A buyer adds cards to the cart on commission.mewzu.com/shop.html, fills in the address and checks out.
+ *    The cards are held for them (stock goes down) and they get an email with the total and the PayPal / Ko-fi buttons.
+ *  - When they pay with Ko-fi and put the order number (MS-0001) in the note, the order is marked paid by itself.
+ *    PayPal: tap "Mark as paid" in the Shop manager.
+ *  - Paid: digital cards are emailed right away (their download link). Physical cards: tap "Mark as shipped",
+ *    add the courier and tracking number, and the buyer gets an email with them.
+ *  - Orders still unpaid after the hold time are cancelled by themselves and the cards go back in stock.
+ */
+
+const SHOP_HEADERS = ['Card ID', 'Added', 'Name', 'Type', 'Price (USD)', 'Stock', 'Condition', 'Finish', 'Description',
+  'Photo front', 'Photo back', 'Digital file link', 'Show in shop', 'Sold'];
+const SHOP_ORDER_HEADERS = ['Order ID', 'Received', 'Buyer', 'Email', 'Phone', 'Items', 'Subtotal', 'Shipping', 'Total (USD)',
+  'Ship to', 'Country', 'Buyer note', 'Payment', 'Status', 'Courier', 'Tracking number', 'Paid via', 'Notes', 'Last emailed', 'Item data'];
+const SHOP_STATUSES = ['Waiting for payment', 'Paid', 'Shipped', 'Delivered', 'Cancelled'];
+const SHOP_TYPES = ['Physical', 'Digital'];
+/* TCGplayer's five conditions. Your own new prints are Near Mint; the others are for older or second-hand cards. */
+const SHOP_CONDITIONS = ['Near Mint', 'Lightly Played', 'Moderately Played', 'Heavily Played', 'Damaged'];
+const SHOP_FINISHES = ['Regular', 'Holo', 'Reverse holo', 'Foil'];
+const SHOP_DEFAULTS = {
+  open: true,               // false hides the checkout (the cards still show)
+  homeCountry: 'Indonesia', // shipping inside this country uses the "domestic" rate
+  domestic: 3,              // USD per order, physical cards only
+  international: 12,        // USD per order to any other country
+  freeOver: 0,              // free shipping when the cards cost at least this much (0 = never)
+  holdDays: 3,              // unpaid orders are cancelled after this many days and the cards go back in stock
+  shipDays: '3 to 5 business days', // what buyers are told about when you ship
+  payNote: '',              // extra payment info in the payment email, e.g. a bank account for local buyers
+};
+
+function shopSettings_() {
+  let s = {};
+  try { s = JSON.parse(PropertiesService.getScriptProperties().getProperty('SHOP_SETTINGS') || '{}'); } catch (err) { s = {}; }
+  return Object.assign({}, SHOP_DEFAULTS, s);
+}
+
+/** A tab of the tracker with these headers (made if missing; missing headers are added at the end). */
+function shopTab_(name, headers) {
+  const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'));
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold').setBackground('#fde8ec');
+    sh.setFrozenRows(1);
+    const dv = list => SpreadsheetApp.newDataValidation().requireValueInList(list, true).setAllowInvalid(true).build();
+    const col = h => headers.indexOf(h) + 1;
+    const rows = sh.getMaxRows() - 1;
+    if (name === 'Shop') {
+      sh.getRange(2, col('Type'), rows, 1).setDataValidation(dv(SHOP_TYPES));
+      sh.getRange(2, col('Condition'), rows, 1).setDataValidation(dv(SHOP_CONDITIONS));
+      sh.getRange(2, col('Finish'), rows, 1).setDataValidation(dv(SHOP_FINISHES));
+      sh.getRange(2, col('Show in shop'), rows, 1).setDataValidation(dv(['Yes', 'No']));
+      sh.setColumnWidth(col('Name'), 200); sh.setColumnWidth(col('Description'), 300);
+    } else {
+      sh.getRange(2, col('Status'), rows, 1).setDataValidation(dv(SHOP_STATUSES));
+      sh.getRange(2, col('Payment'), rows, 1).setDataValidation(dv(PAYMENTS));
+      sh.setColumnWidth(col('Items'), 280); sh.setColumnWidth(col('Ship to'), 260);
+      sh.hideColumns(col('Item data'));
+    }
+    return sh;
+  }
+  const have = sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0].map(String);
+  const missing = headers.filter(h => have.indexOf(h) === -1);
+  if (missing.length) sh.getRange(1, have.filter(String).length + 1, 1, missing.length).setValues([missing]).setFontWeight('bold');
+  return sh;
+}
+
+/** Every row of a tab as an object by header name, plus its row number. */
+function shopRead_(sh) {
+  const vals = sh.getDataRange().getValues();
+  const head = vals[0].map(String);
+  const out = [];
+  for (let i = 1; i < vals.length; i++) {
+    if (!String(vals[i][0] || '').trim()) continue;
+    const o = { _row: i + 1 };
+    head.forEach((h, j) => { if (h) o[h] = vals[i][j]; });
+    out.push(o);
+  }
+  return { head: head, rows: out };
+}
+
+/** Writes some fields of one row by header name. */
+function shopWrite_(sh, head, row, fields) {
+  Object.keys(fields).forEach(h => {
+    const j = head.indexOf(h);
+    if (j > -1) sh.getRange(row, j + 1).setValue(fields[h]);
+  });
+}
+
+function shopAppend_(sh, head, obj) {
+  sh.appendRow(head.map(h => obj[h] == null ? '' : obj[h]));
+}
+
+const shopMoney_ = n => '$' + (Math.round(Number(n || 0) * 100) / 100).toFixed(2).replace(/\.00$/, '');
+const shopNum_ = (x, def) => { const n = parseFloat(x); return isFinite(n) ? n : def; };
+
+/** A picture cell: a Drive link/id becomes a web thumbnail, an https link stays as it is. */
+function shopImg_(cell, size) {
+  const s = String(cell || '').trim();
+  if (!s) return '';
+  const m = s.match(/(?:\/d\/|id=)([\w-]{20,})/) || s.match(/^([\w-]{25,})$/);
+  if (m) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w' + (size || 1000);
+  return /^https:\/\//.test(s) ? s : '';
+}
+
+function shopCard_(r, withPrivate) {
+  const type = String(r['Type'] || 'Physical') === 'Digital' ? 'Digital' : 'Physical';
+  const stock = r['Stock'] === '' || r['Stock'] == null ? 0 : Math.max(0, parseInt(r['Stock'], 10) || 0);
+  const c = {
+    id: String(r['Card ID']), name: String(r['Name'] || ''), type: type, price: shopNum_(r['Price (USD)'], 0),
+    stock: type === 'Digital' ? null : stock, condition: type === 'Digital' ? '' : String(r['Condition'] || 'Near Mint'),
+    finish: String(r['Finish'] || ''), description: String(r['Description'] || ''),
+    front: shopImg_(r['Photo front']), back: shopImg_(r['Photo back']),
+  };
+  if (withPrivate) {
+    c.file = String(r['Digital file link'] || ''); c.show = String(r['Show in shop'] || 'Yes') !== 'No';
+    c.sold = parseInt(r['Sold'], 10) || 0; c.frontRaw = String(r['Photo front'] || ''); c.backRaw = String(r['Photo back'] || '');
+  }
+  return c;
+}
+
+/** Public: the cards for the shop page. */
+function shopList() {
+  const s = shopSettings_();
+  const cards = shopRead_(shopTab_('Shop', SHOP_HEADERS)).rows
+    .filter(r => String(r['Show in shop'] || 'Yes') !== 'No' && String(r['Name'] || '').trim())
+    .map(r => shopCard_(r, false));
+  return {
+    open: !!s.open, cards: cards, conditions: SHOP_CONDITIONS,
+    shipping: { homeCountry: s.homeCountry, domestic: s.domestic, international: s.international, freeOver: s.freeOver, shipDays: s.shipDays },
+    holdDays: s.holdDays,
+  };
+}
+
+function shopShipping_(s, subtotal, country, hasPhysical) {
+  if (!hasPhysical) return 0;
+  if (Number(s.freeOver) > 0 && subtotal >= Number(s.freeOver)) return 0;
+  const home = String(s.homeCountry || '').trim().toLowerCase();
+  return String(country || '').trim().toLowerCase() === home ? Number(s.domestic) || 0 : Number(s.international) || 0;
+}
+
+/** Public: checkout from the shop page. Holds the cards, saves the order and emails the buyer how to pay. */
+function shopCheckout(p) {
+  p = p || {};
+  const s = shopSettings_();
+  if (!s.open) throw new Error('The shop is closed right now. Please check back soon.');
+  const str = (x, max) => String(x == null ? '' : x).trim().slice(0, max || 300);
+  const name = str(p.name, 120), email = str(p.email, 200).toLowerCase();
+  if (!name) throw new Error('Please add your name');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Please check your email address');
+  const want = (Array.isArray(p.items) ? p.items : []).slice(0, 30)
+    .map(i => ({ id: str(i && i.id, 40), qty: Math.min(20, Math.max(1, parseInt(i && i.qty, 10) || 1)) }))
+    .filter(i => i.id);
+  if (!want.length) throw new Error('Your cart is empty');
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  let order;
+  try {
+    const sh = shopTab_('Shop', SHOP_HEADERS);
+    const data = shopRead_(sh);
+    const byId = {}; data.rows.forEach(r => byId[String(r['Card ID'])] = r);
+    const items = [];
+    want.forEach(w => {
+      const r = byId[w.id];
+      if (!r || String(r['Show in shop'] || 'Yes') === 'No') throw new Error('A card in your cart is no longer for sale. Please refresh the page.');
+      const c = shopCard_(r, true);
+      const qty = c.type === 'Digital' ? 1 : w.qty;
+      if (c.type === 'Physical' && c.stock < qty) {
+        throw new Error(c.stock ? `Only ${c.stock} left of "${c.name}". Please lower the amount.` : `"${c.name}" just sold out. Please remove it from your cart.`);
+      }
+      const prev = items.find(x => x.id === c.id);
+      if (prev) { if (c.type === 'Physical') { prev.qty += qty; if (c.stock < prev.qty) throw new Error(`Only ${c.stock} left of "${c.name}".`); } return; }
+      items.push({ id: c.id, name: c.name, type: c.type, condition: c.condition, finish: c.finish, price: c.price, qty: qty, row: r._row, stock: c.stock, sold: c.sold });
+    });
+    const hasPhysical = items.some(i => i.type === 'Physical');
+    const a = p.address || {};
+    const addr = {
+      line1: str(a.line1, 200), line2: str(a.line2, 200), city: str(a.city, 100), region: str(a.region, 100),
+      postal: str(a.postal, 30), country: str(a.country, 80),
+    };
+    const phone = str(p.phone, 40);
+    if (hasPhysical && (!addr.line1 || !addr.city || !addr.postal || !addr.country)) throw new Error('Please fill in your full shipping address');
+    if (hasPhysical && !phone) throw new Error('Please add a phone number for the courier');
+    const subtotal = Math.round(items.reduce((t, i) => t + i.price * i.qty, 0) * 100) / 100;
+    const shipping = shopShipping_(s, subtotal, addr.country, hasPhysical);
+    const total = Math.round((subtotal + shipping) * 100) / 100;
+
+    // Hold the cards: stock down, sold up.
+    items.forEach(i => {
+      const f = { 'Sold': i.sold + i.qty };
+      if (i.type === 'Physical') f['Stock'] = i.stock - i.qty;
+      shopWrite_(sh, data.head, i.row, f);
+    });
+
+    const props = PropertiesService.getScriptProperties();
+    const next = parseInt(props.getProperty('SHOP_NEXT_ID') || '1', 10);
+    const id = 'MS-' + String(next).padStart(4, '0');
+    props.setProperty('SHOP_NEXT_ID', String(next + 1));
+    const osh = shopTab_('Shop orders', SHOP_ORDER_HEADERS);
+    const ohead = shopRead_(osh).head;
+    const shipTo = hasPhysical ? [name, addr.line1, addr.line2, [addr.city, addr.region, addr.postal].filter(Boolean).join(', '), addr.country].filter(Boolean).join('\n') : '';
+    order = {
+      'Order ID': id, 'Received': new Date(), 'Buyer': name, 'Email': email, 'Phone': phone,
+      'Items': items.map(shopItemLine_).join('\n'), 'Subtotal': subtotal, 'Shipping': shipping, 'Total (USD)': total,
+      'Ship to': shipTo, 'Country': hasPhysical ? addr.country : '', 'Buyer note': str(p.note, 1000),
+      'Payment': 'Unpaid', 'Status': 'Waiting for payment', 'Last emailed': 'Waiting for payment',
+      'Item data': JSON.stringify(items.map(i => ({ id: i.id, name: i.name, type: i.type, price: i.price, qty: i.qty }))),
+    };
+    shopAppend_(osh, ohead, order);
+  } finally {
+    lock.releaseLock();
+  }
+  try { shopPaymentEmail_(order); } catch (err) { Logger.log('Shop payment email: ' + err.message); }
+  try {
+    sendMail_({ to: notifyEmail(), replyTo: order['Email'], subject: `New shop order ${order['Order ID']}: ${shopMoney_(order['Total (USD)'])} from ${order['Buyer']}`,
+      htmlBody: mailLayout_({ kicker: 'For you', title: 'New shop order', footer: 'Only you get this email.',
+        body: mCode_(order['Order ID']) + mInfo_([['Buyer', order['Buyer']], ['Email', order['Email']], ['Items', esc(order['Items']).replace(/\n/g, '<br>'), true],
+          ['Shipping', shopMoney_(order['Shipping'])], ['Total', shopMoney_(order['Total (USD)'])], ['Ship to', esc(order['Ship to']).replace(/\n/g, '<br>'), true],
+          ['Note', order['Buyer note']]]) + mP_('It is waiting for payment. The cards are held for ' + shopSettings_().holdDays + ' days.') }) });
+  } catch (err) { Logger.log('Shop notify: ' + err.message); }
+  return { id: order['Order ID'], subtotal: order['Subtotal'], shipping: order['Shipping'], total: order['Total (USD)'],
+    paypal: `https://paypal.me/${CONFIG.PAYPAL_ME}/${order['Total (USD)']}USD`, kofi: CONFIG.KOFI_URL };
+}
+
+function shopItemLine_(i) {
+  const bits = [i.type, i.type === 'Physical' ? i.condition : '', i.finish && i.finish !== 'Regular' ? i.finish : ''].filter(Boolean).join(', ');
+  return `${i.qty} x ${i.name} (${bits}) ${shopMoney_(i.price * i.qty)}`;
+}
+
+function shopItems_(o) {
+  try { return JSON.parse(o['Item data'] || '[]'); } catch (err) { return []; }
+}
+
+function shopItemsHtml_(o) {
+  return esc(String(o['Items'] || '')).replace(/\n/g, '<br>');
+}
+
+/* ---- buyer emails */
+
+function shopPaymentEmail_(o) {
+  const s = shopSettings_(), total = o['Total (USD)'], id = o['Order ID'];
+  const paypal = `https://paypal.me/${CONFIG.PAYPAL_ME}/${total}USD`;
+  const body =
+    mP_('Thank you for shopping my cards! Here is your order number:') + mCode_(id) +
+    mInfo_([['Cards', shopItemsHtml_(o), true], ['Shipping', Number(o['Shipping']) ? shopMoney_(o['Shipping']) : (o['Ship to'] ? 'Free' : '')],
+      ['Total', shopMoney_(total)], ['Ship to', esc(o['Ship to']).replace(/\n/g, '<br>'), true]]) +
+    mP_(`<b>Please pay ${shopMoney_(total)} within ${esc(s.holdDays)} days</b> and put <b>${esc(id)}</b> in the payment note. ` +
+      `Your cards are held for you until then; after that the order is cancelled and they go back in the shop.`) +
+    `<div style="margin:4px 0 14px">${mBtn_(paypal, 'Pay ' + shopMoney_(total) + ' with PayPal')}${mBtn_(CONFIG.KOFI_URL, 'Pay with Ko-fi', 'ghost')}</div>` +
+    (s.payNote ? mP_(esc(s.payNote).replace(/\n/g, '<br>')) : '') +
+    mP_(o['Ship to'] ? `Once your payment arrives I'll pack your cards and ship them within ${esc(s.shipDays)}. You'll get the tracking number by email.`
+      : 'Once your payment arrives you\'ll get your download link by email.');
+  sendMail_({
+    to: o['Email'], name: CONFIG.ARTIST_NAME, subject: `Your ${CONFIG.ARTIST_NAME} shop order ${id}: please pay ${shopMoney_(total)}`,
+    htmlBody: mailLayout_({ preheader: `Order ${id}: ${shopMoney_(total)}. Pay to get your cards.`, kicker: 'Order received', title: 'Thank you for your order!', hi: o['Buyer'], body: body }),
+  });
+}
+
+function shopStatusEmail_(o, status) {
+  const id = o['Order ID'], items = shopItems_(o), s = shopSettings_();
+  const digital = items.filter(i => i.type === 'Digital');
+  let kicker, title, body;
+  if (status === 'Paid') {
+    const links = shopDigitalLinks_(digital);
+    kicker = 'Payment received'; title = 'Thank you, you\'re all paid!';
+    body = mP_('Your payment for this order arrived:') + mCode_(id) + mInfo_([['Cards', shopItemsHtml_(o), true], ['Total', shopMoney_(o['Total (USD)'])]]) +
+      (links.length ? mP_('<b>Your digital cards</b> are ready to download:') + links.map(l => mBtn_(l.url, 'Download ' + l.name)).join('') : '') +
+      (o['Ship to'] ? mP_(`I'll pack your physical cards and ship them within ${esc(s.shipDays)}. You'll get the tracking number by email.`) : '');
+  } else if (status === 'Shipped') {
+    kicker = 'On the way'; title = 'Your cards are shipped!';
+    body = mP_('Your cards are packed and on their way to you:') + mCode_(id) +
+      mInfo_([['Courier', o['Courier']], ['Tracking', o['Tracking number']], ['Ship to', esc(o['Ship to']).replace(/\n/g, '<br>'), true]]) +
+      mP_('Tracking can take a day to show the first scan. Reply to this email if anything looks wrong.');
+  } else if (status === 'Delivered') {
+    if (!o['Ship to']) return false; // digital-only orders already got their links with "Paid"
+    kicker = 'Delivered'; title = 'Your cards arrived!';
+    body = mP_('Your order is marked as delivered. I hope you love your cards! A photo or tag on Instagram would make my day.') + mCode_(id);
+  } else if (status === 'Cancelled') {
+    kicker = 'Order cancelled'; title = 'Your order was cancelled';
+    body = mP_(o['Payment'] === 'Paid' ? 'This order was cancelled. I\'ll be in touch about your refund.' :
+      'This order was cancelled because the payment did not arrive in time, so the cards went back in the shop. You are welcome to order again anytime!') + mCode_(id);
+  } else return false;
+  sendMail_({
+    to: o['Email'], name: CONFIG.ARTIST_NAME, subject: `${CONFIG.ARTIST_NAME} shop order ${id}: ${title.replace(/!$/, '')}`,
+    htmlBody: mailLayout_({ preheader: `${id}: ${status}`, kicker: kicker, title: title, hi: o['Buyer'], body: body }),
+  });
+  return true;
+}
+
+/** Download links for paid digital cards; a Drive file link is opened to "anyone with the link" so the buyer can get it. */
+function shopDigitalLinks_(digital) {
+  if (!digital.length) return [];
+  const rows = shopRead_(shopTab_('Shop', SHOP_HEADERS)).rows;
+  return digital.map(i => {
+    const r = rows.find(x => String(x['Card ID']) === i.id);
+    const url = r ? String(r['Digital file link'] || '').trim() : '';
+    if (!/^https:\/\//.test(url)) return null;
+    const m = url.match(/(?:\/d\/|id=)([\w-]{20,})/);
+    if (m) { try { DriveApp.getFileById(m[1]).setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (err) { /* a folder or not yours */ } }
+    return { name: i.name, url: url };
+  }).filter(Boolean);
+}
+
+/* ---- order changes (admin page, Ko-fi, auto-cancel) */
+
+function shopFindOrder_(id) {
+  const sh = shopTab_('Shop orders', SHOP_ORDER_HEADERS);
+  const data = shopRead_(sh);
+  const o = data.rows.find(r => String(r['Order ID']).toUpperCase() === String(id || '').toUpperCase());
+  return o ? { sheet: sh, head: data.head, order: o } : null;
+}
+
+/** Puts the cards of a cancelled order back in stock. */
+function shopRestock_(o) {
+  const sh = shopTab_('Shop', SHOP_HEADERS);
+  const data = shopRead_(sh);
+  shopItems_(o).forEach(i => {
+    const r = data.rows.find(x => String(x['Card ID']) === i.id);
+    if (!r) return;
+    const f = { 'Sold': Math.max(0, (parseInt(r['Sold'], 10) || 0) - i.qty) };
+    if (i.type === 'Physical') f['Stock'] = (parseInt(r['Stock'], 10) || 0) + i.qty;
+    shopWrite_(sh, data.head, r._row, f);
+  });
+}
+
+/** Applies changes to one shop order and emails the buyer once per new status. Returns the fresh order. */
+function shopChange_(id, ch) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  let f, emailed = false;
+  try {
+    f = shopFindOrder_(id);
+    if (!f) throw new Error('Shop order ' + id + ' not found');
+    const o = f.order, before = String(o['Status']);
+    const set = {};
+    if (ch.courier != null) set['Courier'] = String(ch.courier).slice(0, 60);
+    if (ch.tracking != null) set['Tracking number'] = String(ch.tracking).slice(0, 80);
+    if (ch.notes != null) set['Notes'] = String(ch.notes).slice(0, 2000);
+    if (ch.paidVia != null) set['Paid via'] = String(ch.paidVia).slice(0, 40);
+    if (ch.payment != null) { if (PAYMENTS.indexOf(ch.payment) === -1) throw new Error('Unknown payment'); set['Payment'] = ch.payment; }
+    let status = ch.status;
+    if (status != null && SHOP_STATUSES.indexOf(status) === -1) throw new Error('Unknown status');
+    if (status === 'Paid') {
+      set['Payment'] = 'Paid';
+      if (!o['Ship to']) status = 'Delivered'; // digital only: the links go out now, nothing to ship
+    }
+    if (status === 'Cancelled' && before !== 'Cancelled') shopRestock_(o);
+    if (before === 'Cancelled' && status && status !== 'Cancelled') throw new Error('This order was cancelled and its cards went back in stock. Ask the buyer to order again.');
+    if (status) set['Status'] = status;
+    Object.assign(o, set);
+    shopWrite_(f.sheet, f.head, o._row, set);
+    const last = String(o['Last emailed'] || '');
+    if (status && status !== last && o['Email']) {
+      // A digital-only order that jumps straight to Delivered gets the "Paid" email with its links.
+      const mailAs = status === 'Delivered' && !o['Ship to'] ? 'Paid' : status;
+      try { emailed = shopStatusEmail_(o, mailAs); } catch (err) { Logger.log('Shop email: ' + err.message); }
+      shopWrite_(f.sheet, f.head, o._row, { 'Last emailed': status });
+      o['Last emailed'] = status;
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  return { order: shopAdminOrder_(f.order), emailed: emailed };
+}
+
+/** Ko-fi payment with MS-0001 in the note. */
+function shopKofiPaid_(id, amount, data) {
+  const f = shopFindOrder_(id);
+  if (!f) return false;
+  shopChange_(id, { status: f.order['Status'] === 'Waiting for payment' ? 'Paid' : null, payment: 'Paid', paidVia: 'Ko-fi',
+    notes: [String(f.order['Notes'] || ''), `Ko-fi: ${amount} ${data.currency || ''}${data.from_name ? ' from ' + data.from_name : ''}`].filter(Boolean).join('\n') });
+  notify(`Shop payment for ${id}: ${amount} ${data.currency || ''} via Ko-fi`, id, { 'Client': data.from_name || '', 'Amount received': amount, 'Details': data.message || '' }, data.email || '');
+  return true;
+}
+
+/** Every 10 minutes (from tick): cancels unpaid orders after the hold time and puts their cards back. */
+function shopTick_() {
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('SHOP_NEXT_ID')) return; // shop never used yet
+  const s = shopSettings_();
+  const limit = Date.now() - Math.max(1, Number(s.holdDays) || 3) * 86400000;
+  const rows = shopRead_(shopTab_('Shop orders', SHOP_ORDER_HEADERS)).rows;
+  rows.filter(o => o['Status'] === 'Waiting for payment' && o['Payment'] !== 'Paid' && o['Received'] instanceof Date && o['Received'].getTime() < limit)
+    .forEach(o => { try { shopChange_(String(o['Order ID']), { status: 'Cancelled', notes: [String(o['Notes'] || ''), 'Auto-cancelled: not paid in time'].filter(Boolean).join('\n') }); } catch (err) { Logger.log('Shop auto-cancel: ' + err.message); } });
+}
+
+/* ---- Shop manager page */
+
+function shopAdminOrder_(o) {
+  const day = d => d instanceof Date ? Utilities.formatDate(d, CONFIG.TIMEZONE, 'EEE d MMM, HH:mm') : String(d || '');
+  return {
+    id: String(o['Order ID']), received: day(o['Received']), buyer: String(o['Buyer'] || ''), email: String(o['Email'] || ''),
+    phone: String(o['Phone'] || ''), items: String(o['Items'] || ''), subtotal: o['Subtotal'], shipping: o['Shipping'], total: o['Total (USD)'],
+    shipTo: String(o['Ship to'] || ''), country: String(o['Country'] || ''), note: String(o['Buyer note'] || ''),
+    payment: String(o['Payment'] || ''), status: String(o['Status'] || ''), courier: String(o['Courier'] || ''),
+    tracking: String(o['Tracking number'] || ''), paidVia: String(o['Paid via'] || ''), notes: String(o['Notes'] || ''),
+  };
+}
+
+function adminShop(key) {
+  checkAdmin_(key);
+  const cards = shopRead_(shopTab_('Shop', SHOP_HEADERS)).rows.map(r => shopCard_(r, true));
+  const orders = shopRead_(shopTab_('Shop orders', SHOP_ORDER_HEADERS)).rows.slice(-300).map(shopAdminOrder_).reverse();
+  return { cards: cards, orders: orders, settings: shopSettings_(), statuses: SHOP_STATUSES, conditions: SHOP_CONDITIONS, finishes: SHOP_FINISHES, types: SHOP_TYPES };
+}
+
+/** Add a card (no id) or change one. */
+function adminShopSave(key, c) {
+  checkAdmin_(key);
+  c = c || {};
+  const str = (x, max) => String(x == null ? '' : x).trim().slice(0, max || 300);
+  const name = str(c.name, 120);
+  if (!name) throw new Error('Please give the card a name');
+  const type = c.type === 'Digital' ? 'Digital' : 'Physical';
+  const price = Math.round(shopNum_(c.price, NaN) * 100) / 100;
+  if (!(price >= 0)) throw new Error('Please add a price');
+  const fields = {
+    'Name': name, 'Type': type, 'Price (USD)': price,
+    'Stock': type === 'Digital' ? '' : Math.max(0, parseInt(c.stock, 10) || 0),
+    'Condition': type === 'Digital' ? '' : (SHOP_CONDITIONS.indexOf(c.condition) > -1 ? c.condition : 'Near Mint'),
+    'Finish': SHOP_FINISHES.indexOf(c.finish) > -1 ? c.finish : 'Regular',
+    'Description': str(c.description, 2000), 'Photo front': str(c.front, 500), 'Photo back': str(c.back, 500),
+    'Digital file link': type === 'Digital' ? str(c.file, 500) : '', 'Show in shop': c.show === false ? 'No' : 'Yes',
+  };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = shopTab_('Shop', SHOP_HEADERS);
+    const data = shopRead_(sh);
+    let id = str(c.id, 40);
+    if (id) {
+      const r = data.rows.find(x => String(x['Card ID']) === id);
+      if (!r) throw new Error('Card ' + id + ' not found');
+      shopWrite_(sh, data.head, r._row, fields);
+    } else {
+      const props = PropertiesService.getScriptProperties();
+      const next = parseInt(props.getProperty('SHOP_CARD_NEXT') || '1', 10);
+      id = 'C-' + String(next).padStart(3, '0');
+      props.setProperty('SHOP_CARD_NEXT', String(next + 1));
+      shopAppend_(sh, data.head, Object.assign({ 'Card ID': id, 'Added': new Date(), 'Sold': 0 }, fields));
+    }
+    SpreadsheetApp.flush();
+    const r = shopRead_(sh).rows.find(x => String(x['Card ID']) === id);
+    return shopCard_(r, true);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function adminShopDelete(key, id) {
+  checkAdmin_(key);
+  const sh = shopTab_('Shop', SHOP_HEADERS);
+  const r = shopRead_(sh).rows.find(x => String(x['Card ID']) === String(id));
+  if (!r) throw new Error('Card not found');
+  sh.deleteRow(r._row);
+  return true;
+}
+
+/** Saves a card photo (kind "photo", shared so the shop can show it) or a digital file (kind "file", shared only when someone pays). */
+function adminShopUpload(key, kind, name, mime, b64) {
+  checkAdmin_(key);
+  const props = PropertiesService.getScriptProperties();
+  let root;
+  try { root = DriveApp.getFolderById(props.getProperty('SHOP_FOLDER_ID')); } catch (err) { root = null; }
+  if (!root) { root = DriveApp.createFolder(CONFIG.ARTIST_NAME + ' shop'); props.setProperty('SHOP_FOLDER_ID', root.getId()); }
+  const folder = subFolder_(root, kind === 'file' ? 'Digital files' : 'Photos');
+  const safe = String(name || 'card.jpg').replace(/[^\w.\- ]+/g, '_').slice(0, 80);
+  const file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(String(b64 || '')), String(mime || 'image/jpeg'), safe));
+  if (kind !== 'file') file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  const url = 'https://drive.google.com/file/d/' + file.getId() + '/view';
+  return { url: url, thumb: shopImg_(url, 600) };
+}
+
+function adminShopOrder(key, id, changes) {
+  checkAdmin_(key);
+  return shopChange_(String(id || '').toUpperCase(), changes || {});
+}
+
+function adminShopSettings(key, s) {
+  checkAdmin_(key);
+  s = s || {};
+  const cur = shopSettings_();
+  const n = (x, d) => Math.max(0, Math.round(shopNum_(x, d) * 100) / 100);
+  const next = {
+    open: s.open == null ? cur.open : !!s.open,
+    homeCountry: String(s.homeCountry == null ? cur.homeCountry : s.homeCountry).trim().slice(0, 60) || 'Indonesia',
+    domestic: n(s.domestic, cur.domestic), international: n(s.international, cur.international), freeOver: n(s.freeOver, cur.freeOver),
+    holdDays: Math.min(14, Math.max(1, parseInt(s.holdDays, 10) || cur.holdDays)),
+    shipDays: String(s.shipDays == null ? cur.shipDays : s.shipDays).trim().slice(0, 60) || SHOP_DEFAULTS.shipDays,
+    payNote: String(s.payNote == null ? cur.payNote : s.payNote).slice(0, 600),
+  };
+  PropertiesService.getScriptProperties().setProperty('SHOP_SETTINGS', JSON.stringify(next));
+  return next;
 }
 
 const EXPORTS_ = {
