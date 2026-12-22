@@ -1450,12 +1450,12 @@ const SHOP_DEFAULTS = {
     { id: 'jne', name: 'JNE International Express', area: 'abroad', price: 0, priceUS: 48, priceUK: 56, rates: { 'Canada': 86 }, days: '3 to 7 business days (US 6 to 7, UK 3 to 4)', on: true,
       note: 'New items only, invoice included',
       terms: 'Door to door, tracked. Import duty and tax are not included: your country may charge them on arrival. Needs your full address with postcode and your phone number with country code. No PO boxes or parcel lockers.' },
-    // RaySpeed simulator 22 Dec 2026, from Tangerang, 1 kg, 20x15x3 cm (Mexico 0.5 kg)
-    { id: 'rsexp', name: 'RaySpeed Express', area: 'abroad', price: 0, priceUS: 44, priceUK: 66, rates: { 'Canada': 56, 'Mexico': 56, 'Australia': 39, 'China': 38 }, days: '', on: true,
-      terms: 'Tracked. Import duty and tax are not included: your country may charge them on arrival. No PO boxes.' }, // US Rp 723.253, UK Rp 1.088.720, CA/MX Rp 927.388, AU Rp 638.745, CN Rp 623.380
-    { id: 'rsreg', name: 'RaySpeed Regular', area: 'abroad', price: 0, rates: { 'Australia': 25, 'China': 16, 'Malaysia': 6 }, days: '', on: true,
+    // RaySpeed simulator (rayspeed.com) 22 Dec 2026, from Tangerang (JKT), 1 kg, 20x15x3 cm, Rp 16.600 per $1 rounded up. Raw Rp in /mnt/project-files/commission-system/rayspeed-prices.txt
+    { id: 'rsexp', name: 'RaySpeed Express', area: 'abroad', price: 0, priceUS: 44, priceUK: 66, rates: { 'Singapore': 7, 'Philippines': 36, 'Thailand': 31, 'Vietnam': 36, 'Brunei': 31, 'Japan': 33, 'South Korea': 47, 'China': 38, 'Hong Kong': 31, 'Taiwan': 89, 'India': 61, 'Australia': 39, 'New Zealand': 47, 'Canada': 56, 'Mexico': 56, 'Brazil': 89, 'Ireland': 89, 'Germany': 66, 'France': 66, 'Netherlands': 66, 'Belgium': 66, 'Spain': 66, 'Italy': 66, 'Portugal': 89, 'Sweden': 66, 'Norway': 89, 'Denmark': 66, 'Finland': 89, 'Poland': 89, 'Switzerland': 66, 'Austria': 66, 'United Arab Emirates': 47, 'Saudi Arabia': 50 }, days: '', on: true,
+      terms: 'Tracked. Import duty and tax are not included: your country may charge them on arrival. No PO boxes.' },
+    { id: 'rsreg', name: 'RaySpeed Regular', area: 'abroad', price: 0, priceUS: 41, rates: { 'Malaysia': 6, 'Singapore': 5, 'Thailand': 23, 'Brunei': 14, 'Japan': 26, 'South Korea': 9, 'China': 16, 'Hong Kong': 11, 'Taiwan': 5, 'Australia': 25, 'United Arab Emirates': 16, 'Saudi Arabia': 18 }, days: '', on: true,
       note: 'Cheapest, slower than Express',
-      terms: 'Tracked. Import duty and tax are not included: your country may charge them on arrival. No PO boxes.' }, // AU Rp 405.000, CN Rp 261.000, Malaysia East Rp 90.000
+      terms: 'Tracked. Import duty and tax are not included: your country may charge them on arrival. No PO boxes.' },
     { id: 'dhl', name: 'DHL Express', area: 'abroad', price: 120, priceUS: 70, priceUK: 85, days: '3 to 4 business days', on: true, insurable: true,
       terms: 'Door to door, tracked, fastest. Import duty and tax are not included: your country may charge them on arrival.' }, // US Rp 1.158.000, UK Rp 1.405.000; other countries: DHL direct quote
     // DHL "Documents" rate (DHL direct quote 22 Dec 2026: Rp 859.883 incl. VAT, 0.3 kg to London).
