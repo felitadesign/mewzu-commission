@@ -235,6 +235,8 @@ input[type=text],input[type=email],input[type=tel],select,textarea{border-radius
 .route .pl .ic{width:20px;height:20px}
 .trust span{display:flex;gap:8px;align-items:flex-start}
 .ck{width:16px;height:16px;flex:none;color:var(--ok);margin-top:2px}
+details.ask{margin-top:12px;border:2px solid var(--line);border-radius:var(--r);padding:4px 12px 10px;background:var(--paper)}
+details.ask summary{cursor:pointer;font-weight:800;padding:8px 0;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -329,6 +331,12 @@ function zoom(id){const c=card(id);if(!c)return;
   ${c.official&&(c.set||c.number||c.language||c.rarity)?`<p class="note" style="margin-top:8px">${[['Language',LANG[c.language]],['Set',c.set],['Number',c.number],['Rarity',c.rarity]].filter(x=>x[1]).map(x=>`<b>${x[0]}:</b> ${esc(x[1])}`).join(' · ')}</p>`:''}
   ${c.type==='Digital'?`<p class="note" style="margin-top:8px">Download link by email once you pay. <b>Personal use only:</b> no reselling, sharing or printing for sale.${+D.bundleQty>1&&+D.bundlePrice>0?` Any ${D.bundleQty} digital cards for ${money(+D.bundlePrice)}.`:''}</p>`:''}
   ${c.description?`<p style="white-space:pre-line;margin-top:10px">${esc(c.description)}</p>`:''}
+  ${c.type==='Physical'?`<details class="ask"${c.official?' open':''}><summary>Ask about this card</summary><form id="askF" data-id="${esc(c.id)}" novalidate>
+    <p class="note" style="margin:4px 0 8px">Want more photos, a closer look at the corners, or anything else? I'll reply to your email.</p>
+    <div class="r2"><div class="f"><label for="aName">Name <small>(optional)</small></label><input type="text" id="aName" autocomplete="name" value="${esc(JSON.parse(localStorage.getItem(FK)||'{}').name||'')}"></div><div class="f"><label for="aEmail">Email</label><input type="email" id="aEmail" autocomplete="email" value="${esc(JSON.parse(localStorage.getItem(FK)||'{}').email||'')}"></div></div>
+    <div class="f"><label for="aQ">Your question</label><textarea id="aQ" placeholder="Could you send a photo of the back corners?"></textarea></div>
+    <input type="text" id="aWeb" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+    <p class="err" id="aErr" role="alert"></p><button class="btn ghost" style="width:100%" id="aBtn">Send question</button></form></details>`:''}
   <button type="button" class="btn rose" style="width:100%;margin-top:10px" data-add="${esc(c.id)}"${out(c)||!D.open?' disabled':''}>${out(c)?'Sold out':'Add to cart'}</button>`;
   $('zoom').showModal()}
 
@@ -506,6 +514,15 @@ $('cartIn').addEventListener('change',e=>{if(e.target.id==='fCountry'){$('c2').h
   else if(e.target.id==='fIns'){insure=e.target.checked;drawTot()}});
 $('cartIn').addEventListener('input',e=>{if(e.target.id==='fCountry2')drawTot()});
 $('cartIn').addEventListener('submit',checkout);
+$('zoomIn').addEventListener('submit',e=>{if(e.target.id!=='askF')return;e.preventDefault();const v=id=>$(id).value.trim(),err=$('aErr');err.textContent='';
+  const b=JSON.parse(localStorage.getItem(FK)||'{}');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('aEmail')))return err.textContent='Please check your email address.';
+  if(v('aQ').length<3)return err.textContent='Please write your question.';
+  const btn=$('aBtn');btn.disabled=true;btn.innerHTML='<span class="spin"></span> Sending…';
+  b.email=v('aEmail');if(v('aName'))b.name=v('aName');localStorage.setItem(FK,JSON.stringify(b));
+  api('shopAsk',[{id:e.target.dataset.id,name:v('aName'),email:v('aEmail'),question:v('aQ'),website:v('aWeb')}])
+    .then(()=>{e.target.innerHTML='<p style="margin:6px 0 0"><b>Sent, thank you!</b> I\'ll reply to your email, usually within a day.</p>'})
+    .catch(er=>{err.textContent=er.message;btn.disabled=false;btn.textContent='Send question'})});
 $('shipInfo').addEventListener('change',e=>{if(e.target.id!=='passTo')return;passTo=e.target.value;const b=JSON.parse(localStorage.getItem(FK)||'{}');b.country=passTo;localStorage.setItem(FK,JSON.stringify(b));info()});
 ['contextmenu','dragstart'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest('.ph,.pics,.line'))e.preventDefault()}));
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
