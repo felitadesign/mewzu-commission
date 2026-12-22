@@ -1358,7 +1358,17 @@ function senderEmail_() {
 
 /** Sends every email. Client emails go out from SENDER_EMAIL when that address is the script's own account
  *  or a verified Gmail "Send mail as" address; otherwise they go out normally with replies going to SENDER_EMAIL. */
+function mailText_(html) {
+  return String(html || '')
+    .replace(/<(style|head)[\s\S]*?<\/\1>/gi, '')
+    .replace(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, (m, h, t) => t.replace(/<[^>]+>/g, '').trim() + ' (' + h + ')')
+    .replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|tr|h[1-6]|li|table)>/gi, '\n')
+    .replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"')
+    .replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
 function sendMail_(msg) {
+  if (msg.htmlBody && !msg.body) msg.body = mailText_(msg.htmlBody);
   const from = senderEmail_();
   const toMe = String(msg.to).toLowerCase() === String(notifyEmail()).toLowerCase();
   if (from && !toMe) {
@@ -1369,7 +1379,7 @@ function sendMail_(msg) {
       try {
         const aliases = GmailApp.getAliases().map(a => a.toLowerCase());
         if (aliases.indexOf(from.toLowerCase()) > -1) {
-          GmailApp.sendEmail(msg.to, msg.subject, '', { htmlBody: msg.htmlBody, name: msg.name, replyTo: from, from: from });
+          GmailApp.sendEmail(msg.to, msg.subject, msg.body || '', { htmlBody: msg.htmlBody, name: msg.name, replyTo: from, from: from });
           return;
         }
         Logger.log(from + ' is not a "Send mail as" address in Gmail yet; sending normally with Reply-To.');
