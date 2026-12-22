@@ -42,9 +42,9 @@ function render(){
   const on=R.filter(r=>r.show!==false).length;
   $('sum').textContent=R.length?`${on} shown on your homepage${R.length>on?`, ${R.length-on} hidden`:''}`:'';
   $('list').innerHTML=R.length?R.map((r,i)=>`<button type="button" class="rv-row${r.show===false?' off':''}" data-i="${i}">
-    <span class="st">${'★'.repeat(r.stars||5)}${'☆'.repeat(5-(r.stars||5))}</span>${r.show===false?' <span class="tag gray">Hidden</span>':''}
+    <span class="st">${'★'.repeat(r.stars||5)}${'☆'.repeat(5-(r.stars||5))}</span>${r.from==='client'?(r.ok===false?' <span class="tag gray">Private: keep hidden</span>':r.show===false?' <span class="tag hi">New from client: tap to show</span>':' <span class="tag ok">From client</span>'):r.show===false?' <span class="tag gray">Hidden</span>':''}
     <q>${esc(r.text)}</q><span class="who">${esc(r.name)} <small>${esc([r.type,r.when].filter(Boolean).join(' · '))}</small></span></button>`).join('')
-  :`<p class="empty"><b>No reviews yet</b>Copy a nice message from a client (ask them first if it's okay to share), then tap "Add review". The reviews section on your homepage appears once you add one.</p>`}
+  :`<p class="empty"><b>No reviews yet</b>When you deliver art, the email asks the client for an optional review. Reviews they send land here, hidden until you show them. You can also add one yourself: copy a nice message from a client (ask them first if it's okay to share), then tap "Add review". The reviews section on your homepage appears once you add one.</p>`}
 
 function form(r){r=r||{stars:5,show:true};const i=R.indexOf(r);
   showSheet(sheetHead(i>-1?'Edit review':'Add a review','Only real words from real clients, with their okay')+`<form id="rf">
@@ -53,7 +53,7 @@ function form(r){r=r||{stars:5,show:true};const i=R.indexOf(r);
   <label class="f">What they ordered (optional)<input name="type" maxlength="60" value="${esc(r.type||'')}" placeholder="Custom card"></label>
   <label class="f">When (optional)<input name="when" maxlength="30" value="${esc(r.when||'')}" placeholder="December 2026"></label>
   <div class="f">Stars<div class="stars">${[5,4,3].map(n=>`<label><input type="radio" name="stars" value="${n}"${(r.stars||5)===n?' checked':''}><span>${'★'.repeat(n)}</span></label>`).join('')}</div></div>
-  <label class="f"><span><input type="checkbox" name="show"${r.show===false?'':' checked'}> Show on my homepage</span></label>
+  ${r.from==='client'&&r.ok===false?'<p class="tip">This client asked to keep their review private, so it stays off your homepage.</p>':`<label class="f"><span><input type="checkbox" name="show"${r.show===false?'':' checked'}> Show on my homepage</span></label>`}
   ${i>-1?`<p class="tip"><button type="button" class="btn" data-move="-1">Move up</button> <button type="button" class="btn" data-move="1">Move down</button> <button type="button" class="btn" data-del>Delete</button></p>`:''}
   <div class="stick"><button class="btn main wide">${i>-1?'Save':'Add review'}</button></div></form>`);
   cur=r.id||null;

@@ -471,6 +471,11 @@ nav a.xm-l{color:#b8322f;font-weight:800}
 .rev blockquote{margin:0;font-size:16px;line-height:1.55}
 .rev figcaption{margin-top:auto;font:700 15px var(--f-body)}.rev figcaption span{display:block;font:500 17px/1.2 var(--f-note);color:var(--rose2)}
 @media(max-width:640px){.revs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin-inline:-16px;padding:4px 16px 14px}.rev{flex:0 0 84%;scroll-snap-align:center}}
+
+.trev textarea,.trev input:not([type]){display:block;width:100%;margin:8px 0;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;font:inherit;background:var(--paper)}
+.rstars{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.rstars input{position:absolute;opacity:0}.rstars span{display:inline-block;padding:6px 10px;border:2px solid var(--ink);border-radius:10px;color:#e0a400;font-size:15px;cursor:pointer}
+.rstars input:checked+span{background:var(--hi)}.rstars input:focus-visible+span{outline:3px solid var(--rose)}
+.rok{display:flex;gap:8px;align-items:center;font-size:15px;margin:4px 0 12px}.rok input{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -956,6 +961,12 @@ const fileBox=r=>{let h='';const sk=safeUrl(r.sketchLink),fi=safeUrl(r.finalLink
   if(sk)h+=`<div class="tfile"><b>${fi?'Sketch':'Your sketch is ready'}</b><a class="btn ghost" href="${esc(sk)}" target="_blank" rel="noopener">Open in Drive</a></div>`;
   const ims=(r.sketchImages||[]).filter(x=>/^[\w-]{10,}$/.test(x));
   if(sk&&ims.length&&!fi)h+=`<div class="skimgs">${ims.map(x=>`<a href="https://drive.google.com/file/d/${x}/view" target="_blank" rel="noopener"><img src="https://drive.google.com/thumbnail?id=${x}&sz=w1200" alt="Your sketch" loading="lazy" referrerpolicy="no-referrer"></a>`).join('')}</div>`;
+  if(r.status==='Delivered')h+=r.reviewed?`<div class="tfb"><p><b>Thank you for your review! ♡</b></p></div>`:`<div class="tfb trev" id="trev"><p><b>Leave a short review?</b> <span class="note">Completely optional. It helps other people find me.</span></p>
+    <div class="rstars" role="radiogroup" aria-label="Stars">${[5,4,3,2,1].map(n=>`<label><input type="radio" name="rst" value="${n}"${n===5?' checked':''}><span>${'★'.repeat(n)}</span></label>`).join('')}</div>
+    <textarea id="rvTxt" maxlength="600" placeholder="What did you like about your art?"></textarea>
+    <input id="rvName" maxlength="60" placeholder="Name to show (first name or @username)">
+    <label class="rok"><input type="checkbox" id="rvOk" checked> You can show this on your website</label>
+    <button type="button" class="btn rose" data-rv>Send review</button><p class="err" id="rvErr"></p></div>`;
   if(r.feedback)h+=`<details class="fbh"><summary>Your earlier comments</summary><pre>${esc(r.feedback)}</pre></details>`;
   if(sk&&r.status==='Sketch sent')h+=`<div class="tfb"><p class="note">Happy with it? Up to 2 minor changes are included.</p>
     <button type="button" class="btn rose" data-fb="1">Approve sketch</button>
@@ -976,8 +987,12 @@ $('tRes').addEventListener('click',e=>{const b=e.target.closest('[data-fb]');if(
 const shrinkPic=(file,max)=>new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));
   const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);
   res({type:'image/jpeg',b64:c.toDataURL('image/jpeg',.85).split(',')[1]})};img.onerror=rej;img.src=URL.createObjectURL(file)});
+$('tRes').addEventListener('click',e=>{const b=e.target.closest('[data-rv]');if(!b||!TQ)return;
+  const t=$('rvTxt').value.trim();if(t.length<3){$('rvErr').textContent='Please write a few words.';return}
+  const st=($('tRes').querySelector('input[name=rst]:checked')||{}).value||5;b.disabled=true;$('rvErr').textContent='';
+  call('submitReview',[TQ.id,TQ.email,{stars:st,text:t,name:$('rvName').value.trim(),ok:$('rvOk').checked}],()=>{$('trev').innerHTML='<p><b>Thank you so much for your review! ♡</b></p>'},er=>{b.disabled=false;$('rvErr').textContent=(er&&er.message)||'Something went wrong. Please try again.'})});
 $('tRes').addEventListener('change',e=>{if(e.target.id==='fbPics'){const n=e.target.files.length;$('fbPicN').textContent=n?(n>3?'Only the first 3 will be sent.':n+' picture'+(n>1?'s':'')+' added'):''}});
-(()=>{const o=new URLSearchParams(location.search).get('order');if(o&&$('tId'))$('tId').value=o.toUpperCase().slice(0,12)})();
+(()=>{const q=new URLSearchParams(location.search),o=q.get('order');if(o&&$('tId'))$('tId').value=o.toUpperCase().slice(0,12);if(o&&q.get('review')&&$('tEmail'))setTimeout(()=>$('tEmail').focus(),300)})();
 $('tGo').addEventListener('click',()=>{const id=$('tId').value.trim().toUpperCase(),em=$('tEmail').value.trim();
   if(!id||!em){$('tRes').innerHTML='<p>Please enter both your order number and email.</p>';return}
   $('tRes').innerHTML='<p class="note">Checking...</p>';TQ={id:id,email:em};

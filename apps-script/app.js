@@ -369,6 +369,7 @@ function doPost(e) {
       else if (api.action === 'adminShopUpload') result = { ok: true, data: adminShopUpload.apply(null, api.args || []) };
       else if (api.action === 'adminShopOrder') result = { ok: true, data: adminShopOrder.apply(null, api.args || []) };
       else if (api.action === 'adminShopSettings') result = { ok: true, data: adminShopSettings.apply(null, api.args || []) };
+      else if (api.action === 'submitReview') result = { ok: true, data: submitReview.apply(null, api.args || []) };
       else if (api.action === 'reviews') result = { ok: true, data: reviewsPublic() };
       else if (api.action === 'adminReviews') result = { ok: true, data: adminReviews(api.args && api.args[0]) };
       else if (api.action === 'adminReviewSave') result = { ok: true, data: adminReviewSave.apply(null, api.args || []) };
@@ -740,6 +741,7 @@ function trackOrder(id, email) {
     position: position, ahead: Math.max(0, position - 1),
     sketchLink: String(v[COL['Sketch link'] - 1] || ''), finalLink: String(v[COL['Final link'] - 1] || ''),
     sketchImages: sketchImages_(v), feedback: String(v[COL['Client feedback'] - 1] || ''),
+    reviewed: reviewsAll_().some(x => x.orderId === String(v[0])),
   };
 }
 
@@ -1005,7 +1007,10 @@ function sendStatusEmail_(v, status, updated) {
     body = mP_(`${updated ? 'New files for' : 'Your finished art for'} <b>${esc(id)}</b> ${updated ? 'are' : 'is'} ready: high-resolution JPEG and PNG.`) +
       `<div style="margin:4px 0 14px">${mBtn_(String(get('Final link')), 'Download my files')}</div>` +
       mP_(`Please download them soon and keep a copy. I'd love to see it if you share it, tag me!`) +
-      mP_(`Thank you so much for commissioning me. ♡`);
+      mP_(`Thank you so much for commissioning me. ♡`) +
+      (updated ? '' : `<div style="margin:18px 0 4px;padding:14px 16px;border:2px dashed ${MAIL_.soft};border-radius:14px">` +
+        mP_(`<b>Got a minute?</b> If you're happy with your art, a short review helps other people find me. It's completely optional, and you can say no to having it shown on my website.`) +
+        mBtn_(siteUrl_() + '/?order=' + encodeURIComponent(id) + '&review=1#track', 'Leave a short review', 'ghost') + '</div>');
   } else return;
   sendMail_({
     to: email, name: CONFIG.ARTIST_NAME, replyTo: notifyEmail(), subject: `${CONFIG.ARTIST_NAME}: ${subject}`,
@@ -2479,6 +2484,7 @@ function adminReviewSave(key, r) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const list = reviewsAll_(), i = list.findIndex(x => x.id === item.id);
+    if (i > -1 && list[i].from === 'client') { item.from = 'client'; item.orderId = list[i].orderId; item.ok = list[i].ok; if (!item.ok) item.show = false; }
     if (i > -1) list[i] = item; else { if (list.length >= REVIEW_MAX) throw new Error('You have ' + REVIEW_MAX + ' reviews. Delete an old one first.'); list.unshift(item); }
     reviewsSave_(list);
     return { reviews: list };
@@ -2495,4 +2501,36 @@ function adminReviewDelete(key, id) {
   const list = reviewsAll_().filter(x => x.id !== id);
   reviewsSave_(list);
   return { reviews: list };
+}
+
+/** A client's own review from the Track page, after their art is delivered. Saved hidden until you show it. */
+function submitReview(id, email, r) {
+  id = String(id || '').trim().toUpperCase();
+  const found = findOrder(id);
+  if (!found) throw new Error('I couldn\'t find that order');
+  const v = found.values;
+  if (String(v[COL['Email'] - 1]).trim().toLowerCase() !== String(email || '').trim().toLowerCase()) throw new Error('I couldn\'t find that order');
+  if (String(v[COL['Status'] - 1]) !== 'Delivered') throw new Error('Reviews open once your art is delivered');
+  r = r || {};
+  const text = String(r.text || '').trim().slice(0, 600), name = String(r.name || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  if (text.length < 3) throw new Error('Please write a few words');
+  const item = {
+    id: 'C' + Date.now().toString(36), from: 'client', orderId: String(v[0]), ok: !!r.ok, show: false,
+    name: name || String(v[COL['Client'] - 1] || 'A client').split(/\s+/)[0], text: text,
+    type: String(v[COL['Commission'] - 1] || '').replace(/^Christmas bundle: /, '').slice(0, 60),
+    when: Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'MMMM yyyy'),
+    stars: Math.max(1, Math.min(5, parseInt(r.stars, 10) || 5)),
+  };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const list = reviewsAll_().filter(x => x.orderId !== item.orderId);
+    list.unshift(item);
+    reviewsSave_(list);
+  } finally { lock.releaseLock(); }
+  try {
+    sendMail_({ to: notifyEmail(), replyTo: String(v[COL['Email'] - 1]), subject: `New review from ${item.name} (${item.orderId})`,
+      htmlBody: mailLayout_({ kicker: 'New review', title: '★'.repeat(item.stars) + ' from ' + esc(item.name),
+        body: mP_('"' + esc(text) + '"') + mP_(item.ok ? 'They said it can be shown on your website. Open Reviews in your order manager and turn on "Show on my homepage".' : 'They asked to keep it private, so it stays hidden.') }) });
+  } catch (err) { Logger.log('Review email: ' + err.message); }
+  return { ok: true };
 }
