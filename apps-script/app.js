@@ -1435,7 +1435,8 @@ const SHOP_DEFAULTS = {
   couriers: [
     { id: 'local', name: 'Regular courier (JNE / J&T / Pos)', area: 'home', price: 50000, days: '2 to 5 days', on: true,
       terms: 'Tracked. Your cards are packed in a sleeve and top loader.' },
-    { id: 'pos', name: 'Pos Indonesia (Pos Ekspor)', area: 'abroad', price: 532797, days: '7 to 14 business days', on: true,
+    // Pos Indonesia rate checker (posindonesia.co.id/id/check-tarif) 22 Dec 2026: Pos Ekspor, 500 g, from Tangerang 15111. India: not offered.
+    { id: 'pos', name: 'Pos Indonesia (Pos Ekspor)', area: 'abroad', price: 0, priceUS: 532797, priceUK: 491346, rates: { 'Malaysia': 415521, 'Singapore': 354861, 'Philippines': 415521, 'Thailand': 415521, 'Vietnam': 415521, 'Brunei': 415521, 'Japan': 415521, 'South Korea': 415521, 'China': 415521, 'Hong Kong': 415521, 'Taiwan': 415521, 'Australia': 430686, 'New Zealand': 540885, 'Canada': 529764, 'Mexico': 529764, 'Brazil': 768360, 'Ireland': 613677, 'Germany': 613677, 'France': 613677, 'Netherlands': 613677, 'Belgium': 613677, 'Spain': 613677, 'Italy': 613677, 'Portugal': 613677, 'Sweden': 613677, 'Norway': 613677, 'Denmark': 613677, 'Finland': 613677, 'Poland': 613677, 'Switzerland': 613677, 'Austria': 613677, 'United Arab Emirates': 739041, 'Saudi Arabia': 739041 }, days: '5 to 7 business days', daysBy: { 'Malaysia': 'about 4 business days', 'Singapore': 'about 4 business days', 'Philippines': 'about 5 business days', 'Thailand': 'about 4 business days', 'Vietnam': 'about 5 business days', 'Brunei': 'about 5 business days', 'Japan': 'about 5 business days', 'South Korea': 'about 5 business days', 'China': 'about 5 business days', 'Hong Kong': 'about 5 business days', 'Taiwan': 'about 5 business days', 'Australia': 'about 5 business days', 'New Zealand': 'about 5 business days', 'Canada': 'about 7 business days', 'Mexico': 'about 7 business days', 'Brazil': 'about 7 business days', 'Ireland': 'about 5 business days', 'Germany': 'about 5 business days', 'France': 'about 5 business days', 'Netherlands': 'about 5 business days', 'Belgium': 'about 5 business days', 'Spain': 'about 5 business days', 'Italy': 'about 5 business days', 'Portugal': 'about 6 business days', 'Sweden': 'about 5 business days', 'Norway': 'about 5 business days', 'Denmark': 'about 5 business days', 'Finland': 'about 5 business days', 'Poland': 'about 6 business days', 'Switzerland': 'about 5 business days', 'Austria': 'about 5 business days', 'United Arab Emirates': 'about 5 business days', 'Saudi Arabia': 'about 5 business days', 'United States': 'about 7 business days', 'United Kingdom': 'about 6 business days' }, on: true,
       terms: 'Tracked. Import duty and tax are not included: your country may charge them on arrival. No insurance.' },
     { id: 'lion', name: 'Lion Parcel Interpack', area: 'abroad', price: 0, priceUS: 815000, priceUK: 715000, days: 'US 7 to 11, UK 6 to 8 business days', on: true,
       terms: 'Tracked. US and UK only. Import duty and tax are not included: your country may charge them on arrival.' }, // US Rp 815.000, UK Rp 715.000
@@ -1447,19 +1448,21 @@ const SHOP_DEFAULTS = {
     { id: 'ups', name: 'UPS Express', area: 'abroad', price: 0, priceUS: 942000, priceUK: 814160, days: '3 to 4 business days', on: true, insurable: true,
       terms: 'Door to door, tracked, fast. Import duty and tax are not included: your country may charge them on arrival.' }, // US Rp 942.000, UK Rp 814.160
     // JNE International Express (JNE chat quote 22 Dec 2026, 1 kg from Tangerang, fuel surcharge incl.): US Rp 792.310, UK Rp 919.840, Canada Rp 1.420.600
-    { id: 'jne', name: 'JNE International Express', area: 'abroad', price: 0, priceUS: 792310, priceUK: 919840, rates: { 'Canada': 1420600 }, days: '3 to 7 business days (US 6 to 7, UK 3 to 4)', on: true,
+    { id: 'jne', name: 'JNE International Express', area: 'abroad', price: 0, priceUS: 792310, priceUK: 919840, rates: { 'Canada': 1420600 }, days: '3 to 7 business days', daysBy: { 'United States': '6 to 7 business days', 'United Kingdom': '3 to 4 business days', 'Canada': '3 to 4 business days' }, on: true,
       note: 'New items only, invoice included',
       terms: 'Door to door, tracked. Import duty and tax are not included: your country may charge them on arrival. Needs your full address with postcode and your phone number with country code. No PO boxes or parcel lockers.' },
-    // RaySpeed simulator (rayspeed.com) 22 Dec 2026, from Tangerang (JKT), 1 kg, 20x15x3 cm, raw replies in /mnt/project-files/commission-system/rayspeed-prices.txt
-    { id: 'rsexp', name: 'RaySpeed Express', area: 'abroad', price: 0, priceUS: 723253, priceUK: 1088720, rates: { 'Singapore': 110000, 'Philippines': 590455, 'Thailand': 505948, 'Vietnam': 590455, 'Brunei': 505948, 'Japan': 543263, 'South Korea': 769348, 'China': 623380, 'Hong Kong': 505948, 'Taiwan': 1470650, 'India': 1011895, 'Australia': 638745, 'New Zealand': 769348, 'Canada': 927388, 'Mexico': 927388, 'Brazil': 1470650, 'Ireland': 1470650, 'Germany': 1088720, 'France': 1088720, 'Netherlands': 1088720, 'Belgium': 1088720, 'Spain': 1088720, 'Italy': 1088720, 'Portugal': 1470650, 'Sweden': 1088720, 'Norway': 1470650, 'Denmark': 1088720, 'Finland': 1470650, 'Poland': 1470650, 'Switzerland': 1088720, 'Austria': 1088720, 'United Arab Emirates': 774835, 'Saudi Arabia': 826418 }, days: '', on: true,
+    // RaySpeed (rayspeed.com simulator + WhatsApp quote 22 Dec 2026), from Tangerang, 1 kg. Insurance by parcel value (Rp): under 1 jt 500, over 1 jt 5.000, over 5 jt 10.000, over 50 jt 20.000.
+    // Malaysia: duty and tax included ("all in"). Packing must be a sturdy brown box.
+    { id: 'rsexp', name: 'RaySpeed Express', area: 'abroad', price: 0, priceUS: 777620, priceUK: 1088720, rates: { 'Singapore': 110000, 'Philippines': 590455, 'Thailand': 505948, 'Vietnam': 590455, 'Brunei': 505948, 'Japan': 543263, 'South Korea': 769348, 'China': 623380, 'Hong Kong': 505948, 'Taiwan': 1470650, 'India': 1011895, 'Australia': 685305, 'New Zealand': 769348, 'Canada': 927388, 'Mexico': 927388, 'Brazil': 1470650, 'Ireland': 1470650, 'Germany': 1088720, 'France': 1088720, 'Netherlands': 1088720, 'Belgium': 1088720, 'Spain': 1088720, 'Italy': 1088720, 'Portugal': 1470650, 'Sweden': 1088720, 'Norway': 1470650, 'Denmark': 1088720, 'Finland': 1470650, 'Poland': 1470650, 'Switzerland': 1088720, 'Austria': 1088720, 'United Arab Emirates': 774835, 'Saudi Arabia': 826418 }, days: '', daysBy: { 'United States': '4 to 6 business days', 'United Kingdom': '5 to 7 business days', 'Canada': '5 to 7 business days', 'Japan': '3 to 4 business days', 'Australia': '4 to 5 business days', 'Singapore': '1 business day' }, on: true, insurable: true, insTiers: [[1000000, 500], [5000000, 5000], [50000000, 10000], [1e15, 20000]],
       terms: 'Tracked. Import duty and tax are not included: your country may charge them on arrival. No PO boxes.' },
-    { id: 'rsreg', name: 'RaySpeed Regular', area: 'abroad', price: 0, priceUS: 670500, rates: { 'Malaysia': 90000, 'Singapore': 70000, 'Thailand': 380000, 'Brunei': 219000, 'Japan': 425000, 'South Korea': 134000, 'China': 261000, 'Hong Kong': 180000, 'Taiwan': 75000, 'Australia': 405000, 'United Arab Emirates': 257500, 'Saudi Arabia': 290000 }, days: '', on: true,
-      note: 'Cheapest, slower than Express',
-      terms: 'Tracked. Import duty and tax are not included: your country may charge them on arrival. No PO boxes.' },
-    { id: 'dhl', name: 'DHL Express', area: 'abroad', price: 1992000, priceUS: 1158000, priceUK: 1405000, days: '3 to 4 business days', on: true, insurable: true,
-      terms: 'Door to door, tracked, fastest. Import duty and tax are not included: your country may charge them on arrival.' }, // US Rp 1.158.000, UK Rp 1.405.000; other countries: DHL direct quote
-    // DHL "Documents" rate (DHL direct quote 22 Dec 2026: Rp 859.883 incl. VAT, 0.3 kg to London).
-    { id: 'dhldoc', name: 'DHL Express envelope (paper only)', area: 'abroad', price: 859883, days: '2 to 5 business days', on: true, paper: true,
+    { id: 'rsreg', name: 'RaySpeed Regular', area: 'abroad', price: 0, priceUS: 670500, rates: { 'Malaysia': 90000, 'Singapore': 70000, 'Thailand': 380000, 'Brunei': 219000, 'Japan': 425000, 'South Korea': 134000, 'China': 261000, 'Hong Kong': 180000, 'Taiwan': 75000, 'Australia': 405000, 'United Arab Emirates': 257500, 'Saudi Arabia': 290000 }, days: '', daysBy: { 'United States': '11 to 14 business days', 'Japan': '3 to 5 business days', 'Australia': '11 to 12 business days', 'Singapore': '2 to 3 business days', 'Malaysia': '2 to 6 business days' }, on: true, insurable: true, insTiers: [[1000000, 500], [5000000, 5000], [50000000, 10000], [1e15, 20000]],
+      noteBy: { 'Malaysia': 'Import tax included' },
+      terms: 'Tracked. Malaysia: import duty and tax are included. Other countries: duty and tax are not included and may be charged on arrival. No PO boxes.' },
+    // DHL Express: US / UK from the Airway Express agent quote; other countries from DHL Indonesia's Service & Rate Guide 2026 (0.5 kg non-document, by zone) x1.17 for fuel surcharge and VAT.
+    { id: 'dhl', name: 'DHL Express', area: 'abroad', price: 0, priceUS: 1158000, priceUK: 1405000, rates: { 'Singapore': 1051000, 'Malaysia': 1075000, 'Philippines': 1075000, 'Thailand': 1075000, 'Vietnam': 1075000, 'Brunei': 1075000, 'Hong Kong': 1075000, 'Japan': 1215000, 'China': 1215000, 'South Korea': 1425000, 'Taiwan': 1425000, 'Australia': 1425000, 'New Zealand': 1425000, 'India': 1705000, 'Canada': 1612000, 'Mexico': 1612000, 'Brazil': 2682000, 'Ireland': 1961000, 'Germany': 1961000, 'France': 1961000, 'Netherlands': 1961000, 'Belgium': 1961000, 'Spain': 1961000, 'Italy': 1961000, 'Portugal': 1961000, 'Sweden': 1961000, 'Norway': 1961000, 'Denmark': 1961000, 'Finland': 1961000, 'Poland': 1961000, 'Switzerland': 1961000, 'Austria': 1961000, 'United Arab Emirates': 1705000, 'Saudi Arabia': 1705000 }, days: '3 to 4 business days', on: true, insurable: true,
+      terms: 'Door to door, tracked, fastest. Import duty and tax are not included: your country may charge them on arrival.' },
+    // DHL "Documents" rate: UK from DHL's own quote (Rp 859.883 incl. VAT, 0.3 kg); other countries from the 2026 rate guide (0.5 kg documents, by zone) x1.17.
+    { id: 'dhldoc', name: 'DHL Express envelope (paper only)', area: 'abroad', price: 0, priceUK: 859883, rates: { 'Singapore': 468000, 'Malaysia': 614000, 'Philippines': 614000, 'Thailand': 614000, 'Vietnam': 614000, 'Brunei': 614000, 'Hong Kong': 614000, 'Japan': 640000, 'China': 640000, 'South Korea': 713000, 'Taiwan': 713000, 'Australia': 713000, 'New Zealand': 713000, 'India': 848000, 'Canada': 835000, 'Mexico': 835000, 'Brazil': 1275000, 'Ireland': 859000, 'Germany': 859000, 'France': 859000, 'Netherlands': 859000, 'Belgium': 859000, 'Spain': 859000, 'Italy': 859000, 'Portugal': 859000, 'Sweden': 859000, 'Norway': 859000, 'Denmark': 859000, 'Finland': 859000, 'Poland': 859000, 'Switzerland': 859000, 'Austria': 859000, 'United Arab Emirates': 848000, 'Saudi Arabia': 848000 }, days: '2 to 5 business days', on: true, paper: true,
       note: 'Flat paper items only',
       terms: 'Cheaper DHL document rate, for flat paper items. If DHL classes the contents as goods, the parcel can be delayed, re-charged or returned. Import duty and tax are not included.' },
   ],
@@ -1528,6 +1531,17 @@ function shopUsd_(s, rp) {
   if (rp <= 0) return 0;
   const fx = shopFx_(s), rate = fx.rate / (1 + (Number(s.fxMarkup) || 0) / 100);
   return Math.ceil(rp / rate);
+}
+
+/** Insurance for one courier and order: its own value tiers in Rupiah (e.g. RaySpeed), otherwise the flat insurance price. In USD. */
+function shopInsUsd_(s, c, cardsUsd) {
+  if (!c) return 0;
+  if (Array.isArray(c.insTiers) && c.insTiers.length) {
+    const valueRp = (Number(cardsUsd) || 0) * shopFx_(s).rate;
+    const t = c.insTiers.find(x => valueRp < Number(x[0])) || c.insTiers[c.insTiers.length - 1];
+    return shopUsd_(s, t[1]);
+  }
+  return shopUsd_(s, s.insurance);
 }
 
 /** Couriers a buyer can pick for this country (only switched-on ones with a price set). */
@@ -1706,7 +1720,7 @@ function shopList() {
     shipping: { homeCountry: s.homeCountry, shipAbroad: !!s.shipAbroad, freeOver: s.freeOver, shipDays: s.shipDays,
       couriers: s.couriers.filter(c => c.on && (c.area === 'home' ? true : s.shipAbroad && (c.price > 0 || c.priceUS > 0 || c.priceUK > 0 || Object.keys(c.rates || {}).length)))
         .map(c => ({ id: c.id, name: c.name, area: c.area, price: shopUsd_(s, c.price), priceUS: shopUsd_(s, c.priceUS), priceUK: shopUsd_(s, c.priceUK),
-          days: c.days, terms: c.terms || '', note: c.note || '', paper: !!c.paper, insurable: !!c.insurable, rates: Object.fromEntries(Object.entries(c.rates || {}).map(([n, v]) => [n, shopUsd_(s, v)])) })), insurance: shopUsd_(s, s.insurance), fx: shopFx_(s), insureOver: Number(s.insureOver) || 0, terms: s.shippingTerms,
+          days: c.days, daysBy: c.daysBy || {}, noteBy: c.noteBy || {}, insTiers: (c.insTiers || []).map(t => [Number(t[0]) >= 1e14 ? 1e9 : Math.floor(Number(t[0]) / shopFx_(s).rate), shopUsd_(s, t[1])]), terms: c.terms || '', note: c.note || '', paper: !!c.paper, insurable: !!c.insurable, rates: Object.fromEntries(Object.entries(c.rates || {}).map(([n, v]) => [n, shopUsd_(s, v)])) })), insurance: shopUsd_(s, s.insurance), fx: shopFx_(s), insureOver: Number(s.insureOver) || 0, terms: s.shippingTerms,
       quoteOther: !!(s.shipAbroad && s.quoteOther), quoteNote: s.quoteNote || '' },
     holdDays: s.holdDays, bundleQty: parseInt(s.bundleQty, 10) || 0, bundlePrice: Number(s.bundlePrice) || 0,
   };
@@ -1772,7 +1786,7 @@ function shopCheckout(p) {
     const ship = shopShipping_(s, subtotal, addr.country, hasPhysical, str(p.courier, 20));
     const physValue = items.filter(i => i.type !== 'Digital').reduce((t, i) => t + i.price * i.qty, 0);
     const mustInsure = Number(s.insureOver) > 0 && physValue >= Number(s.insureOver);
-    const insUsd = shopUsd_(s, s.insurance);
+    const insUsd = shopInsUsd_(s, ship.courier, physValue);
     const insured = !!((p.insure || mustInsure) && ship.courier && ship.courier.insurable && insUsd > 0);
     const shipping = Math.round((ship.price + (insured ? insUsd : 0)) * 100) / 100;
     const total = Math.round((subtotal + shipping) * 100) / 100;
