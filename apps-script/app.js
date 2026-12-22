@@ -724,6 +724,8 @@ function submitOrder(p) {
 }
 
 function trackOrder(id, email) {
+  if (isTestOrder_(id, email)) return { id: TEST_ORDER_, commission: 'Test order (not real)', status: 'Delivered', payment: 'Paid', finalDue: '', month: '', position: 0, ahead: 0,
+    sketchLink: '', finalLink: '', sketchImages: [], feedback: '', reviewed: reviewsAll_().some(x => x.orderId === TEST_ORDER_) };
   const found = findOrder(String(id || '').trim().toUpperCase());
   if (!found) return null;
   const v = found.values;
@@ -834,6 +836,7 @@ function tick() {
     const props = PropertiesService.getScriptProperties();
     const sh = SpreadsheetApp.openById(props.getProperty('SHEET_ID')).getSheetByName('Orders');
     ensureColumns_(sh);
+    try { sendReviewTest_(); } catch (err) { Logger.log('Review test: ' + err.message); }
     if (!props.getProperty('UPDATES_INIT')) {
       // First run: remember every order's current status so nobody gets an email about old changes.
       const n = sh.getLastRow() - 1;
@@ -2506,9 +2509,10 @@ function adminReviewDelete(key, id) {
 /** A client's own review from the Track page, after their art is delivered. Saved hidden until you show it. */
 function submitReview(id, email, r) {
   id = String(id || '').trim().toUpperCase();
-  const found = findOrder(id);
-  if (!found) throw new Error('I couldn\'t find that order');
-  const v = found.values;
+  const test = isTestOrder_(id, email);
+  const found = test ? null : findOrder(id);
+  if (!found && !test) throw new Error('I couldn\'t find that order');
+  const v = test ? testOrderRow_() : found.values;
   if (String(v[COL['Email'] - 1]).trim().toLowerCase() !== String(email || '').trim().toLowerCase()) throw new Error('I couldn\'t find that order');
   if (String(v[COL['Status'] - 1]) !== 'Delivered') throw new Error('Reviews open once your art is delivered');
   r = r || {};
@@ -2533,4 +2537,29 @@ function submitReview(id, email, r) {
         body: mP_('"' + esc(text) + '"') + mP_(item.ok ? 'They said it can be shown on your website. Open Reviews in your order manager and turn on "Show on my homepage".' : 'They asked to keep it private, so it stays hidden.') }) });
   } catch (err) { Logger.log('Review email: ' + err.message); }
   return { ok: true };
+}
+
+/* One test of the "Your art is ready" email with the review button, sent once to your own address.
+ * The test order MZ-TEST lives nowhere in the sheet: it takes no spot and is never a sale. */
+const TEST_ORDER_ = 'MZ-TEST';
+function isTestOrder_(id, email) {
+  return String(id || '').trim().toUpperCase() === TEST_ORDER_ && String(email || '').trim().toLowerCase() === String(notifyEmail()).toLowerCase();
+}
+function testOrderRow_() {
+  const v = new Array(HEADERS.length).fill('');
+  v[0] = TEST_ORDER_; v[COL['Client'] - 1] = 'MEWZU'; v[COL['Email'] - 1] = notifyEmail();
+  v[COL['Commission'] - 1] = 'Test order'; v[COL['Status'] - 1] = 'Delivered';
+  v[COL['Final link'] - 1] = 'https://drive.google.com/drive/my-drive';
+  return v;
+}
+function sendReviewTest_() {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('REVIEW_TEST_SENT')) return;
+  props.setProperty('REVIEW_TEST_SENT', new Date().toISOString());
+  sendStatusEmail_(testOrderRow_(), 'Delivered', false);
+}
+/** Run from the editor to get the test email again. */
+function sendReviewTestAgain() {
+  PropertiesService.getScriptProperties().deleteProperty('REVIEW_TEST_SENT');
+  sendReviewTest_();
 }
