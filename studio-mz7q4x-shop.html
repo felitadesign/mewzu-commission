@@ -252,11 +252,15 @@ function settings(){const s=D.settings;
   <div class="sec"><h3>Shipping (USD per order)</h3>
   <label class="f">Your country<input name="homeCountry" value="${esc(s.homeCountry)}"></label>
   ${s.couriers.map(c=>`<div class="sec" style="background:var(--bg);margin-bottom:8px" data-cour="${esc(c.id)}">
-    <label class="sw" style="margin:0 0 8px"><input type="checkbox" data-k="on"${c.on?' checked':''}> ${c.area==='home'?'Inside '+esc(s.homeCountry):'Abroad'}</label>
+    <label class="sw" style="margin:0 0 8px"><input type="checkbox" data-k="on"${c.on?' checked':''}> ${esc(c.name)} · ${c.area==='home'?'inside '+esc(s.homeCountry):'abroad'}</label>
     <label class="f">Name buyers see<input data-k="name" value="${esc(c.name)}"></label>
-    <div class="grid2"><label class="f">${c.area==='abroad'?'Price (USD)':'Price (USD)'}<input data-k="price" inputmode="decimal" value="${esc(c.price)}"></label><label class="f">Delivery time<input data-k="days" value="${esc(c.days)}"></label></div>
-    ${c.area==='abroad'?`<label class="f">Price to the United States <small>(0 = same as above)</small><input data-k="priceUS" inputmode="decimal" value="${esc(c.priceUS||0)}"></label>`:''}</div>`).join('')}
-  <p class="hint">Buyers only see couriers that are ticked and have a price. Prices were checked in Dec 2026 for one small parcel: Pos Ekspor about Rp 533rb to the US, DHL about Rp 1,38 juta before fuel surcharge. Lion Parcel needs a quote from them before you turn it on. DHL envelope = DHL's "Documents" rate (Rp 859.883 to London, 22 Dec 2026). DHL treats only paper with no sale value as documents, so a sold card or stickers may be re-rated to the package price or held at customs.</p>
+    <div class="grid2"><label class="f">${c.area==='abroad'?'Price, other countries (USD, 0 = not offered)':'Price (USD)'}<input data-k="price" inputmode="decimal" value="${esc(c.price)}"></label><label class="f">Delivery time<input data-k="days" value="${esc(c.days)}"></label></div>
+    ${c.area==='abroad'?`<div class="grid2"><label class="f">To the US <small>(0 = as above)</small><input data-k="priceUS" inputmode="decimal" value="${esc(c.priceUS||0)}"></label><label class="f">To the UK <small>(0 = as above)</small><input data-k="priceUK" inputmode="decimal" value="${esc(c.priceUK||0)}"></label></div>
+    <label class="sw" style="margin:0 0 8px;font-weight:600"><input type="checkbox" data-k="insurable"${c.insurable?' checked':''}> Buyer can add insurance</label>`:''}
+    <label class="f">Terms buyers see<textarea data-k="terms" style="min-height:64px">${esc(c.terms||'')}</textarea></label></div>`).join('')}
+  <div class="grid2"><label class="f">Insurance price (USD)<input name="insurance" inputmode="decimal" value="${esc(s.insurance)}"></label></div>
+  <label class="f">Shipping terms for every order abroad<textarea name="shippingTerms" style="min-height:90px">${esc(s.shippingTerms||'')}</textarea></label>
+  <p class="hint">Buyers only see couriers that are ticked and have a price for their country. Airway Express quote (22 Dec 2026, 0.5 kg, excl. duty and tax): DHL Rp 1.158.000 US / 1.405.000 UK, UPS 942.000 / 814.160, Aramex 722.000 / 596.000, Airway Go 722.000 / 377.000, insurance Rp 250.000. Lion Parcel Rp 815.000. DHL envelope: DHL direct, Rp 859.883 to London.</p>
   <label class="sw"><input type="checkbox" name="shipAbroad"${s.shipAbroad?' checked':''}> Ship physical cards abroad</label>
   <p class="hint" style="margin-top:-6px">Off: physical cards ship inside ${esc(s.homeCountry)} only, digital cards sell everywhere.</p>
   <label class="f">Free shipping from (cards total, 0 = never)<input name="freeOver" inputmode="decimal" value="${esc(s.freeOver)}"></label>
