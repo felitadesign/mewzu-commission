@@ -143,12 +143,12 @@ const COND={'Near Mint':'Like new, crisp corners. Your new prints.','Lightly Pla
 let D={cards:[],orders:[],settings:{},statuses:[],conditions:[],finishes:[]},tab='cards',cur=null,form=null;
 const TABS=[
   ['cards','Cards',()=>D.cards.length],
-  ['pay','To pay',()=>D.orders.filter(o=>o.status==='Waiting for payment').length],
+  ['pay','To pay',()=>D.orders.filter(o=>o.status==='Waiting for payment'||o.status==='Waiting for shipping quote').length],
   ['ship','To ship',()=>D.orders.filter(o=>o.status==='Paid').length],
   ['done','Done',()=>D.orders.filter(o=>['Shipped','Delivered','Cancelled'].includes(o.status)).length],
   ['set','Settings',()=>''],
 ];
-const ORD={pay:o=>o.status==='Waiting for payment',ship:o=>o.status==='Paid',done:o=>['Shipped','Delivered','Cancelled'].includes(o.status)};
+const ORD={pay:o=>o.status==='Waiting for payment'||o.status==='Waiting for shipping quote',ship:o=>o.status==='Paid',done:o=>['Shipped','Delivered','Cancelled'].includes(o.status)};
 
 function render(){
   $('tabs').innerHTML=TABS.map(([k,l,n])=>{const c=n();return `<button type="button" data-tab="${k}" aria-pressed="${k===tab}">${l}${c!==''?`<b>${c}</b>`:''}</button>`}).join('');
@@ -230,12 +230,15 @@ function openOrder(id){const o=D.orders.find(x=>x.id===id);if(!o)return;cur=id;c
   $('sheet').innerHTML=`<div class="sh-h"><div><h2>${esc(o.buyer)}</h2></div><button class="ib" data-close aria-label="Close">✕</button></div>
   <p class="meta"><b>${esc(o.id)}</b> · ${esc(o.received)}<br><a href="mailto:${esc(o.email)}">${esc(o.email)}</a>${o.phone?` · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a>`:''}</p>
   <div class="chips"><span class="chip st">${esc(o.status)}</span><span class="chip ${o.payment==='Paid'?'paid':'unpaid'}">${esc(o.payment)}</span>${o.paidVia?`<span class="chip">${esc(o.paidVia)}</span>`:''}</div><div style="height:12px"></div>
-  ${o.status==='Paid'&&!digOnly?`<div class="sec"><h3>Ship it</h3><div class="grid2"><label class="f">Courier<input id="courier" list="couriers" value="${esc(o.courier)}" placeholder="JNE"></label><label class="f">Tracking number<input id="tracking" value="${esc(o.tracking)}"></label></div>
+  ${o.status==='Waiting for shipping quote'?`<div class="sec"><h3>Send shipping quote · ${esc(o.country)}</h3><div class="grid2"><label class="f">Shipping (USD)<input id="quote" inputmode="decimal" placeholder="40"></label><label class="f">Courier<input id="qcourier" list="couriers" placeholder="DHL Express"></label></div>
+    <datalist id="couriers"><option>Pos Indonesia</option><option>Lion Parcel</option><option>Airway Go</option><option>Aramex</option><option>UPS</option><option>DHL Express</option></datalist>
+    <button class="btn rose" style="width:100%" data-quote>Send quote · emails payment buttons</button></div>`
+  :o.status==='Paid'&&!digOnly?`<div class="sec"><h3>Ship it</h3><div class="grid2"><label class="f">Courier<input id="courier" list="couriers" value="${esc(o.courier)}" placeholder="JNE"></label><label class="f">Tracking number<input id="tracking" value="${esc(o.tracking)}"></label></div>
     <datalist id="couriers"><option>JNE</option><option>J&amp;T</option><option>SiCepat</option><option>AnterAja</option><option>Pos Indonesia</option><option>EMS</option><option>DHL</option></datalist>
     <button class="btn rose" style="width:100%" data-ship>Mark as shipped · emails tracking</button></div>`
   :nx?`<button class="btn rose" style="width:100%;margin-bottom:12px" data-set="${nx[0]}">${digOnly&&nx[0]==='Paid'?'Mark as paid · emails download link':nx[1]}</button>`:''}
   <div class="sec"><h3>Items</h3><pre style="color:var(--ink)">${esc(o.items)}</pre>
-    <div style="margin-top:8px;font-size:15px">Cards ${money(o.subtotal)}${o.shipTo?` · shipping ${money(o.shipping)}`:''} · <b>total ${money(o.total)}</b></div></div>
+    <div style="margin-top:8px;font-size:15px">Cards ${money(o.subtotal)}${o.status==='Waiting for shipping quote'?' · shipping to quote':`${o.shipTo?` · shipping ${money(o.shipping)}`:''} · <b>total ${money(o.total)}</b>`}</div></div>
   ${o.shipTo?`<div class="sec"><h3>Ship to <button class="copy" data-copy>Copy</button></h3><pre style="color:var(--ink)" id="addr">${esc(o.shipTo)}${o.phone?'\n'+esc(o.phone):''}</pre></div>`:''}
   ${o.note?`<div class="sec"><h3>Buyer's note</h3><pre style="color:var(--ink)">${esc(o.note)}</pre></div>`:''}
   <div class="sec"><h3>My notes</h3><textarea id="notes" placeholder="Only you see this">${esc(o.notes)}</textarea><button class="btn" style="width:100%;margin-top:8px" data-notes>Save notes</button></div>
@@ -262,6 +265,8 @@ function settings(){const s=D.settings;
   <label class="f">Shipping terms for every order abroad<textarea name="shippingTerms" style="min-height:90px">${esc(s.shippingTerms||'')}</textarea></label>
   <p class="hint">Buyers only see couriers that are ticked and have a price for their country. Airway Express quote (22 Dec 2026, 0.5 kg, excl. duty and tax): DHL Rp 1.158.000 US / 1.405.000 UK, UPS 942.000 / 814.160, Aramex 722.000 / 596.000, Airway Go 722.000 / 377.000, insurance Rp 250.000. Lion Parcel Rp 815.000. DHL envelope: DHL direct, Rp 859.883 to London.</p>
   <label class="sw"><input type="checkbox" name="shipAbroad"${s.shipAbroad?' checked':''}> Ship physical cards abroad</label>
+  <label class="sw"><input type="checkbox" name="quoteOther"${s.quoteOther!==false?' checked':''}> Other countries (not US/UK): I email a shipping quote first</label>
+  <label class="f">Message buyers see about the quote<textarea name="quoteNote" style="min-height:64px">${esc(s.quoteNote||'')}</textarea></label>
   <p class="hint" style="margin-top:-6px">Off: physical cards ship inside ${esc(s.homeCountry)} only, digital cards sell everywhere.</p>
   <label class="f">Free shipping from (cards total, 0 = never)<input name="freeOver" inputmode="decimal" value="${esc(s.freeOver)}"></label>
   <label class="f">I ship within<input name="shipDays" value="${esc(s.shipDays)}"></label>
@@ -278,7 +283,7 @@ if(!KEY){$('lock').hidden=false}else{
   $('add').addEventListener('click',()=>cardForm(null));
   $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}});
   $('list').addEventListener('click',e=>{const b=e.target.closest('[data-card],[data-order]');if(!b)return;b.dataset.card?cardForm(b.dataset.card):openOrder(b.dataset.order)});
-  $('list').addEventListener('submit',e=>{if(e.target.id!=='sf')return;e.preventDefault();const f=new FormData(e.target);const s=Object.fromEntries(f);s.open=!!f.get('open');s.shipAbroad=!!f.get('shipAbroad');
+  $('list').addEventListener('submit',e=>{if(e.target.id!=='sf')return;e.preventDefault();const f=new FormData(e.target);const s=Object.fromEntries(f);s.open=!!f.get('open');s.shipAbroad=!!f.get('shipAbroad');s.quoteOther=!!f.get('quoteOther');
     s.couriers=[...e.target.querySelectorAll('[data-cour]')].map(b=>{const o={id:b.dataset.cour};b.querySelectorAll('[data-k]').forEach(i=>o[i.dataset.k]=i.type==='checkbox'?i.checked:i.value);return o});
     toast('Saving…');api('adminShopSettings',[s]).then(r=>{D.settings=r;render();toast('Settings saved')}).catch(er=>toast(er.message,true))});
   $('sheet').addEventListener('submit',e=>{if(e.target.id==='cf')saveCard(e)});
@@ -287,6 +292,7 @@ if(!KEY){$('lock').hidden=false}else{
     else if(t.dataset.type){form.type=t.dataset.type;typeUi()}
     else if(t.hasAttribute('data-del')){if(confirm('Delete this card? Past orders keep their details.'))api('adminShopDelete',[cur]).then(()=>{D.cards=D.cards.filter(c=>c.id!==cur);render();$('dlg').close();toast('Card deleted')}).catch(er=>toast(er.message,true))}
     else if(t.dataset.set)change({status:t.dataset.set},`Status: ${t.dataset.set}`);
+    else if(t.hasAttribute('data-quote')){const q=$('quote').value.trim();if(!(parseFloat(q)>=0))return toast('Enter the shipping price in USD',true);change({quote:q,courier:$('qcourier').value.trim()},'Quote sent')}
     else if(t.hasAttribute('data-ship')){const tr=$('tracking').value.trim();if(!tr&&!confirm('Ship without a tracking number?'))return;change({status:'Shipped',courier:$('courier').value.trim(),tracking:tr},'Marked as shipped')}
     else if(t.hasAttribute('data-cancel')){if(confirm('Cancel this order? Its cards go back in stock and the buyer gets an email.'))change({status:'Cancelled'},'Order cancelled')}
     else if(t.hasAttribute('data-notes'))change({notes:$('notes').value},'Notes saved');
