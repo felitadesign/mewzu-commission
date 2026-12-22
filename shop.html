@@ -277,7 +277,7 @@ details.ask summary{cursor:pointer;font-weight:800;padding:8px 0;color:var(--ink
 </section>
 </main>
 
-<footer class="band"><img src="assets/logo-full.png" alt="MEWZU" loading="lazy"><div class="foot"><a href="./">Commissions</a><a href="portfolio.html">Portfolio</a><a href="shop.html">Shop</a><a href="./#track">Track a commission</a><a href="https://ko-fi.com/mewzu" rel="noopener">Ko-fi</a></div>Questions? Message me on Instagram or Facebook, or reply to your order email.<span class="ty">thank you for supporting my art ♡</span><small style="display:block;margin-top:8px;font-size:13px">© MEWZU. All artwork is copyrighted. Please don't repost, edit, or use it for AI training or datasets.</small></footer>
+<footer class="band"><img src="assets/logo-full.png" alt="MEWZU" loading="lazy"><div class="foot"><a href="./">Commissions</a><a href="portfolio.html">Portfolio</a><a href="shop.html">Shop</a><a href="./#track">Track a commission</a><a href="https://ko-fi.com/mewzu" rel="noopener">Ko-fi</a></div>Questions? Message me on <a href="https://www.instagram.com/mewzu.id/" target="_blank" rel="noopener">Instagram @mewzu.id</a> or Facebook, or reply to your order email.<span class="ty">thank you for supporting my art ♡</span><small style="display:block;margin-top:8px;font-size:13px">© MEWZU. All artwork is copyrighted. Please don't repost, edit, or use it for AI training or datasets.</small></footer>
 
 <dialog id="zoom" class="zoom"><div class="dl" id="zoomIn"></div></dialog>
 <dialog id="cart"><div class="dl" id="cartIn"></div></dialog>
@@ -336,7 +336,8 @@ function zoom(id){const c=card(id);if(!c)return;
     <div class="r2"><div class="f"><label for="aName">Name <small>(optional)</small></label><input type="text" id="aName" autocomplete="name" value="${esc(JSON.parse(localStorage.getItem(FK)||'{}').name||'')}"></div><div class="f"><label for="aEmail">Email</label><input type="email" id="aEmail" autocomplete="email" value="${esc(JSON.parse(localStorage.getItem(FK)||'{}').email||'')}"></div></div>
     <div class="f"><label for="aQ">Your question</label><textarea id="aQ" placeholder="Could you send a photo of the back corners?"></textarea></div>
     <input type="text" id="aWeb" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
-    <p class="err" id="aErr" role="alert"></p><button class="btn ghost" style="width:100%" id="aBtn">Send question</button></form></details>`:''}
+    <p class="err" id="aErr" role="alert"></p><button class="btn ghost" style="width:100%" id="aBtn">Send question</button></form>
+    <p class="note" style="margin:10px 0 0;text-align:center">Prefer chatting? <a href="https://ig.me/m/mewzu.id" target="_blank" rel="noopener">Message me on Instagram (@mewzu.id)</a></p></details>`:''}
   <button type="button" class="btn rose" style="width:100%;margin-top:10px" data-add="${esc(c.id)}"${out(c)||!D.open?' disabled':''}>${out(c)?'Sold out':'Add to cart'}</button>`;
   $('zoom').showModal()}
 
