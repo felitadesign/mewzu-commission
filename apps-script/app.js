@@ -2581,7 +2581,7 @@ function shipOptions(country) {
   return {
     quote: false,
     couriers: shopCouriersFor_(s, c).map(x => ({ id: x.id, name: x.name, price: x.price, days: (x.daysBy || {})[c] || x.days || '',
-      terms: x.terms || '', note: (x.noteBy || {})[c] || x.note || '', ins: shopInsUsd_(s, x, PRINT_PRICE * 2) })),
+      terms: x.terms || '', note: (x.noteBy || {})[c] || x.note || '', ins: x.insurable ? shopInsUsd_(s, x, PRINT_PRICE * 2) : 0 })),
   };
 }
 /** The print part of an order, or null. Throws a friendly error when something is missing. */
@@ -2595,7 +2595,7 @@ function printFor_(p, t, str) {
   let ship;
   try { ship = shopShipping_(s, 0, country, true, str(p.courier, 40)); }
   catch (err) { throw new Error(/locally/.test(err.message) ? 'Printed cards can\'t ship to ' + country + ' yet. Untick the printed copy to order digital only.' : err.message); }
-  const ins = ship.courier && p.ins ? shopInsUsd_(s, ship.courier, printUsd) : 0;
+  const ins = ship.courier && ship.courier.insurable && p.ins ? shopInsUsd_(s, ship.courier, printUsd) : 0;
   const total = printUsd + (Number(ship.price) || 0) + ins;
   const line = (n > 1 ? n + ' printed cards' : 'Yes') + ' (+$' + printUsd + ')' + (ship.quote ? ', shipping to ' + country + ': quote by email (not in total)'
     : ', ' + ship.courier.name + ' to ' + country + ' $' + ship.price + (ins ? ', insured +$' + ins : ''));
