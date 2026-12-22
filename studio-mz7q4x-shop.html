@@ -159,7 +159,7 @@ function render(){
   if(tab==='cards'){
     $('list').innerHTML=D.cards.length?D.cards.map(c=>`<button type="button" class="card" data-card="${esc(c.id)}"><div class="crow">${c.front?`<img class="thumb" src="${esc(c.front)}" alt="">`:'<span class="thumb"></span>'}<div>
       <div class="r1"><span class="nm">${esc(c.name)}</span><span class="pos">${money(c.price)}</span></div>
-      <div class="chips"><span class="chip ${c.type==='Digital'?'dg':''}">${c.type}</span>${c.type!=='Digital'?`<span class="chip ${c.stock>0?'paid':'unpaid'}">${c.stock>0?c.stock+' in stock':'Sold out'}</span>${c.condition?`<span class="chip">${esc(c.condition)}</span>`:''}`:''}${c.finish&&c.finish!=='Regular'?`<span class="chip">${esc(c.finish)}</span>`:''}${c.show?'':'<span class="chip off">Hidden</span>'}${c.sold?`<span class="chip">${c.sold} sold</span>`:''}</div></div></div></button>`).join('')
+      <div class="chips"><span class="chip ${c.type==='Digital'?'dg':''}">${c.official?'✅ Official':c.type==='Physical'?'🎨 Custom':c.type}</span>${c.type!=='Digital'?`<span class="chip ${c.stock>0?'paid':'unpaid'}">${c.stock>0?c.stock+' in stock':'Sold out'}</span>${c.condition?`<span class="chip">${esc(c.condition)}</span>`:''}`:''}${c.finish&&c.finish!=='Regular'?`<span class="chip">${esc(c.finish)}</span>`:''}${c.show?'':'<span class="chip off">Hidden</span>'}${c.sold?`<span class="chip">${c.sold} sold</span>`:''}</div></div></div></button>`).join('')
       :'<p class="empty">No cards yet. Tap "+ Add card" to list your first one ✨</p>';
   }else if(tab==='set')settings();
   else{const list=D.orders.filter(ORD[tab]);
@@ -178,7 +178,7 @@ $('pinForm').addEventListener('submit',e=>{e.preventDefault();const a=$('pin').v
 
 /* ---- card form */
 function cardForm(id){const c=id?D.cards.find(x=>x.id===id):null;cur=id||null;
-  form={type:c?c.type:'Physical',front:c?c.frontRaw:'',back:c?c.backRaw:'',file:c?c.file:''};
+  form={type:c?c.type:'Physical',official:!!(c&&c.official),front:c?c.frontRaw:'',back:c?c.backRaw:'',file:c?c.file:''};
   const opt=(list,v)=>list.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
   $('sheet').innerHTML=`<div class="sh-h"><h2>${c?'Edit card':'Add a card'}</h2><button class="ib" data-close aria-label="Close">✕</button></div>
   ${c?`<p class="meta">${esc(c.id)} · ${c.sold||0} sold</p>`:'<p class="meta">Only the name, price and a front photo are needed. Everything else is optional.</p>'}
@@ -187,6 +187,11 @@ function cardForm(id){const c=id?D.cards.find(x=>x.id===id):null;cur=id||null;
     <p class="hint">Plain background, no flash, soft light, like eBay and TCGplayer ask. Show any flaw up close.</p></div>
   <label class="f">Card name<input name="name" required value="${esc(c?c.name:'')}" placeholder="Sylveon holiday card"></label>
   <div class="f" style="margin-bottom:12px"><b style="font-size:14px">Type</b><div class="seg" style="margin-top:4px">${D.types.map(t=>`<button type="button" data-type="${t}" aria-pressed="${t===form.type}">${t==='Physical'?'📦 Card':t==='Mail'?'✉️ Mail':'💾 Digital'}</button>`).join('')}</div></div>
+  <div class="f" data-card style="margin-bottom:12px"><b style="font-size:14px">Art</b><div class="seg" style="margin-top:4px"><button type="button" data-art="custom" aria-pressed="${!form.official}">🎨 My custom card</button><button type="button" data-art="official" aria-pressed="${!!form.official}">✅ Official card</button></div></div>
+  <div class="sec" data-off><h3>Official card details <small style="font-weight:600">(all optional)</small></h3>
+    <div class="grid2"><label class="f">Set<input name="set" value="${esc(c&&c.set||'')}" placeholder="Scarlet &amp; Violet 151"></label><label class="f">Card number<input name="number" value="${esc(c&&c.number||'')}" placeholder="199/165"></label></div>
+    <div class="grid2"><label class="f">Language<select name="language">${['','ID','JP','EN'].map(l=>`<option value="${l}"${(c&&c.language||'')===l?' selected':''}>${l?{ID:'🇮🇩 ID · Indonesian',JP:'🇯🇵 JP · Japanese',EN:'🇬🇧 EN · English'}[l]:'Not set'}</option>`).join('')}</select></label><label class="f">Rarity<input name="rarity" value="${esc(c&&c.rarity||'')}" placeholder="Special Illustration Rare"></label></div>
+    <p class="hint" style="margin:0">Photograph the real card you're selling, front and back.</p></div>
   <div class="grid2"><label class="f">Price (USD)<input name="price" inputmode="decimal" required value="${c?esc(c.price):''}"></label>
   <label class="f" data-phys>Stock<input name="stock" inputmode="numeric" value="${c&&c.stock!=null?esc(c.stock):'1'}"></label></div>
   <label class="f" data-card>Condition<select name="condition">${opt(D.conditions,c&&c.condition||'Near Mint')}</select></label><p class="ci" data-card id="ci"></p>
@@ -201,7 +206,7 @@ function cardForm(id){const c=id?D.cards.find(x=>x.id===id):null;cur=id||null;
   typeUi();$('dlg').showModal()}
 function thumbHtml(raw){const m=String(raw||'').match(/(?:\/d\/|id=)([\w-]{20,})/);const src=m?`https://drive.google.com/thumbnail?id=${m[1]}&sz=w600`:/^https:\/\//.test(raw||'')?raw:'';
   return src?`<img src="${esc(src)}" alt="">`:'<div class="ph0">No photo</div>'}
-function typeUi(){const d=form.type==='Digital';document.querySelectorAll('[data-phys]').forEach(e=>e.hidden=d);document.querySelectorAll('[data-dig]').forEach(e=>e.hidden=!d);document.querySelectorAll('[data-card]').forEach(e=>e.hidden=form.type!=='Physical');
+function typeUi(){const d=form.type==='Digital';document.querySelectorAll('[data-phys]').forEach(e=>e.hidden=d);document.querySelectorAll('[data-dig]').forEach(e=>e.hidden=!d);document.querySelectorAll('[data-card]').forEach(e=>e.hidden=form.type!=='Physical');document.querySelectorAll('[data-off]').forEach(e=>e.hidden=form.type!=='Physical'||!form.official);document.querySelectorAll('[data-art]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.art==='official')===!!form.official));
   document.querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===form.type));
   const s=document.querySelector('#cf [name=condition]');if(s)$('ci').textContent=COND[s.value]||''}
 
@@ -219,7 +224,7 @@ async function uploadFile(file){if(file.size>34e6)return toast('Over 34 MB: put 
   catch(e){toast(e.message,true)}finally{busy(false)}}
 function saveCard(e){e.preventDefault();const f=new FormData(e.target);
   const c={id:cur,name:f.get('name'),type:form.type,price:f.get('price'),stock:f.get('stock'),condition:f.get('condition'),finish:f.get('finish'),description:f.get('description'),
-    front:document.querySelector('[data-link=front]').value.trim(),back:document.querySelector('[data-link=back]').value.trim(),file:f.get('file')||'',show:!!f.get('show')};
+    front:document.querySelector('[data-link=front]').value.trim(),back:document.querySelector('[data-link=back]').value.trim(),file:f.get('file')||'',show:!!f.get('show'),official:form.type==='Physical'&&!!form.official,set:f.get('set')||'',number:f.get('number')||'',language:f.get('language')||'',rarity:f.get('rarity')||''};
   if(!c.name.trim())return toast('Please add a name',true);if(!(parseFloat(c.price)>=0))return toast('Please add a price',true);
   busy(true);api('adminShopSave',[c]).then(r=>{const i=D.cards.findIndex(x=>x.id===r.id);if(i>-1)D.cards[i]=r;else D.cards.push(r);render();$('dlg').close();toast(cur?'Card saved':'Card added to the shop 🎉')})
     .catch(er=>toast(er.message,true)).finally(()=>busy(false))}
@@ -262,6 +267,7 @@ function settings(){const s=D.settings;
     <label class="sw" style="margin:0 0 8px;font-weight:600"><input type="checkbox" data-k="insurable"${c.insurable?' checked':''}> Buyer can add insurance</label>`:''}
     <label class="f">Short note at checkout <small>(one line, optional)</small><input data-k="note" value="${esc(c.note||'')}" placeholder="UK: import tax included"></label>
     <label class="f">Full terms <small>(behind a tap)</small><textarea data-k="terms" style="min-height:64px">${esc(c.terms||'')}</textarea></label></div>`).join('')}
+  <div class="sec"><h3>Digital bundle</h3><div class="grid2"><label class="f">Any … digital cards <small>(0 = off)</small><input name="bundleQty" inputmode="numeric" value="${esc(s.bundleQty==null?3:s.bundleQty)}"></label><label class="f">for (USD)<input name="bundlePrice" inputmode="decimal" value="${esc(s.bundlePrice==null?10:s.bundlePrice)}"></label></div></div>
   <div class="grid2"><label class="f">Insurance price (USD)<input name="insurance" inputmode="decimal" value="${esc(s.insurance)}"></label></div>
   <label class="f">Shipping terms for every order abroad<textarea name="shippingTerms" style="min-height:90px">${esc(s.shippingTerms||'')}</textarea></label>
   <p class="hint">Buyers only see couriers that are ticked and have a price for their country. Airway Express quote (22 Dec 2026, 0.5 kg, excl. duty and tax): DHL Rp 1.158.000 US / 1.405.000 UK, UPS 942.000 / 814.160, Aramex 722.000 / 596.000, Airway Go 722.000 / 377.000, insurance Rp 250.000. Lion Parcel Rp 815.000. DHL envelope: DHL direct, Rp 859.883 to London.</p>
@@ -291,6 +297,7 @@ if(!KEY){$('lock').hidden=false}else{
   $('sheet').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
     if(t.hasAttribute('data-close'))$('dlg').close();
     else if(t.dataset.type){form.type=t.dataset.type;typeUi()}
+    else if(t.dataset.art){form.official=t.dataset.art==='official';typeUi()}
     else if(t.hasAttribute('data-del')){if(confirm('Delete this card? Past orders keep their details.'))api('adminShopDelete',[cur]).then(()=>{D.cards=D.cards.filter(c=>c.id!==cur);render();$('dlg').close();toast('Card deleted')}).catch(er=>toast(er.message,true))}
     else if(t.dataset.set)change({status:t.dataset.set},`Status: ${t.dataset.set}`);
     else if(t.hasAttribute('data-quote')){const q=$('quote').value.trim();if(!(parseFloat(q)>=0))return toast('Enter the shipping price in USD',true);change({quote:q,courier:$('qcourier').value.trim()},'Quote sent')}
