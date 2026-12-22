@@ -355,7 +355,12 @@ function doPost(e) {
       else if (api.action === 'adminUpdate') result = { ok: true, data: adminUpdate.apply(null, api.args || []) };
       else if (api.action === 'adminUpload') result = { ok: true, data: adminUpload.apply(null, api.args || []) };
       else if (api.action === 'adminAdd') result = { ok: true, data: adminAdd.apply(null, api.args || []) };
-      else if (api.action === 'shopList') result = { ok: true, data: shopList() };
+      else if (api.action === 'shopList') result = { ok: true, data: shopList(api.args && api.args[0]) };
+      else if (api.action === 'gachaInfo') result = { ok: true, data: gachaInfo(api.args && api.args[0]) };
+      else if (api.action === 'gachaDraw') result = { ok: true, data: gachaDraw(api.args && api.args[0]) };
+      else if (api.action === 'adminGacha') result = { ok: true, data: adminGacha(api.args && api.args[0]) };
+      else if (api.action === 'adminGachaSave') result = { ok: true, data: adminGachaSave.apply(null, api.args || []) };
+      else if (api.action === 'adminGachaNew') result = { ok: true, data: adminGachaNew.apply(null, api.args || []) };
       else if (api.action === 'shopCheckout') result = { ok: true, data: shopCheckout(api.args && api.args[0]) };
       else if (api.action === 'shopAsk') result = { ok: true, data: shopAsk(api.args && api.args[0]) };
       else if (api.action === 'adminShop') result = { ok: true, data: adminShop(api.args && api.args[0]) };
@@ -839,6 +844,7 @@ function tick() {
     lock.releaseLock();
   }
   try { shopTick_(); } catch (err) { Logger.log('Shop: ' + err.message); }
+  try { gachaTick_(); } catch (err) { Logger.log('Gacha: ' + err.message); }
   try { if (Date.now() - started < 200000) makeWebPreviews_(started); } catch (err) { Logger.log('Previews: ' + err.message); }
 }
 
@@ -1692,7 +1698,7 @@ function shopCard_(r, withPrivate) {
 function shopBundle_(s, items) {
   const q = parseInt(s.bundleQty, 10) || 0, bp = Number(s.bundlePrice) || 0;
   if (q < 2 || !(bp > 0)) return { discount: 0, groups: 0 };
-  const prices = items.filter(i => i.type === 'Digital').map(i => Number(i.price) || 0).sort((a, b) => b - a);
+  const prices = items.filter(i => i.type === 'Digital' && !i.files).map(i => Number(i.price) || 0).sort((a, b) => b - a);
   const groups = Math.floor(prices.length / q);
   const full = prices.slice(0, groups * q).reduce((t, p) => t + p, 0);
   return { discount: Math.max(0, Math.round((full - groups * bp) * 100) / 100), groups: groups };
@@ -1721,14 +1727,16 @@ function shopAsk(p) {
   return { ok: true };
 }
 
-/** Public: the cards for the shop page. */
-function shopList() {
+/** Public: the cards for the shop page. gachaToken: the visitor's own gacha draw, if they have one. */
+function shopList(gachaToken) {
+  let gacha = null;
+  try { gacha = gachaInfo(gachaToken); } catch (err) { Logger.log('Gacha: ' + err.message); } // never blocks the shop
   const s = shopSettings_();
   const cards = shopRead_(shopTab_('Shop', SHOP_HEADERS)).rows
     .filter(r => String(r['Show in shop'] || 'Yes') !== 'No' && String(r['Name'] || '').trim())
     .map(r => shopCard_(r, false));
   return {
-    open: !!s.open, cards: cards, conditions: SHOP_CONDITIONS,
+    open: !!s.open, cards: cards, conditions: SHOP_CONDITIONS, gacha: gacha,
     shipping: { homeCountry: s.homeCountry, shipAbroad: !!s.shipAbroad, freeOver: s.freeOver, shipDays: s.shipDays,
       couriers: s.couriers.filter(c => c.on && (c.area === 'home' ? true : s.shipAbroad && (c.price > 0 || c.priceUS > 0 || c.priceUK > 0 || Object.keys(c.rates || {}).length)))
         .map(c => ({ id: c.id, name: c.name, area: c.area, price: shopUsd_(s, c.price), priceUS: shopUsd_(s, c.priceUS), priceUK: shopUsd_(s, c.priceUK),
@@ -1773,6 +1781,11 @@ function shopCheckout(p) {
     const byId = {}; data.rows.forEach(r => byId[String(r['Card ID'])] = r);
     const items = [];
     want.forEach(w => {
+      if (/^GSET-/.test(w.id)) { // the rest of a gacha set: not a row of the Shop tab
+        const g = gachaSetItem_(w.id);
+        if (!items.some(x => x.id === g.id)) items.push(g);
+        return;
+      }
       const r = byId[w.id];
       if (!r || String(r['Show in shop'] || 'Yes') === 'No') throw new Error('A card in your cart is no longer for sale. Please refresh the page.');
       const c = shopCard_(r, true);
@@ -1804,7 +1817,7 @@ function shopCheckout(p) {
     const total = Math.round((subtotal + shipping) * 100) / 100;
 
     // Hold the cards: stock down, sold up.
-    items.forEach(i => {
+    items.filter(i => i.row).forEach(i => {
       const f = { 'Sold': i.sold + i.qty };
       if (i.type !== 'Digital') f['Stock'] = i.stock - i.qty;
       shopWrite_(sh, data.head, i.row, f);
@@ -1824,7 +1837,7 @@ function shopCheckout(p) {
       'Courier': ship.courier ? ship.courier.name + (insured ? ' + insurance' : '') : '',
       'Payment': 'Unpaid', 'Status': ship.quote ? 'Waiting for shipping quote' : 'Waiting for payment',
       'Last emailed': ship.quote ? 'Waiting for shipping quote' : 'Waiting for payment',
-      'Item data': JSON.stringify(items.map(i => ({ id: i.id, name: i.name, type: i.type, price: i.price, qty: i.qty }))),
+      'Item data': JSON.stringify(items.map(i => ({ id: i.id, name: i.name, type: i.type, price: i.price, qty: i.qty, files: i.files }))),
     };
     shopAppend_(osh, ohead, order);
   } finally {
@@ -1931,14 +1944,22 @@ function shopStatusEmail_(o, status) {
 function shopDigitalLinks_(digital) {
   if (!digital.length) return [];
   const rows = shopRead_(shopTab_('Shop', SHOP_HEADERS)).rows;
-  return digital.map(i => {
+  const list = [];
+  digital.forEach(i => { if (i.files) i.files.forEach(f => list.push(f)); else list.push(i); });
+  return list.map(i => {
+    if (i.url) { shopShare_(i.url); return { name: i.name, url: i.url }; }
     const r = rows.find(x => String(x['Card ID']) === i.id);
     const url = r ? String(r['Digital file link'] || '').trim() : '';
     if (!/^https:\/\//.test(url)) return null;
-    const m = url.match(/(?:\/d\/|id=)([\w-]{20,})/);
-    if (m) { try { DriveApp.getFileById(m[1]).setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (err) { /* a folder or not yours */ } }
+    shopShare_(url);
     return { name: i.name, url: url };
   }).filter(Boolean);
+}
+
+/** Opens a Drive file to "anyone with the link". */
+function shopShare_(url) {
+  const m = String(url).match(/(?:\/d\/|id=)([\w-]{20,})/);
+  if (m) { try { DriveApp.getFileById(m[1]).setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (err) { /* a folder or not yours */ } }
 }
 
 /* ---- order changes (admin page, Ko-fi, auto-cancel) */
@@ -2171,6 +2192,231 @@ function adminShopSettings(key, s) {
   };
   PropertiesService.getScriptProperties().setProperty('SHOP_SETTINGS', JSON.stringify(next));
   return next;
+}
+
+/* ---------------------------------------------------------------- seasonal gacha (free digital card)
+ * One round = one season. Visitors draw a random card on gacha.html and get its file by email; the page then
+ * offers the cards they are missing as one set, sold through the normal shop checkout (item id GSET-D.token / GSET-P.token).
+ * Everything is edited in Shop manager > Gacha. Settings: script property GACHA. Draws: tab "Gacha draws".
+ */
+
+const GACHA_HEADERS = ['Token', 'Time', 'Season', 'Name', 'Email', 'Person', 'Card', 'Card name', 'File', 'Past buyer', 'Emailed'];
+const GACHA_WHO = ['everyone', 'bonus', 'buyers']; // one draw each / one, and two for past buyers / past buyers only
+const GACHA_LOOKS = ['christmas', 'everyday'];
+const GACHA_MAIL_RESERVE = 30; // Gmail allows about 100 emails a day: these stay free for order emails
+const GACHA_DEFAULTS = {
+  on: false, season: 1, look: 'christmas', who: 'buyers', ends: '2026-12-31',
+  title: 'Draw a free Eeveelution card',
+  text: 'Turn the machine and get one digital card from my set of nine. Every card has the same chance.',
+  setName: 'Eeveelution', priceDigital: 20, physOn: true, pricePhys: 40,
+  cards: ['Eevee', 'Vaporeon', 'Jolteon', 'Flareon', 'Espeon', 'Umbreon', 'Leafeon', 'Glaceon', 'Sylveon']
+    .map((n, i) => ({ key: 'c' + (i + 1), name: n, img: '', file: '' })),
+};
+
+function gachaSettings_() {
+  let g = {};
+  try { g = JSON.parse(PropertiesService.getScriptProperties().getProperty('GACHA') || '{}'); } catch (err) { g = {}; }
+  return Object.assign({}, GACHA_DEFAULTS, g);
+}
+
+/** 'on', 'ended' (no new draws, but people who drew can still buy their set) or 'off'. */
+function gachaState_(g) {
+  if (!g.on) return 'off';
+  return g.ends && new Date() > new Date(g.ends + 'T23:59:59+07:00') ? 'ended' : 'on';
+}
+
+function gachaTab_() {
+  const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'));
+  let sh = ss.getSheetByName('Gacha draws');
+  if (!sh) {
+    sh = ss.insertSheet('Gacha draws');
+    sh.getRange(1, 1, 1, GACHA_HEADERS.length).setValues([GACHA_HEADERS]).setFontWeight('bold').setBackground('#fde8ec');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+/** The same inbox counts as the same person: a.b+x@gmail.com = ab@gmail.com. */
+function gachaPerson_(email) {
+  const at = email.lastIndexOf('@');
+  let user = email.slice(0, at).toLowerCase().replace(/\+.*$/, ''), host = email.slice(at + 1).toLowerCase();
+  if (host === 'googlemail.com') host = 'gmail.com';
+  if (host === 'gmail.com') user = user.replace(/\./g, '');
+  return user + '@' + host;
+}
+
+/** Has this person paid for a commission or shop order, or is their email on your own list? Tips and cancelled orders don't count. */
+function gachaIsBuyer_(person) {
+  const same = x => { const e = String(x || '').trim(); return e.indexOf('@') > 0 && gachaPerson_(e) === person; };
+  const bought = o => o['Payment'] === 'Paid' && ['Cancelled', 'Tip / donation'].indexOf(o['Status']) < 0 && same(o['Email']);
+  const list = String(PropertiesService.getScriptProperties().getProperty('GACHA_BUYERS') || '');
+  if (list.split(/[\s,;]+/).some(same)) return true;
+  if (shopRead_(shopTab_('Shop orders', SHOP_ORDER_HEADERS)).rows.some(bought)) return true;
+  return shopRead_(ordersSheet_()).rows.some(bought);
+}
+
+/** Everything one person drew this season, found by the token of any of their draws. */
+function gachaMine_(g, token, rows) {
+  token = String(token || '');
+  if (!/^[a-f0-9]{20}$/.test(token)) return null;
+  rows = (rows || shopRead_(gachaTab_()).rows).filter(r => Number(r['Season']) === Number(g.season));
+  const me = rows.find(r => String(r['Token']) === token);
+  if (!me) return null;
+  const got = rows.filter(r => r['Person'] === me['Person']).map(r => String(r['Card'])).filter(k => g.cards.some(c => c.key === k));
+  return { token: token, got: got };
+}
+
+/** Public: the gacha page and the shop banner. Never includes the file links. */
+function gachaInfo(token) {
+  const g = gachaSettings_(), state = gachaState_(g);
+  if (state === 'off') return { state: state, look: g.look };
+  return {
+    state: state, look: g.look, title: g.title, text: g.text, who: g.who, setName: g.setName,
+    ends: g.ends ? Utilities.formatDate(new Date(g.ends + 'T12:00:00+07:00'), CONFIG.TIMEZONE, 'd MMMM yyyy') : '',
+    priceDigital: g.priceDigital, physOn: !!g.physOn, pricePhys: g.pricePhys,
+    cards: g.cards.map(c => ({ key: c.key, name: c.name, img: shopImg_(c.img, 700) })),
+    mine: token ? gachaMine_(g, token) : null,
+  };
+}
+
+/** Public: one draw. Drawing again with the same email returns the card(s) that person already has. */
+function gachaDraw(p) {
+  p = p || {};
+  const g = gachaSettings_(), state = gachaState_(g);
+  if (state !== 'on') throw new Error(state === 'ended' ? 'This gacha has ended. Thank you for playing!' : 'The gacha is closed right now.');
+  const email = String(p.email || '').trim().slice(0, 200), name = String(p.name || '').trim().slice(0, 80);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Please check your email address');
+  if (String(p.website || '')) throw new Error('Please try again'); // bot trap
+  const person = gachaPerson_(email);
+  const buyer = g.who === 'everyone' ? false : gachaIsBuyer_(person);
+  if (g.who === 'buyers' && !buyer) throw new Error('I can\'t find a paid order with this email. Try the email you ordered with, or message me on Instagram @mewzu.id.');
+  const limit = Math.min(g.cards.length, g.who === 'bonus' && buyer ? 2 : 1);
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  let row = null, mine;
+  try {
+    const sh = gachaTab_(), data = shopRead_(sh);
+    mine = data.rows.filter(r => Number(r['Season']) === Number(g.season) && r['Person'] === person);
+    if (mine.length < limit) {
+      const left = g.cards.filter(c => !mine.some(r => String(r['Card']) === c.key));
+      const c = left[Math.floor(Math.random() * left.length)];
+      row = { 'Token': Utilities.getUuid().replace(/-/g, '').slice(0, 20), 'Time': new Date(), 'Season': g.season, 'Name': gachaCell_(name), 'Email': gachaCell_(email), 'Person': gachaCell_(person),
+        'Card': c.key, 'Card name': c.name, 'File': c.file, 'Past buyer': g.who === 'everyone' ? '' : buyer ? 'Yes' : 'No', 'Emailed': '' };
+      shopAppend_(sh, data.head, row);
+      SpreadsheetApp.flush();
+      mine.push(row);
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  const emailed = row ? gachaMail_(g, row) : true;
+  return { token: String(mine[0]['Token']), got: mine.map(r => String(r['Card'])), isNew: !!row, emailed: emailed, left: limit - mine.length };
+}
+
+/** Typed text that starts like a formula is stored as plain text. */
+function gachaCell_(s) { return /^[=+\-@]/.test(s) ? "'" + s : s; }
+
+/** Emails one drawn card. Returns false when today's emails are nearly used up: gachaTick_ sends it later. */
+function gachaMail_(g, row) {
+  if (MailApp.getRemainingDailyQuota() <= GACHA_MAIL_RESERVE) return false;
+  let state = 'Yes';
+  try {
+    const url = String(row['File']), n = g.cards.length - 1, name = String(row['Card name']), site = siteUrl_();
+    shopShare_(url);
+    const same = Number(row['Season']) === Number(g.season) && gachaState_(g) !== 'off';
+    const link = k => `${site}/shop.html#set=${k}&t=${row['Token']}`;
+    sendMail_({
+      to: String(row['Email']).replace(/^'/, ''), name: CONFIG.ARTIST_NAME, subject: `Your free card from ${CONFIG.ARTIST_NAME}: ${name}`,
+      htmlBody: mailLayout_({ preheader: `You drew ${name}. Your card is ready to download.`, kicker: 'You drew', title: name + '!', hi: String(row['Name']).replace(/^'/, ''),
+        body: mP_('Here is your free digital card:') + mBtn_(url, 'Download ' + name) +
+          mP_('It is for your personal use only. Please don\'t resell it, share the file or print it for sale.') +
+          (same && n > 0 ? mP_(`<b>Want the whole set?</b> The other cards are waiting for you in my shop.`) +
+            `<div style="margin:4px 0 14px">${mBtn_(link('digital'), `Digital set, ${shopMoney_(g.priceDigital)}`, 'ghost')}${g.physOn ? mBtn_(link('physical'), `Printed set, ${shopMoney_(g.pricePhys)} + shipping`, 'ghost') : ''}</div>` : '') }),
+    });
+  } catch (err) { state = 'Failed: ' + String(err.message).slice(0, 120); Logger.log('Gacha email: ' + err.message); }
+  const sh = gachaTab_(), data = shopRead_(sh), r = data.rows.find(x => String(x['Token']) === String(row['Token']));
+  if (r) shopWrite_(sh, data.head, r._row, { 'Emailed': state });
+  return state === 'Yes';
+}
+
+/** Every 10 minutes (from tick): sends the cards that had to wait for the next day's emails. */
+function gachaTick_() {
+  if (!PropertiesService.getScriptProperties().getProperty('GACHA')) return;
+  const old = Date.now() - 5 * 60000, g = gachaSettings_();
+  shopRead_(gachaTab_()).rows.filter(r => !r['Emailed'] && r['Time'] instanceof Date && r['Time'].getTime() < old).slice(0, 20)
+    .forEach(r => gachaMail_(g, r));
+}
+
+/** The "complete your set" cart item. Its files are saved with the order, so a later season can't change them. */
+function gachaSetItem_(id) {
+  const m = String(id).match(/^GSET-([DP])\.([a-f0-9]{20})$/), g = gachaSettings_();
+  const mine = m && gachaState_(g) !== 'off' ? gachaMine_(g, m[2]) : null;
+  if (!mine) throw new Error('This set offer has ended. Please remove it from your cart.');
+  const phys = m[1] === 'P';
+  if (phys && !g.physOn) throw new Error('The printed set is not available right now. The digital set is.');
+  const rest = g.cards.filter(c => mine.got.indexOf(c.key) < 0), have = g.cards.filter(c => mine.got.indexOf(c.key) > -1).map(c => c.name);
+  if (!rest.length) throw new Error('You already have every card of this set.');
+  return { id: 'GSET-' + m[1], name: `${g.setName} set: ${rest.length} cards, without ${have.join(' and ')}`,
+    type: phys ? 'Physical' : 'Digital', official: false, condition: phys ? 'Near Mint' : '', finish: '', price: Number(phys ? g.pricePhys : g.priceDigital) || 0, qty: 1,
+    files: phys ? undefined : rest.map(c => ({ name: c.name, url: c.file })) }; // the printed set is print only
+}
+
+/* ---- Shop manager > Gacha */
+
+function adminGacha(key) {
+  checkAdmin_(key);
+  const g = gachaSettings_();
+  const rows = shopRead_(gachaTab_()).rows.filter(r => Number(r['Season']) === Number(g.season));
+  return {
+    settings: g, state: gachaState_(g), buyers: String(PropertiesService.getScriptProperties().getProperty('GACHA_BUYERS') || ''),
+    total: rows.length, waiting: rows.filter(r => !r['Emailed']).length, failed: rows.filter(r => /^Failed/.test(String(r['Emailed']))).length,
+    draws: rows.slice(-60).reverse().map(r => ({ name: String(r['Name'] || ''), email: String(r['Email'] || ''), card: String(r['Card name'] || ''), emailed: String(r['Emailed'] || ''),
+      time: r['Time'] instanceof Date ? Utilities.formatDate(r['Time'], CONFIG.TIMEZONE, 'd MMM, HH:mm') : '' })),
+  };
+}
+
+function adminGachaSave(key, s) {
+  checkAdmin_(key);
+  s = s || {};
+  const cur = gachaSettings_();
+  const str = (x, d, max) => String(x == null ? d : x).trim().slice(0, max);
+  const usd = (x, d) => Math.max(0, Math.round(shopNum_(x, d) * 100) / 100);
+  const seen = {};
+  const cards = (Array.isArray(s.cards) ? s.cards : cur.cards).slice(0, 16).map((c, i) => {
+    let k = String(c && c.key || '');
+    if (!/^[\w-]{1,12}$/.test(k) || seen[k]) k = 'n' + Date.now().toString(36).slice(-6) + i;
+    seen[k] = 1;
+    return { key: k, name: str(c.name, '', 60), img: str(c.img, '', 200), file: str(c.file, '', 200) };
+  });
+  const next = {
+    on: s.on == null ? !!cur.on : !!s.on, season: cur.season, look: GACHA_LOOKS.indexOf(s.look) > -1 ? s.look : cur.look,
+    who: GACHA_WHO.indexOf(s.who) > -1 ? s.who : cur.who, ends: s.ends == null ? cur.ends : /^\d{4}-\d{2}-\d{2}$/.test(s.ends) ? s.ends : '',
+    title: str(s.title, cur.title, 80) || GACHA_DEFAULTS.title, text: str(s.text, cur.text, 400), setName: str(s.setName, cur.setName, 40) || 'Card',
+    priceDigital: usd(s.priceDigital, cur.priceDigital), physOn: s.physOn == null ? !!cur.physOn : !!s.physOn, pricePhys: usd(s.pricePhys, cur.pricePhys), cards: cards,
+  };
+  if (next.on) {
+    if (!next.who) throw new Error('Choose who can draw first');
+    if (cards.length < 2) throw new Error('Add at least 2 cards first');
+    const bad = cards.filter(c => !c.name || !shopImg_(c.img) || !/^https:\/\//.test(c.file));
+    if (bad.length) throw new Error('These cards still need a name or a picture: ' + bad.map((c, i) => c.name || 'card without a name').join(', '));
+    if (!(next.priceDigital > 0) || (next.physOn && !(next.pricePhys > 0))) throw new Error('Add the set prices first');
+    if (!cur.on && gachaState_(next) === 'ended') throw new Error('The last day is in the past. Pick a new date first.');
+  }
+  const props = PropertiesService.getScriptProperties();
+  props.setProperty('GACHA', JSON.stringify(next));
+  if (s.buyers != null) props.setProperty('GACHA_BUYERS', String(s.buyers).trim().slice(0, 8500));
+  return adminGacha(key);
+}
+
+/** A new round: everyone can draw again. Turned off until the new cards are in. Past draws stay in the sheet. */
+function adminGachaNew(key, keepCards) {
+  checkAdmin_(key);
+  const cur = gachaSettings_();
+  const next = Object.assign({}, cur, { on: false, season: Number(cur.season) + 1, ends: '' });
+  if (!keepCards) next.cards = [];
+  PropertiesService.getScriptProperties().setProperty('GACHA', JSON.stringify(next));
+  return adminGacha(key);
 }
 
 const EXPORTS_ = {

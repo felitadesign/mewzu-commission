@@ -238,6 +238,11 @@ input[type=text],input[type=email],input[type=tel],select,textarea{border-radius
 details.ask{margin-top:12px;border:2px solid var(--line);border-radius:var(--r);padding:4px 12px 10px;background:var(--paper)}
 details.ask summary{cursor:pointer;font-weight:800;padding:8px 0;color:var(--ink)}
 .riskd{border:2px solid var(--ink,#2a1f24);border-radius:var(--r-lg,10px);padding:18px;max-width:340px;width:calc(100% - 40px)}.riskd::backdrop{background:rgba(30,20,30,.45)}
+.gban{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;background:var(--hi);border:var(--bd);border-radius:var(--r-lg);box-shadow:var(--sh-s);padding:14px 18px;margin-bottom:22px}
+.gban>div:nth-child(2){flex:1 1 240px}.gban b{font:800 20px/1.2 'Shantell Sans',sans-serif}.gban p{margin:4px 0 0;font-size:15px}
+.gb{display:flex;flex-wrap:wrap;gap:10px}
+.gx{display:flex;padding-left:18px}.gx img,.gx i{width:44px;aspect-ratio:5/7;object-fit:cover;border:2px solid var(--ink);border-radius:4px;background:var(--rose);margin-left:-18px;pointer-events:none}
+.gx :nth-child(1){transform:rotate(-8deg)}.gx :nth-child(3){transform:rotate(8deg)}
 </style>
 </head>
 <body>
@@ -258,6 +263,7 @@ details.ask summary{cursor:pointer;font-weight:800;padding:8px 0;color:var(--ink
       </div>
     </div>
     <p class="closed" id="closed" hidden>The shop is taking a short break, so checkout is closed. You can still look around!</p>
+    <div class="gban" id="gachaB" hidden></div>
     <div class="grid" id="grid"><p class="empty"><span class="spin"></span> Loading cards…</p></div>
   </div>
 </section>
@@ -295,7 +301,11 @@ const api=(action,args)=>fetch(API_URL,{method:'POST',body:JSON.stringify({actio
 const COND={'Near Mint':'Like new: crisp corners, no visible wear.','Lightly Played':'Tiny edge wear or light scratches.','Moderately Played':'Visible wear or a small crease.','Heavily Played':'Lots of wear or creases, still whole.','Damaged':'Tears, bends or stains.'};
 const CK='mewzu-shop-cart',FK='mewzu-shop-buyer';
 let D={cards:[],open:true,shipping:{},holdDays:3},filter='all',done=null;
+/* gacha: the visitor's own draw, and a link here from the gacha page or email (#set=digital&t=...) */
+const GK='mewzu-gacha';let gTok='',gOpen=false;try{gTok=localStorage.getItem(GK)||''}catch(e){}
 let cart=[];try{cart=JSON.parse(localStorage.getItem(CK)||'[]')}catch(e){cart=[]}
+{const m=location.hash.match(/^#set=(digital|physical)&t=([a-f0-9]{20})$/);
+  if(m){gTok=m[2];gOpen=true;try{localStorage.setItem(GK,gTok)}catch(e){}cart=cart.filter(i=>!/^GSET-/.test(i.id));cart.push({id:`GSET-${m[1]==='digital'?'D':'P'}.${gTok}`,qty:1});history.replaceState(null,'',location.pathname)}}
 const saveCart=()=>{localStorage.setItem(CK,JSON.stringify(cart));const n=cart.reduce((t,i)=>t+i.qty,0);$('cartN').textContent=n;
   const sum=cart.reduce((t,i)=>{const c=card(i.id);return t+(c?c.price*i.qty:0)},0);const on=n>0&&sum>0;$('bar').classList.toggle('on',on);document.body.classList.toggle('hasbar',on);
   if(on){$('barT').textContent=`${n} ${n===1?'card':'cards'} in your mailbox`;$('barS').textContent=`${money(sum)} · ships from ${(D.shipping||{}).homeCountry||'Indonesia'}`}};
@@ -308,8 +318,16 @@ const LANG={ID:'ID',JP:'JP',EN:'EN'};
 const STARS={'Near Mint':5,'Lightly Played':4,'Moderately Played':3,'Heavily Played':2,'Damaged':1},ABBR={'Near Mint':'NM','Lightly Played':'LP','Moderately Played':'MP','Heavily Played':'HP','Damaged':'DMG'};
 function cond(c){if(c.type==='Digital')return`<span class="cond t">${+D.bundleQty>1&&+D.bundlePrice>0?`Any ${D.bundleQty} for ${money(+D.bundlePrice)}`:'Instant download'}</span>`;if(c.type==='Mail')return'';
   const n=STARS[c.condition];return n?`<span class="cond" title="${esc(c.condition+': '+(COND[c.condition]||''))}">${'★'.repeat(n)}${'☆'.repeat(5-n)} ${ABBR[c.condition]}</span>`:''}
+/* banner: draw a free card, or complete the set you drew from. The set becomes a cart item that only this visitor sees. */
+function gacha(){const g=D.gacha,b=$('gachaB');b.hidden=true;if(!g||g.state==='off')return;const mine=g.mine;
+  if(!mine){if(g.state!=='on')return;b.hidden=false;b.innerHTML=`<div class="gx" aria-hidden="true">${g.cards.slice(0,3).map(c=>c.img?`<img src="${esc(c.img)}" alt="">`:'<i></i>').join('')}</div><div><b>${esc(g.title)}</b><p>${esc(g.text)}</p></div><a class="btn sm" href="gacha.html">Try the gacha</a>`;return}
+  const rest=g.cards.filter(c=>!mine.got.includes(c.key)),have=g.cards.filter(c=>mine.got.includes(c.key)).map(c=>c.name).join(' and ');if(!rest.length)return;
+  const it=(k,type,price)=>({id:`GSET-${k}.${mine.token}`,gset:true,name:`${g.setName} set: the other ${rest.length} cards`,type,price,stock:1,condition:'',finish:'',front:rest[0].img});
+  D.cards.push(it('D','Digital',+g.priceDigital));if(g.physOn)D.cards.push(it('P','Physical',+g.pricePhys));
+  b.hidden=false;b.innerHTML=`<div class="gx" aria-hidden="true">${rest.slice(0,3).map(c=>c.img?`<img src="${esc(c.img)}" alt="">`:'<i></i>').join('')}</div><div><b>You drew ${esc(have)}. Get the other ${rest.length} cards</b><p>${g.physOn?'Digital files by email, or printed cards by post. ':''}Personal use only.</p></div>
+    <div class="gb"><button type="button" class="btn sm rose" data-set="D">Digital set ${money(+g.priceDigital)}</button>${g.physOn?`<button type="button" class="btn sm ghost" data-set="P">Printed set ${money(+g.pricePhys)} + shipping</button>`:''}</div>`}
 function render(){
-  const list=D.cards.filter(c=>filter==='all'||(filter==='official'?c.official:filter==='custom'?c.type==='Physical'&&!c.official:c.type===filter));
+  const list=D.cards.filter(c=>!c.gset&&(filter==='all'||(filter==='official'?c.official:filter==='custom'?c.type==='Physical'&&!c.official:c.type===filter)));
   $('grid').innerHTML=list.length?list.map(c=>{const on=inCart(c.id);return`<article class="item${out(c)?' out':''}">
     <button type="button" class="ph${/holo|foil/i.test(c.finish||'')?' holo':''}" data-zoom="${esc(c.id)}" aria-label="See ${esc(c.name)} bigger">${c.front?`<img src="${esc(c.front)}" alt="${esc(c.name)}" loading="lazy">`:''}${c.back?`<img class="bk" src="${esc(c.back)}" alt="" loading="lazy">`:''}${out(c)?'<span class="so">Sold out</span>':''}</button>
 
@@ -317,7 +335,7 @@ function render(){
     <div class="tags">${c.type==="Physical"?`<span class="tg${c.official?" off":""}">${c.official?"Official":"Custom"}</span>`:c.type==="Mail"?'<span class="tg">Mail</span>':'<span class="tg dg">Digital</span>'}${!out(c)&&c.type!=="Digital"&&c.stock<=2?`<span class="lw">Only ${c.stock} left</span>`:""}</div>${c.official&&(c.set||c.number||c.language)?`<p class="mt">${esc([LANG[c.language],c.set,c.number].filter(Boolean).join(' · '))}</p>`:''}
     <div class="ft"><span><span class="pr">${money(c.price)}</span>${cond(c)}</span>
     <button type="button" class="ad${on?' on':''}" ${on?'data-go':`data-add="${esc(c.id)}"`} aria-label="${on?'In your mailbox. Open it':'Add '+esc(c.name)}"${out(c)||!D.open?' disabled':''}>${on?'✓':'+'}</button></div></article>`}).join('')
-    :`<p class="empty">${D.cards.length?'Nothing here yet. Try another filter!':'New cards are coming soon.'}</p>`;
+    :`<p class="empty">${D.cards.some(c=>!c.gset)?'Nothing here yet. Try another filter!':'New cards are coming soon.'}</p>`;
 }
 const inCart=id=>cart.some(i=>i.id===id);
 function add(id){const c=card(id);if(!c||out(c))return;const i=cart.find(x=>x.id===id);
@@ -345,7 +363,7 @@ function zoom(id){const c=card(id);if(!c)return;
 /* ---- cart and checkout */
 function totals(country){
   const lines=cart.map(i=>({i,c:card(i.id)})).filter(x=>x.c);
-  const bq=+D.bundleQty||0,bp=+D.bundlePrice||0,dp=lines.filter(x=>x.c.type==='Digital').map(x=>+x.c.price).sort((a,b)=>b-a);
+  const bq=+D.bundleQty||0,bp=+D.bundlePrice||0,dp=lines.filter(x=>x.c.type==='Digital'&&!x.c.gset).map(x=>+x.c.price).sort((a,b)=>b-a);
   const bg=bq>1&&bp>0?Math.floor(dp.length/bq):0,disc=bg?Math.max(0,dp.slice(0,bg*bq).reduce((t,p)=>t+p,0)-bg*bp):0,ndig=dp.length;
   const sub=lines.reduce((t,x)=>t+x.c.price*x.i.qty,0)-disc,phys=lines.some(x=>x.c.type!=='Digital');
   const s=D.shipping||{};let ship=0,cour=null;const opts=couriersFor(country);
@@ -410,7 +428,7 @@ function drawCart(){
   const known=COUNTRIES.includes(buyer.country);
   $('cartIn').innerHTML=`<div class="dl-h"><h2 style="font-size:28px">Your cart</h2><button class="x" data-close aria-label="Close">✕</button></div>
   ${t.lines.map(({i,c})=>`<div class="line">${c.front?`<img src="${esc(c.front)}" alt="">`:'<span></span>'}<div><span class="nm">${esc(c.name)}</span><small>${c.type}${c.condition?' · '+esc(c.condition):''}${c.finish&&c.finish!=='Regular'?' · '+esc(c.finish):''}</small>
-    <div class="qty">${c.type!=='Digital'?`<button type="button" data-q="${esc(c.id)}" data-d="-1" aria-label="One less">−</button><b>${i.qty}</b><button type="button" data-q="${esc(c.id)}" data-d="1" aria-label="One more"${i.qty>=c.stock?' disabled':''}>+</button>`:''}<button type="button" class="rm" data-rm="${esc(c.id)}">Remove</button></div></div><b>${money(c.price*i.qty)}</b></div>`).join('')}
+    <div class="qty">${c.type!=='Digital'&&!c.gset?`<button type="button" data-q="${esc(c.id)}" data-d="-1" aria-label="One less">−</button><b>${i.qty}</b><button type="button" data-q="${esc(c.id)}" data-d="1" aria-label="One more"${i.qty>=c.stock?' disabled':''}>+</button>`:''}<button type="button" class="rm" data-rm="${esc(c.id)}">Remove</button></div></div><b>${money(c.price*i.qty)}</b></div>`).join('')}
   <div class="tot" id="tot"></div>
   <form id="co" novalidate>
     <fieldset><legend>Your details</legend>
@@ -455,7 +473,7 @@ function drawCour(){const box=$('cour');if(!box)return;const t=totals(country())
     ${t.cour?`<details class="tm"><summary>Shipping terms for ${esc(cname(t.cour))} ›</summary><p style="margin:4px 0 0">${esc([t.cour.terms,s.terms].filter(Boolean).join(' '))}</p></details>`:''}
     ${t.cour?`<label class="toggle" style="margin:8px 0 2px"><input type="checkbox" id="fAgree"${agreed?' checked':''}><span>I've read the shipping terms for ${esc(cname(t.cour))}</span></label>`:''}`}
 function drawTot(){drawCour();const t=totals(country()),s=D.shipping||{};
-  $('tot').innerHTML=`${t.bq>1&&t.bp>0&&t.ndig%t.bq?`<div class="nudge">Add ${t.bq-t.ndig%t.bq} more digital ${t.bq-t.ndig%t.bq===1?'card':'cards'}: any ${t.bq} for ${money(t.bp)}</div>`:''}<div><span>Cards</span><b>${money(t.sub+t.disc)}</b></div>${t.disc?`<div><span>Bundle: ${t.bg*t.bq} digital for ${money(t.bg*t.bp)}</span><b>−${money(t.disc)}</b></div>`:''}${t.phys?`<div><span>Shipping${t.ship===0?'':country()?' to '+esc(country()):''}</span><b>${t.quote?'Quote by email':t.ship===0?'Free':t.ship==null?(country()?'Choose below':'Pick a country'):money(t.ship)}</b></div>`:''}
+  $('tot').innerHTML=`${t.bq>1&&t.bp>0&&t.ndig%t.bq&&D.cards.some(c=>c.type==='Digital'&&!c.gset)?`<div class="nudge">Add ${t.bq-t.ndig%t.bq} more digital ${t.bq-t.ndig%t.bq===1?'card':'cards'}: any ${t.bq} for ${money(t.bp)}</div>`:''}<div><span>Cards</span><b>${money(t.sub+t.disc)}</b></div>${t.disc?`<div><span>Bundle: ${t.bg*t.bq} digital for ${money(t.bg*t.bp)}</span><b>−${money(t.disc)}</b></div>`:''}${t.phys?`<div><span>Shipping${t.ship===0?'':country()?' to '+esc(country()):''}</span><b>${t.quote?'Quote by email':t.ship===0?'Free':t.ship==null?(country()?'Choose below':'Pick a country'):money(t.ship)}</b></div>`:''}
   ${t.phys&&s.freeOver>0&&t.sub<s.freeOver&&(!country()||isHome(country()))?`<div class="nudge">Add ${money(s.freeOver-t.sub)} more for free shipping in ${esc(s.homeCountry||'Indonesia')}<i><b style="width:${Math.min(100,Math.round(t.sub/s.freeOver*100))}%"></b></i></div>`:''}
   ${t.ins?`<div><span>Insurance</span><b>${money(t.ins)}</b></div>`:''}
   <div class="big"><span>Total</span><span>${money(t.tot)}${t.quote?' + shipping':''}</span></div>`;
@@ -517,14 +535,15 @@ function info(){const s=D.shipping||{};
   $('condInfo').innerHTML=Object.keys(COND).map(k=>`<dt>${k}</dt><dd>${COND[k]}</dd>`).join('');
   $('holdLi').textContent=`Your cards are held for ${D.holdDays||3} days while you pay; unpaid orders are cancelled after that.`;
   $('closed').hidden=!!D.open}
-function load(quiet){return api('shopList').then(d=>{D=d;info();saveCart();render();if($('cart').open&&!done)drawCart()})
+function load(quiet){return api('shopList',[gTok]).then(d=>{D=d;gacha();info();saveCart();render();if(gOpen){gOpen=false;const had=cart.some(i=>/^GSET-/.test(i.id)&&card(i.id));openCart();if(!had)flash('Set offer ended')}else if($('cart').open&&!done)drawCart()})
   .catch(e=>{if(!quiet)$('grid').innerHTML=`<p class="empty">${esc(e.message)}</p>`})}
 
 saveCart();info();load();
 $('cartBtn').addEventListener('click',openCart);$('bar').addEventListener('click',openCart);
 $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
-  if(t.dataset.zoom)zoom(t.dataset.zoom);
+  if(t.dataset.set){const id=`GSET-${t.dataset.set}.${gTok}`;cart=cart.filter(x=>!/^GSET-/.test(x.id));cart.push({id,qty:1});saveCart();render();openCart()}
+  else if(t.dataset.zoom)zoom(t.dataset.zoom);
   else if(t.dataset.add){add(t.dataset.add);if($('zoom').open)$('zoom').close()}
   else if(t.hasAttribute('data-close'))t.closest('dialog').close();
   else if(t.hasAttribute('data-go'))openCart();

@@ -16,27 +16,28 @@
 <meta name="theme-color" content="#fbf6ee">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@650;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="studio.css?v=1">
+<link rel="stylesheet" href="studio.css?v=2">
 </head>
 <body>
-<script src="studio.js?v=1"></script>
+<script src="studio.js?v=2"></script>
 <script>
 {
 const COND={'Near Mint':'Like new, crisp corners. Your new prints.','Lightly Played':'Tiny edge wear or light scratches.','Moderately Played':'Visible wear or a small crease.','Heavily Played':'Lots of wear or creases, still whole.','Damaged':'Tears, bends or stains.'};
 let D={cards:[],orders:[],settings:{couriers:[]},statuses:[],conditions:[],finishes:[],types:[]},page='',view='todo',q='',kind='all',cur=null,form=null,dirty=false,setDirty=false;
-const VIEWS={'#cards':'cards','#shop-settings':'settings'};
+let fresh=false;
+const VIEWS={'#cards':'cards','#shop-settings':'settings','#gacha':'gacha'};
 const order=id=>D.orders.find(o=>o.id===id);
 const abroad=c=>c&&c.trim().toLowerCase()!==String(D.settings.homeCountry||'').trim().toLowerCase();
 
 $('app').insertAdjacentHTML('beforeend',`<button type="button" class="btn main fab" id="add" hidden>${icon('plus')}Add card</button><div class="save" id="save" hidden><span>Not saved yet</span><button type="submit" form="sf" class="btn main">Save settings</button></div>`);
 
 /* ---- header of each view */
-function head(){const t={orders:'Shop orders',cards:'Cards',settings:'Shop settings'}[page];document.title='MEWZU '+t.toLowerCase();
+function head(){const t={orders:'Shop orders',cards:'Cards',settings:'Shop settings',gacha:'Gacha'}[page],form=page==='settings'||page==='gacha';document.title='MEWZU '+t.toLowerCase();
   $('head').innerHTML=`<div class="top"><h1>${t}</h1><button type="button" class="ib" id="reload" aria-label="Refresh">${icon('refresh')}</button></div>
-  <p class="sum" id="sum"${page==='settings'?' style="margin:0"':''}></p>${page==='settings'?'':`<div class="find"><label class="search">${icon('search')}<input id="q" type="search" placeholder="${page==='cards'?'Card name':'Name or number'}" aria-label="Search ${t.toLowerCase()}" autocomplete="off"></label>
+  <p class="sum" id="sum"${form?' style="margin:0"':''}></p>${form?'':`<div class="find"><label class="search">${icon('search')}<input id="q" type="search" placeholder="${page==='cards'?'Card name':'Name or number'}" aria-label="Search ${t.toLowerCase()}" autocomplete="off"></label>
   ${page==='orders'?'<div class="seg" id="views"><button type="button" data-view="todo">Open</button><button type="button" data-view="done">Finished</button></div>':''}</div>${page==='cards'?'<div class="filters" id="filters"></div>':''}`}`;
   $('add').hidden=page!=='cards'}
-function go(){const p=VIEWS[location.hash]||'orders';if(p===page)return;page=p;q='';kind='all';view='todo';setDirty=false;$('save').hidden=true;head();render();scrollTo(0,0)}
+function go(){const p=VIEWS[location.hash]||'orders';if(p===page)return;page=p;q='';kind='all';view='todo';setDirty=false;$('save').hidden=true;head();if(p==='gacha')loadGacha();else{render();if(!fresh)load(true)}scrollTo(0,0)}
 
 const ORD={'Waiting for shipping quote':['Send a shipping price','truck'],'Paid':['Pack and ship','box'],'Waiting for payment':['Waiting for payment','wait'],'Shipped':['On its way','truck'],'Delivered':['Delivered','check'],'Cancelled':['Cancelled','close']};
 function holdLeft(o){const d=dayDiff(o.received);if(o.status!=='Waiting for payment'||d==null)return '';const n=(+D.settings.holdDays||3)+d;return n>0?`Cancels by itself in ${plural(n,'day')}`:'Cancels by itself today'}
@@ -68,8 +69,9 @@ function render(){drawMenu(page);const w=q.toLowerCase();
     $('filters').innerHTML=ks.length>2?ks.map(([k,l,,n])=>`<button type="button" data-kind="${k}" aria-pressed="${k===kind}">${l} ${n}</button>`).join(''):'';
     const f=KINDS.find(k=>k[0]===kind)[2],list=D.cards.filter(c=>f(c)&&(!q||[c.name,c.set,c.number,c.rarity,c.id].join(' ').toLowerCase().includes(w)));
     $('list').innerHTML=list.length?`<div class="cards">${list.map(item).join('')}</div>`:D.cards.length?'<p class="empty"><b>No cards match</b>Try another word or filter.</p>':'<p class="empty"><b>No cards yet</b>Tap "Add card" to list your first one.</p>';
-  }else if(!setDirty)settings()}
-const load=quiet=>fetchPage('adminShop',d=>{D=d;render()},quiet).then(d=>{if(d)warm('adminList',page)});
+  }else if(page==='gacha'){if(!setDirty)gachaForm()}
+  else if(!setDirty)settings()}
+const load=quiet=>page==='gacha'?loadGacha():fetchPage('adminShop',d=>{D=d;if(page!=='gacha')render()},quiet).then(d=>{if(d)fresh=true;if(d)warm('adminList',page)});
 
 /* ---- card form */
 function cardForm(id){const c=id?D.cards.find(x=>x.id===id):null;saveNotes();cur=id||null;dirty=false;
@@ -184,6 +186,64 @@ function saveSettings(e){e.preventDefault();const F=e.target,s=Object.fromEntrie
   const b=$('save').querySelector('button');b.disabled=true;toast('Saving…');
   send('adminShopSettings',[s]).then(r=>{D.settings=r;keep('adminShop',D);setDirty=false;$('save').hidden=true;const open=[...F.querySelectorAll('details')].map(d=>d.open);render();document.querySelectorAll('#sf details').forEach((d,i)=>d.open=open[i]);toast('Settings saved')}).catch(er=>toast(er.message,true)).finally(()=>b.disabled=false)}
 
+/* ---- gacha: one round per season. Pictures are uploaded once: the original stays private for the winners, a small watermarked copy is shown on the page. */
+let G=null;
+const loadGacha=()=>{if(!D.settings.homeCountry)D=kept('adminShop')||D;return fetchPage('adminGacha',d=>{G=d;if(page==='gacha')render()})};
+const GSTATE={on:['ok','Open now'],ended:['hi','Ended: no new draws'],off:['gray','Off']};
+const gCard=(c,i)=>`<div class="pic" data-gc="${esc(c.key||'')}" data-img="${esc(c.img)}" data-file="${esc(c.file)}">${thumb(c.img)}<label class="btn up">${icon('photo')}${c.img?'Replace':'Picture'}<input type="file" accept="image/*" data-gup aria-label="Picture of card ${i+1}"></label>
+  <label class="f" style="margin:8px 0 0">Name<input data-gname value="${esc(c.name)}" autocomplete="off"></label><button type="button" class="copy" data-gdel>Remove</button></div>`;
+function gachaForm(){if(!G)return;const s=G.settings,v=x=>esc(x==null?'':x),n=s.cards.length,ready=s.cards.filter(c=>c.name&&c.img&&c.file).length;
+  const f=(label,name,val,o='')=>`<label class="f">${label}<input name="${name}" value="${v(val)}" ${o}></label>`;
+  const pickOne=(name,val,list)=>`<select name="${name}">${list.map(([k,t])=>`<option value="${k}"${k===val?' selected':''}>${t}</option>`).join('')}</select>`;
+  $('sum').innerHTML=`<span class="tag ${GSTATE[G.state][0]}">${GSTATE[G.state][1]}</span> · ${plural(G.total,'draw')} this round${G.waiting?` · ${plural(G.waiting,'email')} waiting to be sent`:''}`;
+  $('list').innerHTML=`<form id="sf" class="set">
+  <div class="sec"><label class="sw"><span>Gacha is on</span><input class="tgl" type="checkbox" name="on"${s.on?' checked':''}></label>
+    <p class="hint">On: the page is open and the shop shows a banner. Off: both disappear, and nothing you set up is lost.</p>
+    <div class="grid2" style="margin-top:12px"><button type="button" class="btn" data-gsee>See my changes</button><button type="button" class="btn" data-glink>Copy the link</button></div></div>
+  ${fold('Cara pakai','Langkah singkat dalam Bahasa Indonesia',`<ol style="margin:0;padding-left:20px;display:grid;gap:8px">
+    <li><b>Isi kartu.</b> Buka "Cards", upload gambar tiap kartu dan tulis namanya. Cukup sekali upload: file asli dikirim ke pemenang, versi kecil dengan watermark tampil di web.</li>
+    <li><b>Pilih siapa yang boleh main</b> dan tanggal terakhirnya di "Who can draw".</li>
+    <li><b>Ganti judul, teks dan harga</b> di "Words and look" dan "Price of the rest of the set".</li>
+    <li><b>Cek dulu</b> dengan "See my changes". Ini cuma preview, tidak ada email yang terkirim.</li>
+    <li><b>Nyalakan</b> "Gacha is on", lalu tekan "Save settings". Matikan dengan cara yang sama.</li>
+    <li><b>Musim baru?</b> Tekan "Start a new round" di paling bawah, lalu ulangi dari langkah 1. Semua orang bisa main lagi, dan data lama tetap ada di Google Sheet, tab "Gacha draws".</li></ol>`)}
+  ${fold('Cards',`${ready} of ${n} ready`,`<div class="cards" id="gcards" style="margin-top:4px">${s.cards.map(gCard).join('')}</div><button type="button" class="btn wide" data-gadd style="margin-top:14px">${icon('plus')}Add a card</button><p class="hint">Every card has the same chance to be drawn. JPG or PNG, up to 34 MB.</p>`,ready<n||!n?'open':'')}
+  ${fold('Who can draw',{everyone:'Everyone, one draw each',bonus:'Everyone once, past buyers twice',buyers:'Past buyers only, one draw each'}[s.who]||'Not chosen yet',`<label class="f">Who can draw?${pickOne('who',s.who,[...(s.who?[]:[['','Choose…']]),['everyone','Everyone, one draw each'],['bonus','Everyone once, past buyers twice'],['buyers','Past buyers only, one draw each']])}</label>
+    ${f('Last day <small>(empty = until you turn it off)</small>','ends',s.ends,'type="date"')}
+    <label class="f" style="margin:0">Past buyers who are not in your tracker <small>(one email per line)</small><textarea name="buyers" placeholder="lexie@example.com">${v(G.buyers)}</textarea></label><p class="hint">Anyone with a paid commission or shop order in your tracker counts by itself; tips and cancelled orders don't. Add older clients here. "Past buyers only" is the safest choice: with "Everyone", one person can draw again with another email.</p>`,s.who?'':'open')}
+  ${fold('Words and look',v(s.title),`<label class="f">Title<input name="title" maxlength="80" value="${v(s.title)}"></label><label class="f">Text under the title<textarea name="text" maxlength="400">${v(s.text)}</textarea></label>
+    <label class="f">Look${pickOne('look',s.look,[['christmas','Christmas: red, green and snow'],['everyday','Everyday: pink and purple']])}</label>`)}
+  ${fold('Price of the rest of the set',`Digital ${money(s.priceDigital)}${s.physOn?` · printed ${money(s.pricePhys)} + shipping`:''}`,`${f('Name of the set','setName',s.setName)}<div class="grid2">${f('Digital (USD)','priceDigital',s.priceDigital,'inputmode="decimal"')}${f('Printed (USD)','pricePhys',s.pricePhys,'inputmode="decimal"')}</div>
+    <label class="sw"><span>Offer the printed set</span><input class="tgl" type="checkbox" name="physOn"${s.physOn?' checked':''}></label><p class="hint">After a draw, people can buy the cards they didn't get. The printed set is print only, without the digital files.</p>`)}
+  ${fold('Who drew what',plural(G.total,'draw')+(G.failed?` · ${plural(G.failed,'email')} failed`:''),G.draws.length?`<dl>${G.draws.map(d=>`<div><dt>${v(d.time)}</dt><dd><b>${v(d.card)}</b> · ${v(d.name||d.email)}${d.name?`\n${v(d.email)}`:''}${d.emailed==='Yes'?'':d.emailed?'\nEmail failed':'\nEmail waiting'}</dd></div>`).join('')}</dl>${G.total>G.draws.length?'<p class="hint">The full list is in your sheet, tab "Gacha draws".</p>':''}`:'<p class="hint">Nobody has drawn yet.</p>')}
+  <button type="button" class="btn plain wide" data-gnew>Start a new round</button></form>`}
+function gachaRead(){const F=$('sf'),e=F.elements;return {on:e.on.checked,physOn:e.physOn.checked,...Object.fromEntries(['who','ends','buyers','title','text','look','setName','priceDigital','pricePhys'].map(k=>[k,e[k].value])),
+  cards:[...F.querySelectorAll('[data-gc]')].map(b=>({key:b.dataset.gc,name:b.querySelector('[data-gname]').value.trim(),img:b.dataset.img,file:b.dataset.file}))}}
+const gDirty=()=>{setDirty=true;$('save').hidden=false};
+function saveGacha(e){e.preventDefault();const F=e.target,b=$('save').querySelector('button');if(b.disabled)return;b.disabled=true;toast('Saving…');
+  send('adminGachaSave',[gachaRead()]).then(r=>{G=r;keep('adminGacha',G);setDirty=false;$('save').hidden=true;const open=[...F.querySelectorAll('details')].map(d=>d.open);if(page==='gacha'){render();document.querySelectorAll('#sf details').forEach((d,i)=>d.open=open[i])}toast(G.state==='on'?'Saved. The gacha is open':'Saved')}).catch(er=>toast(er.message,true)).finally(()=>b.disabled=false)}
+async function gachaClick(e){if(page!=='gacha')return;const t=e.target.closest('button');if(!t)return;const s=t.dataset;
+  if('gadd' in s){$('gcards').insertAdjacentHTML('beforeend',gCard({key:'n'+Date.now().toString(36).slice(-7),name:'',img:'',file:''},$('gcards').children.length));gDirty()}
+  else if('gdel' in s){t.closest('[data-gc]').remove();gDirty()}
+  else if('glink' in s)copyText(location.origin+'/gacha.html','Link');
+  else if('gsee' in s){const g=gachaRead();const src=x=>{const m=String(x).match(/(?:\/d\/|id=)([\w-]{20,})/);return m?`https://drive.google.com/thumbnail?id=${m[1]}&sz=w700`:''};
+    const p={state:'on',look:g.look,title:g.title,text:g.text,who:g.who,setName:g.setName,ends:g.ends?new Date(g.ends+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'',priceDigital:+g.priceDigital||0,physOn:g.physOn,pricePhys:+g.pricePhys||0,cards:g.cards.map(c=>({key:c.key,name:c.name||'No name',img:src(c.img)}))};
+    if(p.cards.length<2)return toast('Add at least 2 cards first',true);localStorage.setItem('mewzu-gacha-preview',JSON.stringify(p));open('gacha.html#preview','_blank')}
+  else if('gnew' in s){if(!await ask('Start a new round?','Everyone can draw again. The gacha turns off and its cards are cleared, so you can add new ones. Past draws stay in your sheet.','Start new round','Not now'))return;
+    toast('Starting…');send('adminGachaNew',[false]).then(r=>{G=r;keep('adminGacha',G);setDirty=false;$('save').hidden=true;render();scrollTo(0,0);toast('New round ready. Add your cards')}).catch(er=>toast(er.message,true))}}
+async function gachaChange(e){const t=e.target;if(page!=='gacha'||!('gup' in t.dataset)||!t.files[0])return;const file=t.files[0],box=t.closest('[data-gc]'),b=$('save').querySelector('button');
+  if(file.size>34e6){t.value='';return toast('Over 34 MB: save it as JPG first.',true)}
+  gDirty();b.disabled=true;box.querySelector('img,.ph0').outerHTML='<div class="ph0"><span class="spin"></span></div>';toast('Uploading picture…');
+  try{const small=await marked(file),name=file.name.replace(/\.\w+$/,'');
+    const img=await send('adminShopUpload',['photo',name+'-preview.jpg','image/jpeg',await b64(small)]),full=await send('adminShopUpload',['file',file.name,file.type||'image/jpeg',await b64(file)]);
+    box.dataset.img=img.url;box.dataset.file=full.url;toast('Picture added')}
+  catch(er){toast(er.message,true)}finally{t.value='';box.querySelector('img,.ph0').outerHTML=thumb(box.dataset.img);b.disabled=false}}
+/* small copy with the watermark drawn into the picture */
+async function marked(file){const bmp=await createImageBitmap(await shrink(file,900,.9,true)),c=document.createElement('canvas'),x=c.getContext('2d');c.width=bmp.width;c.height=bmp.height;x.drawImage(bmp,0,0);
+  x.rotate(-.4);x.font='700 '+Math.round(c.width/24)+'px sans-serif';x.fillStyle='rgba(255,255,255,.3)';x.strokeStyle='rgba(0,0,0,.1)';
+  const w=c.width/3.2,h=c.width/4.5;for(let i=-3;i<6;i++)for(let j=0;j<12;j++){const X=i*w+(j%2)*w/2,Y=j*h;x.fillText('© MEWZU',X,Y);x.strokeText('© MEWZU',X,Y)}
+  return new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
+
 sheetDirty=()=>!!$('cf')&&dirty;
 onSheetClose=()=>{saveNotes();cur=null;form=null;dirty=false;$('sheet').innerHTML='';mark()};
 const leaveSettings=async()=>!setDirty||ask('Leave without saving?','Your changed settings will be lost.','Leave','Keep editing');
@@ -201,7 +261,8 @@ if(start(load)){
   $('head').addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value.trim();render()}});
   $('add').addEventListener('click',async()=>{if(await canLeave())cardForm(null)});
   $('list').addEventListener('click',async e=>{const b=e.target.closest('[data-card],[data-order]');if(!b||!await canLeave())return;b.dataset.card?cardForm(b.dataset.card):openOrder(b.dataset.order)});
-  $('list').addEventListener('submit',e=>{if(e.target.id==='sf')saveSettings(e)});
+  $('list').addEventListener('submit',e=>{if(e.target.id==='sf')page==='gacha'?saveGacha(e):saveSettings(e)});
+  $('list').addEventListener('click',gachaClick);$('list').addEventListener('change',gachaChange);
   $('list').addEventListener('input',e=>{if(e.target.closest('#sf')){setDirty=true;$('save').hidden=false}});
   $('sheet').addEventListener('submit',e=>{if(e.target.id==='cf')saveCard(e)});
   $('sheet').addEventListener('input',e=>{if(e.target.closest('#cf'))dirty=true});
