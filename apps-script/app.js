@@ -1446,6 +1446,16 @@ const SHOP_DEFAULTS = {
       terms: 'Door to door, tracked. Import duty and tax are not included: your country may charge them on arrival.' }, // US Rp 722.000, UK Rp 596.000
     { id: 'ups', name: 'UPS Express', area: 'abroad', price: 0, priceUS: 57, priceUK: 50, days: '3 to 4 business days', on: true, insurable: true,
       terms: 'Door to door, tracked, fast. Import duty and tax are not included: your country may charge them on arrival.' }, // US Rp 942.000, UK Rp 814.160
+    // JNE International Express (JNE chat quote 22 Dec 2026, 1 kg from Tangerang, fuel surcharge incl.): US Rp 792.310, UK Rp 919.840, Canada Rp 1.420.600
+    { id: 'jne', name: 'JNE International Express', area: 'abroad', price: 0, priceUS: 48, priceUK: 56, rates: { 'Canada': 86 }, days: '3 to 7 business days (US 6 to 7, UK 3 to 4)', on: true,
+      note: 'New items only, invoice included',
+      terms: 'Door to door, tracked. Import duty and tax are not included: your country may charge them on arrival. Needs your full address with postcode and your phone number with country code. No PO boxes or parcel lockers.' },
+    // RaySpeed simulator 22 Dec 2026, from Tangerang, 1 kg, 20x15x3 cm (Mexico 0.5 kg)
+    { id: 'rsexp', name: 'RaySpeed Express', area: 'abroad', price: 0, priceUS: 44, priceUK: 66, rates: { 'Canada': 56, 'Mexico': 56, 'Australia': 39, 'China': 38 }, days: '', on: true,
+      terms: 'Tracked. Import duty and tax are not included: your country may charge them on arrival. No PO boxes.' }, // US Rp 723.253, UK Rp 1.088.720, CA/MX Rp 927.388, AU Rp 638.745, CN Rp 623.380
+    { id: 'rsreg', name: 'RaySpeed Regular', area: 'abroad', price: 0, rates: { 'Australia': 25, 'China': 16, 'Malaysia': 6 }, days: '', on: true,
+      note: 'Cheapest, slower than Express',
+      terms: 'Tracked. Import duty and tax are not included: your country may charge them on arrival. No PO boxes.' }, // AU Rp 405.000, CN Rp 261.000, Malaysia East Rp 90.000
     { id: 'dhl', name: 'DHL Express', area: 'abroad', price: 120, priceUS: 70, priceUK: 85, days: '3 to 4 business days', on: true, insurable: true,
       terms: 'Door to door, tracked, fastest. Import duty and tax are not included: your country may charge them on arrival.' }, // US Rp 1.158.000, UK Rp 1.405.000; other countries: DHL direct quote
     // DHL "Documents" rate (DHL direct quote 22 Dec 2026: Rp 859.883 incl. VAT, 0.3 kg to London).
@@ -1453,6 +1463,7 @@ const SHOP_DEFAULTS = {
       note: 'Flat paper items only',
       terms: 'Cheaper DHL document rate, for flat paper items. If DHL classes the contents as goods, the parcel can be delayed, re-charged or returned. Import duty and tax are not included.' },
   ],
+  insureOver: 100,          // cards worth this much (USD, physical only) get insurance added automatically on insurable couriers; 0 = off
   insurance: 16,            // optional shipping insurance, USD per order, offered for couriers marked insurable (agent: Rp 250.000)
   shippingTerms: 'Delivery times are business days and do not count weekends, public holidays or customs clearance. Import duty, tax and customs fees are paid by you unless the option says otherwise. I declare the real price of your order on the customs form, as the law requires. Without insurance, a lost or damaged parcel can only be claimed up to the courier\'s standard limit.',
   freeOver: 0,              // free shipping when the cards cost at least this much (0 = never)
@@ -1482,14 +1493,31 @@ function shopCouriersFor_(s, country) {
     .map(c => Object.assign({}, c, { price: shopCourierPrice_(c, country) }))
     .filter(c => c.price > 0 || c.area === 'home');
 }
+/** This courier's price for one country from its "Country: price" list, or 0. */
+function shopRate_(c, country) {
+  const k = String(country || '').trim().toLowerCase(), r = c.rates || {};
+  for (const n in r) if (n.toLowerCase() === k) return Number(r[n]) || 0;
+  return 0;
+}
 function shopCourierPrice_(c, country) {
-  const own = shopIsUS_(country) ? Number(c.priceUS) : shopIsUK_(country) ? Number(c.priceUK) : 0;
+  const own = shopRate_(c, country) || (shopIsUS_(country) ? Number(c.priceUS) : shopIsUK_(country) ? Number(c.priceUK) : 0);
   return own > 0 ? own : Number(c.price) || 0;
+}
+/** "Japan: 30" lines (or an object) to { Japan: 30 }. */
+function shopParseRates_(x) {
+  if (x && typeof x === 'object') return x;
+  const out = {};
+  String(x || '').split(/\n|;/).slice(0, 120).forEach(l => {
+    const m = l.match(/^\s*([^:=]{2,40}?)\s*[:=]\s*\$?\s*([\d.]+)\s*$/);
+    if (m && Number(m[2]) > 0) out[m[1].trim()] = Math.round(Number(m[2]) * 100) / 100;
+  });
+  return out;
 }
 /** True when this country gets a shipping quote by email instead of a fixed price. */
 function shopNeedsQuote_(s, country) {
   const c = String(country || '').trim();
-  return !!(c && s.shipAbroad && s.quoteOther && c.toLowerCase() !== String(s.homeCountry || '').trim().toLowerCase() && !shopIsUS_(c) && !shopIsUK_(c));
+  return !!(c && s.shipAbroad && s.quoteOther && c.toLowerCase() !== String(s.homeCountry || '').trim().toLowerCase() && !shopIsUS_(c) && !shopIsUK_(c)
+    && !s.couriers.some(x => x.on && x.area === 'abroad' && shopRate_(x, c) > 0));
 }
 const shopIsUK_ = c => /^(united kingdom|uk|u\.k\.|great britain|britain|england|scotland|wales|northern ireland|inggris)$/i.test(String(c || '').trim());
 const shopIsUS_ = c => /^(united states|usa|us|u\.s\.a?\.?|amerika serikat|america)$/i.test(String(c || '').trim());
@@ -1624,9 +1652,9 @@ function shopList() {
   return {
     open: !!s.open, cards: cards, conditions: SHOP_CONDITIONS,
     shipping: { homeCountry: s.homeCountry, shipAbroad: !!s.shipAbroad, freeOver: s.freeOver, shipDays: s.shipDays,
-      couriers: s.couriers.filter(c => c.on && (c.area === 'home' ? true : s.shipAbroad && (c.price > 0 || c.priceUS > 0 || c.priceUK > 0)))
+      couriers: s.couriers.filter(c => c.on && (c.area === 'home' ? true : s.shipAbroad && (c.price > 0 || c.priceUS > 0 || c.priceUK > 0 || Object.keys(c.rates || {}).length)))
         .map(c => ({ id: c.id, name: c.name, area: c.area, price: Number(c.price) || 0, priceUS: Number(c.priceUS) || 0, priceUK: Number(c.priceUK) || 0,
-          days: c.days, terms: c.terms || '', note: c.note || '', paper: !!c.paper, insurable: !!c.insurable })), insurance: Number(s.insurance) || 0, terms: s.shippingTerms,
+          days: c.days, terms: c.terms || '', note: c.note || '', paper: !!c.paper, insurable: !!c.insurable, rates: c.rates || {} })), insurance: Number(s.insurance) || 0, insureOver: Number(s.insureOver) || 0, terms: s.shippingTerms,
       quoteOther: !!(s.shipAbroad && s.quoteOther), quoteNote: s.quoteNote || '' },
     holdDays: s.holdDays, bundleQty: parseInt(s.bundleQty, 10) || 0, bundlePrice: Number(s.bundlePrice) || 0,
   };
@@ -1690,7 +1718,9 @@ function shopCheckout(p) {
     const bundle = shopBundle_(s, items);
     const subtotal = Math.round((items.reduce((t, i) => t + i.price * i.qty, 0) - bundle.discount) * 100) / 100;
     const ship = shopShipping_(s, subtotal, addr.country, hasPhysical, str(p.courier, 20));
-    const insured = !!(p.insure && ship.courier && ship.courier.insurable && Number(s.insurance) > 0);
+    const physValue = items.filter(i => i.type !== 'Digital').reduce((t, i) => t + i.price * i.qty, 0);
+    const mustInsure = Number(s.insureOver) > 0 && physValue >= Number(s.insureOver);
+    const insured = !!((p.insure || mustInsure) && ship.courier && ship.courier.insurable && Number(s.insurance) > 0);
     const shipping = Math.round((ship.price + (insured ? Number(s.insurance) : 0)) * 100) / 100;
     const total = Math.round((subtotal + shipping) * 100) / 100;
 
@@ -1773,7 +1803,8 @@ function shopPaymentEmail_(o) {
     mInfo_([['Cards', shopItemsHtml_(o), true], ['Shipping', o['Ship to'] ? (Number(o['Shipping']) ? shopMoney_(o['Shipping']) : 'Free') + (o['Courier'] ? ' · ' + esc(o['Courier']) : '') : '', true],
       ['Total', shopMoney_(total)], ['Ship to', esc(o['Ship to']).replace(/\n/g, '<br>'), true]]) +
     (o['Ship to'] && String(o['Country']).trim().toLowerCase() !== String(s.homeCountry).trim().toLowerCase()
-      ? mP_('<b>Shipping terms:</b> ' + esc([((s.couriers.find(c => String(o['Courier']).indexOf(c.name) === 0) || {}).terms || ''), s.shippingTerms].filter(Boolean).join(' '))) : '') +
+      ? mP_('<b>Shipping terms:</b> ' + esc([((s.couriers.find(c => String(o['Courier']).indexOf(c.name) === 0) || {}).terms || ''), s.shippingTerms].filter(Boolean).join(' ')) +
+        (String(o['Courier']).indexOf('+ insurance') < 0 ? ' <b>Not insured:</b> it ships at your own risk, so if the courier loses or damages it there is no insurance payout.' : '')) : '') +
     mP_(`<b>Please pay ${shopMoney_(total)} within ${esc(s.holdDays)} days</b> and put <b>${esc(id)}</b> in the payment note. ` +
       `Your cards are held for you until then; after that the order is cancelled and they go back in the shop.`) +
     `<div style="margin:4px 0 14px">${mBtn_(paypal, 'Pay ' + shopMoney_(total) + ' with PayPal')}${mBtn_(CONFIG.KOFI_URL, 'Pay with Ko-fi', 'ghost')}</div>` +
@@ -2039,7 +2070,8 @@ function adminShopSettings(key, s) {
         priceUS: c.area === 'abroad' ? n(u.priceUS, c.priceUS || 0) : 0, priceUK: c.area === 'abroad' ? n(u.priceUK, c.priceUK || 0) : 0,
         days: String(u.days == null ? c.days : u.days).trim().slice(0, 60), on: !!u.on,
         terms: String(u.terms == null ? c.terms || '' : u.terms).trim().slice(0, 500),
-        note: String(u.note == null ? c.note || '' : u.note).trim().slice(0, 80), paper: !!c.paper, insurable: u.insurable == null ? !!c.insurable : !!u.insurable };
+        note: String(u.note == null ? c.note || '' : u.note).trim().slice(0, 80), paper: !!c.paper,
+        rates: c.area !== 'abroad' ? {} : u.rates == null ? c.rates || {} : shopParseRates_(u.rates), insurable: u.insurable == null ? !!c.insurable : !!u.insurable };
     }),
     freeOver: n(s.freeOver, cur.freeOver),
     bundleQty: s.bundleQty == null ? cur.bundleQty : Math.min(10, Math.max(0, parseInt(s.bundleQty, 10) || 0)),
@@ -2048,6 +2080,7 @@ function adminShopSettings(key, s) {
     shipDays: String(s.shipDays == null ? cur.shipDays : s.shipDays).trim().slice(0, 60) || SHOP_DEFAULTS.shipDays,
     payNote: String(s.payNote == null ? cur.payNote : s.payNote).slice(0, 600),
     insurance: n(s.insurance, cur.insurance),
+    insureOver: n(s.insureOver, cur.insureOver),
     quoteOther: s.quoteOther == null ? cur.quoteOther !== false : !!s.quoteOther,
     quoteNote: String(s.quoteNote == null ? cur.quoteNote || '' : s.quoteNote).trim().slice(0, 400) || SHOP_DEFAULTS.quoteNote,
     shippingTerms: String(s.shippingTerms == null ? cur.shippingTerms : s.shippingTerms).trim().slice(0, 1500),

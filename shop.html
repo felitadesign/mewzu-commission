@@ -237,6 +237,7 @@ input[type=text],input[type=email],input[type=tel],select,textarea{border-radius
 .ck{width:16px;height:16px;flex:none;color:var(--ok);margin-top:2px}
 details.ask{margin-top:12px;border:2px solid var(--line);border-radius:var(--r);padding:4px 12px 10px;background:var(--paper)}
 details.ask summary{cursor:pointer;font-weight:800;padding:8px 0;color:var(--ink)}
+.riskd{border:2px solid var(--ink,#2a1f24);border-radius:var(--r-lg,10px);padding:18px;max-width:340px;width:calc(100% - 40px)}.riskd::backdrop{background:rgba(30,20,30,.45)}
 </style>
 </head>
 <body>
@@ -350,16 +351,26 @@ function totals(country){
   const s=D.shipping||{};let ship=0,cour=null;const opts=couriersFor(country);
   if(phys){cour=opts.find(c=>c.id===pick)||(opts.length?ranked(opts,country,lines.every(x=>x.c.type!=='Physical')).top[0]:null);
     ship=!country||!cour?null:cour.area==='home'&&s.freeOver>0&&sub>=s.freeOver?0:+cour.price}
-  const ins=phys&&cour&&cour.insurable&&insure&&+s.insurance>0?+s.insurance:0;
+  const pv=lines.filter(x=>x.c.type!=='Digital').reduce((t,x)=>t+x.c.price*x.i.qty,0),must=+s.insureOver>0&&pv>=+s.insureOver;
+  const ins=phys&&cour&&cour.insurable&&(insure||must)&&+s.insurance>0?+s.insurance:0;
   const quote=phys&&needsQuote(country);const paperOnly=phys&&lines.every(x=>x.c.type!=='Physical');
-  return{lines,sub,phys,ship,cour,opts,ins,quote,paperOnly,disc,bg,bq,bp,ndig,tot:sub+(ship||0)+ins}}
-let insure=false;
+  return{lines,sub,phys,ship,cour,opts,ins,must,quote,paperOnly,disc,bg,bq,bp,ndig,tot:sub+(ship||0)+ins}}
+let insure=false,agreed=false,riskOk=false;
+function askRisk(t){const s=D.shipping||{},can=t.cour.insurable&&+s.insurance>0,alt=+s.insurance>0?t.opts.filter(c=>c.insurable).map(cname):[];let d=$('riskD');
+  if(!d){d=document.createElement('dialog');d.id='riskD';d.className='riskd';document.body.appendChild(d)}
+  d.innerHTML=`<h3 style="margin:0 0 6px">Ship without insurance?</h3><p style="margin:0 0 14px">If ${esc(cname(t.cour))} loses or damages your parcel, there's no insurance payout. It ships at your own risk.${can?'':' This courier has no insurance option.'+(alt.length?' To insure it, pick '+esc(alt.join(', '))+'.':'')}</p>
+    <div style="display:grid;gap:8px">${can?`<button class="btn rose" data-risk="add" style="width:100%">Add insurance +${money(+s.insurance)}</button>`:`${alt.length?'':''}<button class="btn rose" data-risk="back" style="width:100%">Choose another courier</button>`}
+    <button class="btn" data-risk="go" style="width:100%">Continue without insurance</button></div>`;
+  d.onclick=e=>{const k=(e.target.closest('[data-risk]')||{}).dataset;if(!k||!k.risk)return;d.close();
+    if(k.risk==='add'){insure=true;drawTot();$('coBtn').click()}else if(k.risk==='go'){riskOk=true;$('coBtn').click()}else{$('cour').scrollIntoView({behavior:'smooth',block:'start'})}};
+  d.showModal()}
 const isHome=c=>String(c||'').trim().toLowerCase()===String((D.shipping||{}).homeCountry||'').toLowerCase();
-const needsQuote=c=>{const s=D.shipping||{};c=String(c||'').trim();return!!(c&&s.shipAbroad&&s.quoteOther&&!isHome(c)&&!isUS(c)&&!isUK(c))};
+const rateFor=(x,c)=>{const k=String(c||'').trim().toLowerCase(),r=x.rates||{};for(const n in r)if(n.toLowerCase()===k)return+r[n]||0;return 0};
+const needsQuote=c=>{const s=D.shipping||{};c=String(c||'').trim();return!!(c&&s.shipAbroad&&s.quoteOther&&!isHome(c)&&!isUS(c)&&!isUK(c)&&!(s.couriers||[]).some(x=>x.area==='abroad'&&rateFor(x,c)>0))};
 function couriersFor(country){if(!country||needsQuote(country))return[];const s=D.shipping||{},home=isHome(country);
   return(s.couriers||[]).filter(c=>c.area===(home?'home':'abroad')).map(c=>Object.assign({},c,{price:priceFor(c,country)})).filter(c=>c.price>0||c.area==='home')}
 const isUS=c=>/^(united states|usa|us)$/i.test(String(c||'').trim()),isUK=c=>/^(united kingdom|uk|great britain|england|scotland|wales|northern ireland)$/i.test(String(c||'').trim());
-function priceFor(c,country){const own=isUS(country)?+c.priceUS:isUK(country)?+c.priceUK:0;return own>0?own:+c.price||0}
+function priceFor(c,country){const own=rateFor(c,country)||(isUS(country)?+c.priceUS:isUK(country)?+c.priceUK:0);return own>0?own:+c.price||0}
 let pick=localStorage.getItem('mewzu-shop-courier')||'';
 const cname=c=>String(c.name||'').replace(/\s*\((?:cheapest|fastest|slowest)[^)]*\)/i,'');
 /* business days for this country, from text like "7 to 14 business days" or "US 7 to 11, UK 6 to 8" */
@@ -429,14 +440,16 @@ function drawCour(){const box=$('cour');if(!box)return;const t=totals(country())
   const one=(c,tags)=>`<label class="opt2"><input type="radio" name="cour" value="${esc(c.id)}"${t.cour&&t.cour.id===c.id?' checked':''}>
     <span class="nm">${esc(cname(c))}${(tags||[]).map(x=>`<span class="tag${x==='Fastest'?' b':x==='Best value'?' g':''}">${x}</span>`).join('')}</span>
     <span class="pr2">${home&&s.freeOver>0&&t.sub>=s.freeOver?'Free':money(c.price)}</span>
-    <span class="sub2">${esc(arrives(c,cty))}${c.note?` · <b>${esc(c.note)}</b>`:''}</span></label>`;
-  if(home||t.opts.length===1){box.innerHTML=`<label>Shipping</label><div class="opts">${t.opts.map(c=>one(c)).join('')}</div>`;return}
+    <span class="sub2">${esc(arrives(c,cty)||(home?'':'Delivery time not confirmed yet'))}${c.note?` · <b>${esc(c.note)}</b>`:''}</span></label>`;
+  if(home){box.innerHTML=`<label>Shipping</label><div class="opts">${t.opts.map(c=>one(c)).join('')}</div>`;return}
   const r=ranked(t.opts,cty,t.paperOnly);const sel=t.cour&&r.more.some(c=>c.id===t.cour.id);
   box.innerHTML=`<label>Shipping to ${esc(cty)}</label><div class="opts">${r.top.map(c=>one(c,r.tags[c.id])).join('')}</div>
     ${r.more.length?`<details class="more"${sel?' open':''}><summary>More options (${r.more.length}) ▾</summary><div class="opts">${r.more.map(c=>one(c)).join('')}</div></details>`:''}
-    ${t.cour&&t.cour.insurable&&+s.insurance>0?`<label class="toggle" style="margin:10px 0 2px"><input type="checkbox" id="fIns"${insure?' checked':''}><span>Protect it with insurance <b>+${money(+s.insurance)}</b> <small style="display:block;color:var(--soft)">Optional. Covers loss or damage on the way.</small></span></label>`:''}
-    <p class="taxline">Your country may charge import tax on arrival.</p>
-    ${t.cour?`<details class="tm"><summary>Shipping terms for ${esc(cname(t.cour))} ›</summary><p style="margin:4px 0 0">${esc([t.cour.terms,s.terms].filter(Boolean).join(' '))}</p></details>`:''}`}
+    ${t.cour&&t.cour.insurable&&+s.insurance>0?`<label class="toggle" style="margin:10px 0 2px"><input type="checkbox" id="fIns"${insure||t.must?' checked':''}${t.must?' disabled':''}><span>Protect it with insurance <b>+${money(+s.insurance)}</b> <small style="display:block;color:var(--soft)">${t.must?`Included for orders of ${money(+s.insureOver)} or more.`:'Covers loss or damage on the way.'}</small></span></label>`:''}
+    <p class="taxline">${t.cour&&/included/i.test(t.cour.note||'')?esc(t.cour.note)+'. Otherwise your':'Your'} country may charge import duty and tax on arrival, paid by you.</p>
+    ${t.cour&&!t.ins?`<p class="taxline"><b>${t.cour.insurable&&+s.insurance>0?'Without insurance':'No insurance with this courier'}:</b> it ships at your own risk. If the courier loses or damages it, there's no insurance payout.</p>`:''}
+    ${t.cour?`<details class="tm"><summary>Shipping terms for ${esc(cname(t.cour))} ›</summary><p style="margin:4px 0 0">${esc([t.cour.terms,s.terms].filter(Boolean).join(' '))}</p></details>`:''}
+    ${t.cour?`<label class="toggle" style="margin:8px 0 2px"><input type="checkbox" id="fAgree"${agreed?' checked':''}><span>I've read the shipping terms for ${esc(cname(t.cour))}</span></label>`:''}`}
 function drawTot(){drawCour();const t=totals(country()),s=D.shipping||{};
   $('tot').innerHTML=`${t.bq>1&&t.bp>0&&t.ndig%t.bq?`<div class="nudge">Add ${t.bq-t.ndig%t.bq} more digital ${t.bq-t.ndig%t.bq===1?'card':'cards'}: any ${t.bq} for ${money(t.bp)}</div>`:''}<div><span>Cards</span><b>${money(t.sub+t.disc)}</b></div>${t.disc?`<div><span>Bundle: ${t.bg*t.bq} digital for ${money(t.bg*t.bp)}</span><b>−${money(t.disc)}</b></div>`:''}${t.phys?`<div><span>Shipping${t.ship===0?'':country()?' to '+esc(country()):''}</span><b>${t.quote?'Quote by email':t.ship===0?'Free':t.ship==null?(country()?'Choose below':'Pick a country'):money(t.ship)}</b></div>`:''}
   ${t.phys&&s.freeOver>0&&t.sub<s.freeOver&&(!country()||isHome(country()))?`<div class="nudge">Add ${money(s.freeOver-t.sub)} more for free shipping in ${esc(s.homeCountry||'Indonesia')}<i><b style="width:${Math.min(100,Math.round(t.sub/s.freeOver*100))}%"></b></i></div>`:''}
@@ -453,6 +466,9 @@ function checkout(e){e.preventDefault();const err=$('coErr');err.textContent='';
   if(t.phys&&(!b.country||!b.line1||!b.city||!b.postal))return err.textContent='Please fill in your full address.';
   if(t.phys&&!b.phone)return err.textContent='Please add a phone number for the courier.';
   if(t.phys&&!t.cour&&!t.quote)return err.textContent=t.opts.length?'Please choose a shipping option.':'Physical cards can\'t ship to this country yet.';
+  if(t.phys&&t.cour&&!isHome(b.country)&&!agreed)return err.textContent='Please tick that you\'ve read the shipping terms.';
+  if(t.phys&&t.cour&&!isHome(b.country)&&!t.ins&&!riskOk)return askRisk(t);
+  riskOk=false;
   keepForm();
   const btn=$('coBtn');btn.disabled=true;btn.innerHTML='<span class="spin"></span> Placing your order…';
   api('shopCheckout',[{items:cart,name:b.name,email:b.email,phone:b.phone,note:v('fNote'),courier:t.cour?t.cour.id:'',insure:!!t.ins,address:{line1:b.line1,line2:b.line2,city:b.city,region:b.region,postal:b.postal,country:b.country}}])
@@ -486,7 +502,7 @@ function info(){const s=D.shipping||{};
   const list=s.shipAbroad?COUNTRIES:[s.homeCountry||'Indonesia'];
   const others=[];if(!home&&hm)others.push(`IDN ${money(+hm.price)}`);if(s.shipAbroad){if(!isUS(to)&&lowFor('United States'))others.push(`USA from ${money(lowFor('United States'))}`);if(!isUK(to)&&lowFor('United Kingdom'))others.push(`GBR from ${money(lowFor('United Kingdom'))}`);if(s.quoteOther&&!q)others.push('Elsewhere: quote by email')}
   others.push('Digital: free');
-  const pr=c=>{const a=[];if(+c.priceUS>0)a.push(money(+c.priceUS)+' US');if(+c.priceUK>0)a.push(money(+c.priceUK)+' UK');if(+c.price>0)a.push(money(+c.price)+(a.length?' elsewhere':''));return a.join(' · ')};
+  const pr=c=>{const a=[];if(+c.priceUS>0)a.push(money(+c.priceUS)+' US');if(+c.priceUK>0)a.push(money(+c.priceUK)+' UK');Object.entries(c.rates||{}).forEach(([k,v])=>a.push(money(+v)+' '+k));if(+c.price>0)a.push(money(+c.price)+(a.length?' elsewhere':''));return a.join(' · ')};
   $('shipInfo').innerHTML=`<div class="pass"><div class="top"><span>MEWZU CARD POST</span><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13.5 22 5l-4.5 14-5-4.5-3 3v-5L2 13.5Z" fill="currentColor"/></svg> BOARDING PASS</span></div>
     <div class="route"><div><small>FROM</small><b>IDN</b><small>Tangerang</small></div><span class="pl" aria-hidden="true"><i></i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13.5 22 5l-4.5 14-5-4.5-3 3v-5L2 13.5Z" fill="currentColor"/></svg><i></i></span>
     <div class="to"><small>TO</small><b>${esc(CODE[to]||to.slice(0,3).toUpperCase())} ▾</b><small>${esc(to)}</small><select id="passTo" aria-label="Ship to which country?">${list.map(c=>`<option${c===to?' selected':''}>${c}</option>`).join('')}</select></div></div>
@@ -512,7 +528,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t
   else if(t.dataset.rm){cart=cart.filter(x=>x.id!==t.dataset.rm);saveCart();drawCart();render()}});
 $('cartIn').addEventListener('change',e=>{if(e.target.id==='fCountry'){$('c2').hidden=e.target.value!=='Other';drawTot()}
   else if(e.target.name==='cour'){pick=e.target.value;localStorage.setItem('mewzu-shop-courier',pick);drawTot()}
-  else if(e.target.id==='fIns'){insure=e.target.checked;drawTot()}});
+  else if(e.target.id==='fIns'){insure=e.target.checked;drawTot()}
+  else if(e.target.id==='fAgree'){agreed=e.target.checked}});
 $('cartIn').addEventListener('input',e=>{if(e.target.id==='fCountry2')drawTot()});
 $('cartIn').addEventListener('submit',checkout);
 $('zoomIn').addEventListener('submit',e=>{if(e.target.id!=='askF')return;e.preventDefault();const v=id=>$(id).value.trim(),err=$('aErr');err.textContent='';
