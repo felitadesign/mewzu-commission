@@ -227,7 +227,8 @@ function totals(country){
   return{lines,sub,phys,ship,cour,opts,tot:sub+(ship||0)}}
 const isHome=c=>String(c||'').trim().toLowerCase()===String((D.shipping||{}).homeCountry||'').toLowerCase();
 function couriersFor(country){if(!country)return[];const s=D.shipping||{},home=isHome(country);
-  return(s.couriers||[]).filter(c=>c.area===(home?'home':'abroad'))}
+  const us=/^(united states|usa|us)$/i.test(String(country).trim());
+  return(s.couriers||[]).filter(c=>c.area===(home?'home':'abroad')).map(c=>Object.assign({},c,{price:us&&+c.priceUS>0?+c.priceUS:+c.price}))}
 let pick=localStorage.getItem('mewzu-shop-courier')||'';
 function openCart(){done=null;drawCart();if(!$('cart').open)$('cart').showModal()}
 function keepForm(){if(!$('co'))return;const b=JSON.parse(localStorage.getItem(FK)||'{}');
@@ -302,7 +303,7 @@ function showDone(r){
 
 function info(){const s=D.shipping||{};
   const cs=s.couriers||[],hm=cs.filter(c=>c.area==='home'),ab=cs.filter(c=>c.area==='abroad');
-  $('shipInfo').innerHTML=`${hm.map(c=>`<dt>${esc(s.homeCountry||'Indonesia')}</dt><dd>${esc(c.name)}: ${money(+c.price)}, ${esc(c.days)}</dd>`).join('')}${ab.length?ab.map(c=>`<dt>Abroad</dt><dd>${esc(c.name)}: ${money(+c.price)}, ${esc(c.days)}</dd>`).join('')+'<dt>Customs</dt><dd>Import duty or VAT is paid by you on arrival</dd>':`<dt>Abroad</dt><dd>Physical cards ship inside ${esc(s.homeCountry||'Indonesia')} only for now; digital cards are available everywhere</dd>`}${s.freeOver>0?`<dt>Free</dt><dd>Inside ${esc(s.homeCountry||'Indonesia')} when your cards add up to ${money(s.freeOver)}</dd>`:''}<dt>Ships in</dt><dd>${esc(s.shipDays||'')} after payment, with tracking</dd><dt>Digital</dt><dd>No shipping: download link by email</dd>`;
+  $('shipInfo').innerHTML=`${hm.map(c=>`<dt>${esc(s.homeCountry||'Indonesia')}</dt><dd>${esc(c.name)}: ${money(+c.price)}, ${esc(c.days)}</dd>`).join('')}${ab.length?ab.map(c=>`<dt>Abroad</dt><dd>${esc(c.name)}: ${+c.priceUS>0&&+c.priceUS!==+c.price?money(+c.priceUS)+' to the US, '+money(+c.price)+' elsewhere':money(+c.price)}, ${esc(c.days)}</dd>`).join('')+'<dt>Customs</dt><dd>Import duty or VAT is paid by you on arrival</dd>':`<dt>Abroad</dt><dd>Physical cards ship inside ${esc(s.homeCountry||'Indonesia')} only for now; digital cards are available everywhere</dd>`}${s.freeOver>0?`<dt>Free</dt><dd>Inside ${esc(s.homeCountry||'Indonesia')} when your cards add up to ${money(s.freeOver)}</dd>`:''}<dt>Ships in</dt><dd>${esc(s.shipDays||'')} after payment, with tracking</dd><dt>Digital</dt><dd>No shipping: download link by email</dd>`;
   $('condInfo').innerHTML=Object.keys(COND).map(k=>`<dt>${k}</dt><dd>${COND[k]}</dd>`).join('');
   $('holdLi').textContent=`Your cards are held for ${D.holdDays||3} days while you pay; unpaid orders are cancelled after that.`;
   $('closed').hidden=!!D.open}
