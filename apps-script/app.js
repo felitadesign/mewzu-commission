@@ -1468,7 +1468,7 @@ const SHOP_DEFAULTS = {
   shippingTerms: 'Delivery times are business days and do not count weekends, public holidays or customs clearance. Import duty, tax and customs fees are paid by you unless the option says otherwise. I declare the real price of your order on the customs form, as the law requires. Without insurance, a lost or damaged parcel can only be claimed up to the courier\'s standard limit.',
   priceCurrency: 'IDR',     // courier and insurance prices are in Rupiah (settings saved before this were USD)
   fxFallback: 18400,        // Rp per $1 used only if the live rate can't be fetched and none was fetched before
-  fxMarkup: 0,              // % added on top of the live rate's dollar prices (e.g. 3 for PayPal conversion fees)
+  fxMarkup: 3,              // % added on top of the live rate's dollar prices (e.g. 3 for PayPal conversion fees)
   freeOver: 0,              // free shipping when the cards cost at least this much (0 = never)
   quoteOther: true,         // countries other than home / US / UK: no fixed price, MEWZU emails a shipping quote first
   quoteNote: 'I\'ll email you the shipping cost within a few hours, during my working hours. Please don\'t pay until you get it.',
@@ -2135,7 +2135,7 @@ function adminShopSettings(key, s) {
     payNote: String(s.payNote == null ? cur.payNote : s.payNote).slice(0, 600),
     insurance: shopRp_(s.insurance, cur.insurance),
     priceCurrency: 'IDR',
-    fxMarkup: n(s.fxMarkup, cur.fxMarkup || 0),
+    fxMarkup: n(s.fxMarkup, cur.fxMarkup == null ? 3 : cur.fxMarkup),
     insureOver: n(s.insureOver, cur.insureOver),
     quoteOther: s.quoteOther == null ? cur.quoteOther !== false : !!s.quoteOther,
     quoteNote: String(s.quoteNote == null ? cur.quoteNote || '' : s.quoteNote).trim().slice(0, 400) || SHOP_DEFAULTS.quoteNote,

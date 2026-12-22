@@ -259,7 +259,7 @@ function settings(){const s=D.settings;
   <label class="sw"><input type="checkbox" name="open"${s.open?' checked':''}> Checkout open</label>
   <div class="sec"><h3>Shipping (Rupiah per order)</h3>
   <p class="hint">Buyers see these in US dollars at today's exchange rate${D.fx&&D.fx.rate?`: <b>Rp ${Math.round(D.fx.rate).toLocaleString('id-ID')} per $1</b>${D.fx.date?' ('+esc(D.fx.date)+')':''}${D.fx.live?'':' · last known rate'}`:''}, rounded up to whole dollars.</p>
-  <label class="f">Add to the dollar price (%) <small>(0 = exact rate; e.g. 3 for PayPal fees)</small><input name="fxMarkup" inputmode="decimal" value="${esc(s.fxMarkup||0)}"></label>
+  <label class="f">Add to the dollar price (%) <small>(0 = exact rate; e.g. 3 for PayPal fees)</small><input name="fxMarkup" inputmode="decimal" value="${esc(s.fxMarkup==null?3:s.fxMarkup)}"></label>
   <label class="f">Your country<input name="homeCountry" value="${esc(s.homeCountry)}"></label>
   ${s.couriers.map(c=>`<div class="sec" style="background:var(--bg);margin-bottom:8px" data-cour="${esc(c.id)}">
     <label class="sw" style="margin:0 0 8px"><input type="checkbox" data-k="on"${c.on?' checked':''}> ${esc(c.name)} · ${c.area==='home'?'inside '+esc(s.homeCountry):'abroad'}</label>
