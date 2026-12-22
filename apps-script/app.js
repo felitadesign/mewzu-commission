@@ -1471,6 +1471,8 @@ const SHOP_DEFAULTS = {
   shippingTerms: 'Delivery times are business days and do not count weekends, public holidays or customs clearance. Import duty, tax and customs fees are paid by you unless the option says otherwise. I declare the real price of your order on the customs form, as the law requires. Without insurance, a lost or damaged parcel can only be claimed up to the courier\'s standard limit.',
   priceCurrency: 'IDR',     // courier and insurance prices are in Rupiah (settings saved before this were USD)
   fxFallback: 18400,        // Rp per $1 used only if the live rate can't be fetched and none was fetched before
+  ratesVersion: '2026-12-22', // bump when the default courier prices change: older saved prices are then replaced by these
+  fxManual: 17600,          // fixed Rp per $1 (MEWZU's PayPal rate); 0 = follow the live rate
   fxMarkup: 3,              // % added on top of the live rate's dollar prices (e.g. 3 for PayPal conversion fees)
   freeOver: 0,              // free shipping when the cards cost at least this much (0 = never)
   quoteOther: true,         // countries other than home / US / UK: no fixed price, MEWZU emails a shipping quote first
@@ -1487,11 +1489,19 @@ function shopSettings_() {
   try { s = JSON.parse(PropertiesService.getScriptProperties().getProperty('SHOP_SETTINGS') || '{}'); } catch (err) { s = {}; }
   if (s.couriers && s.priceCurrency !== 'IDR') { // saved before prices moved to Rupiah: those were USD at about Rp 16.600
     const k = 16600, x = v => Math.round((Number(v) || 0) * k);
-    s.couriers = s.couriers.map(c => Object.assign({}, c, { price: x(c.price), priceUS: x(c.priceUS), priceUK: x(c.priceUK),
-      rates: Object.fromEntries(Object.entries(c.rates || {}).map(([n, v]) => [n, x(v)])) }));
+    s.couriers = s.couriers.map(c => {
+      const o = Object.assign({}, c);
+      ['price', 'priceUS', 'priceUK'].forEach(k => { if (c[k] != null) o[k] = x(c[k]); });
+      if (c.rates) o.rates = Object.fromEntries(Object.entries(c.rates).map(([n, v]) => [n, x(v)]));
+      return o;
+    });
     if (s.insurance != null) s.insurance = x(s.insurance);
   }
   if (s.couriers || s.insurance != null) s.priceCurrency = 'IDR';
+  if (s.couriers && s.ratesVersion !== SHOP_DEFAULTS.ratesVersion) { // new courier price lists: keep on/off and wording, take the new prices
+    s.couriers = s.couriers.map(c => { const o = Object.assign({}, c); ['price', 'priceUS', 'priceUK', 'rates', 'days'].forEach(k => delete o[k]); return o; });
+    s.ratesVersion = SHOP_DEFAULTS.ratesVersion;
+  }
   s = Object.assign({}, SHOP_DEFAULTS, s);
   s.couriers = SHOP_DEFAULTS.couriers.map(d => Object.assign({}, d, (s.couriers || []).find(c => c.id === d.id) || {}));
   return s;
@@ -1500,6 +1510,8 @@ function shopSettings_() {
 /** Today's Rupiah per US dollar: live from frankfurter.dev (central-bank rates), cached 6 hours; falls back to the last good rate. */
 let SHOP_FX_MEMO_ = null; // one lookup per script run, so a page load doesn't hit the cache for every price
 function shopFx_(s) {
+  const manual = Number((s || shopSettings_()).fxManual) || 0;
+  if (manual > 1000) return { rate: manual, date: '', live: false, manual: true };
   if (SHOP_FX_MEMO_ && Date.now() - SHOP_FX_MEMO_.at < 30000) return SHOP_FX_MEMO_.fx;
   const fx = shopFxLookup_(s);
   SHOP_FX_MEMO_ = { fx: fx, at: Date.now() };
@@ -2149,7 +2161,9 @@ function adminShopSettings(key, s) {
     payNote: String(s.payNote == null ? cur.payNote : s.payNote).slice(0, 600),
     insurance: shopRp_(s.insurance, cur.insurance),
     priceCurrency: 'IDR',
+    ratesVersion: SHOP_DEFAULTS.ratesVersion,
     fxMarkup: n(s.fxMarkup, cur.fxMarkup == null ? 3 : cur.fxMarkup),
+    fxManual: s.fxManual == null ? (cur.fxManual == null ? 17600 : cur.fxManual) : shopRp_(s.fxManual, 0),
     insureOver: n(s.insureOver, cur.insureOver),
     quoteOther: s.quoteOther == null ? cur.quoteOther !== false : !!s.quoteOther,
     quoteNote: String(s.quoteNote == null ? cur.quoteNote || '' : s.quoteNote).trim().slice(0, 400) || SHOP_DEFAULTS.quoteNote,
