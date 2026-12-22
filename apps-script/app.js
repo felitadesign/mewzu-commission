@@ -1442,13 +1442,6 @@ const SHOP_DEFAULTS = {
     { id: 'dhldoc', name: 'DHL Express envelope (paper only)', area: 'abroad', price: 55, days: '2 to 5 business days', on: true, paper: true,
       note: 'Flat paper items only',
       terms: 'Cheaper DHL document rate, for flat paper items. If DHL classes the contents as goods, the parcel can be delayed, re-charged or returned. Import duty and tax are not included.' },
-    // IndoShipping (indoshipping.co.id/ekspedisi-luar-negeri, 1 kg to the US, read 22 Dec 2026). Off until MEWZU switches them on.
-    { id: 'isreg', name: 'IndoShipping Regular', area: 'abroad', price: 0, priceUS: 33, days: '4 to 7 business days', on: false,
-      terms: 'Tracked. Import duty and tax are not included: your country may charge them on arrival.' }, // US Rp 542.985
-    { id: 'iseco', name: 'IndoShipping Eco+', area: 'abroad', price: 0, priceUS: 41, days: '7 to 14 business days', on: false,
-      note: 'US import tax included', terms: 'Tracked. US import duty and tax are included, so nothing extra to pay on arrival.' }, // US Rp 673.993
-    { id: 'isexp', name: 'IndoShipping Express', area: 'abroad', price: 0, priceUS: 57, days: '3 to 5 business days', on: false,
-      terms: 'Tracked, fast. Import duty and tax are not included: your country may charge them on arrival.' }, // US Rp 944.891
   ],
   insurance: 16,            // optional shipping insurance, USD per order, offered for couriers marked insurable (agent: Rp 250.000)
   shippingTerms: 'Delivery times are business days and do not count weekends, public holidays or customs clearance. Import duty, tax and customs fees are paid by you unless the option says otherwise. I declare the real price of your order on the customs form, as the law requires. Without insurance, a lost or damaged parcel can only be claimed up to the courier\'s standard limit.',
