@@ -5,7 +5,7 @@
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Card shop · MEWZU, custom Pokémon cards</title>
-<meta name="description" content="Buy MEWZU custom Pokémon cards and official Pokémon cards, shipped from Indonesia, or digital cards to download.">
+<meta name="description" content="Buy MEWZU custom Pokémon cards and official Pokémon cards, shipped worldwide with tracking, or digital cards to download.">
 <link rel="canonical" href="https://commission.mewzu.com/shop.html">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="robots" content="noai, noimageai">
@@ -15,7 +15,7 @@
 <meta property="og:site_name" content="MEWZU Commissions">
 <meta property="og:url" content="https://commission.mewzu.com/shop.html">
 <meta property="og:title" content="MEWZU card shop: custom and official cards">
-<meta property="og:description" content="Custom and official cards shipped from Indonesia, and digital cards to download.">
+<meta property="og:description" content="Custom and official cards shipped worldwide, and digital cards to download.">
 <meta property="og:image" content="https://commission.mewzu.com/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -257,7 +257,7 @@ details.ask summary{cursor:pointer;font-weight:800;padding:8px 0;color:var(--ink
   <div class="wrap">
     <div class="head">
       <div><span class="kick">fresh from my desk</span><h1>Card <em>shop</em></h1>
-        <p class="sub" style="margin-top:12px">Custom Pokémon cards I drew, plus official Pokémon cards from my collection. Every card is labelled Official or Custom. Ships from Indonesia; digital cards arrive by email.</p></div>
+        <p class="sub" style="margin-top:12px">Custom Pokémon cards I drew, plus official Pokémon cards from my collection. Every card is labelled Official or Custom. Ships worldwide with tracking; digital cards arrive by email.</p></div>
       <div class="filters" id="filters" role="group" aria-label="Show">
         <button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="official" aria-pressed="false">Official</button><button type="button" data-f="custom" aria-pressed="false">Custom</button><button type="button" data-f="Mail" aria-pressed="false">Mail</button><button type="button" data-f="Digital" aria-pressed="false">Digital</button>
       </div>
@@ -308,9 +308,9 @@ let cart=[];try{cart=JSON.parse(localStorage.getItem(CK)||'[]')}catch(e){cart=[]
   if(m){gTok=m[2];gOpen=true;try{localStorage.setItem(GK,gTok)}catch(e){}cart=cart.filter(i=>!/^GSET-/.test(i.id));cart.push({id:`GSET-${m[1]==='digital'?'D':'P'}.${gTok}`,qty:1});history.replaceState(null,'',location.pathname)}}
 const saveCart=()=>{localStorage.setItem(CK,JSON.stringify(cart));const n=cart.reduce((t,i)=>t+i.qty,0);$('cartN').textContent=n;
   const sum=cart.reduce((t,i)=>{const c=card(i.id);return t+(c?c.price*i.qty:0)},0);const on=n>0&&sum>0;$('bar').classList.toggle('on',on);document.body.classList.toggle('hasbar',on);
-  if(on){$('barT').textContent=`${n} ${n===1?'card':'cards'} in your mailbox`;$('barS').textContent=`${money(sum)} · ships from ${(D.shipping||{}).homeCountry||'Indonesia'}`}};
+  if(on){$('barT').textContent=`${n} ${n===1?'card':'cards'} in your mailbox`;$('barS').textContent=`${money(sum)} · tracked shipping`}};
 const card=id=>D.cards.find(c=>c.id===id);
-const COUNTRIES=['Indonesia','Malaysia','Singapore','Philippines','Thailand','Vietnam','Brunei','Japan','South Korea','China','Hong Kong','Taiwan','India','Australia','New Zealand','United States','Canada','Mexico','Brazil','United Kingdom','Ireland','Germany','France','Netherlands','Belgium','Spain','Italy','Portugal','Sweden','Norway','Denmark','Finland','Poland','Switzerland','Austria','United Arab Emirates','Saudi Arabia'];
+const COUNTRIES=['Malaysia','Indonesia','Singapore','Philippines','Thailand','Vietnam','Brunei','Japan','South Korea','China','Hong Kong','Taiwan','India','Australia','New Zealand','United States','Canada','Mexico','Brazil','United Kingdom','Ireland','Germany','France','Netherlands','Belgium','Spain','Italy','Portugal','Sweden','Norway','Denmark','Finland','Poland','Switzerland','Austria','United Arab Emirates','Saudi Arabia'].sort((a,b)=>a.localeCompare(b));
 
 function chips(c){return `<div class="chips">${c.type==='Physical'?`<span class="chip ${c.official?'cd':''}">${c.official?'Official card':'MEWZU custom'}</span>`:''}<span class="chip ${c.type==='Digital'?'dg':''}">${c.type==='Digital'?'Digital':c.type==='Mail'?'Mail':'Physical'}</span>${c.condition?`<span class="chip cd" title="${esc(COND[c.condition]||'')}">${esc(c.condition)}</span>`:''}${c.finish&&c.finish!=='Regular'?`<span class="chip">${esc(c.finish)}</span>`:''}${c.type!=='Digital'&&c.stock>0&&c.stock<=3?`<span class="chip lw">Only ${c.stock} left</span>`:''}</div>`}
 const out=c=>c.type!=='Digital'&&!(c.stock>0);
@@ -436,7 +436,7 @@ function drawCart(){
     <div class="f"><label for="fEmail">Email <small>(your payment details and updates go here)</small></label><input type="email" id="fEmail" name="email" autocomplete="email" required value="${esc(buyer.email||'')}"></div>
     </fieldset>
     ${t.phys?`<fieldset><legend>Ship to</legend>
-    <div class="f"><label for="fCountry">Country</label><select id="fCountry" autocomplete="country-name">${(D.shipping.shipAbroad?COUNTRIES:[D.shipping.homeCountry]).map(c=>`<option${(buyer.country||D.shipping.homeCountry)===c?' selected':''}>${c}</option>`).join('')}${D.shipping.shipAbroad?`<option value="Other"${buyer.country&&!known?' selected':''}>Another country…</option>`:''}</select>${D.shipping.shipAbroad?'':`<small>Physical cards ship inside ${esc(D.shipping.homeCountry)} only for now. Digital cards work everywhere.</small>`}</div>
+    <div class="f"><label for="fCountry">Country</label><select id="fCountry" autocomplete="country-name">${D.shipping.shipAbroad?`<option value="" disabled${buyer.country?'':' selected'}>Choose your country</option>`:''}${(D.shipping.shipAbroad?COUNTRIES:[D.shipping.homeCountry]).map(c=>`<option${(buyer.country||(D.shipping.shipAbroad?'':D.shipping.homeCountry))===c?' selected':''}>${c}</option>`).join('')}${D.shipping.shipAbroad?`<option value="Other"${buyer.country&&!known?' selected':''}>Another country…</option>`:''}</select>${D.shipping.shipAbroad?'':`<small>Physical cards ship inside ${esc(D.shipping.homeCountry)} only for now. Digital cards work everywhere.</small>`}</div>
     <div class="f" id="c2" ${D.shipping.shipAbroad&&buyer.country&&!known?'':'hidden'}><label for="fCountry2">Country name</label><input type="text" id="fCountry2" value="${known?'':esc(buyer.country||'')}"></div>
     <div class="f" id="cour"></div>
     <div class="f"><label for="fL1">Street address</label><input type="text" id="fL1" autocomplete="address-line1" value="${esc(buyer.line1||'')}"></div>
@@ -474,7 +474,7 @@ function drawCour(){const box=$('cour');if(!box)return;const t=totals(country())
     ${t.cour?`<label class="toggle" style="margin:8px 0 2px"><input type="checkbox" id="fAgree"${agreed?' checked':''}><span>I've read the shipping terms for ${esc(cname(t.cour))}</span></label>`:''}`}
 function drawTot(){drawCour();const t=totals(country()),s=D.shipping||{};
   $('tot').innerHTML=`${t.bq>1&&t.bp>0&&t.ndig%t.bq&&D.cards.some(c=>c.type==='Digital'&&!c.gset)?`<div class="nudge">Add ${t.bq-t.ndig%t.bq} more digital ${t.bq-t.ndig%t.bq===1?'card':'cards'}: any ${t.bq} for ${money(t.bp)}</div>`:''}<div><span>Cards</span><b>${money(t.sub+t.disc)}</b></div>${t.disc?`<div><span>Bundle: ${t.bg*t.bq} digital for ${money(t.bg*t.bp)}</span><b>−${money(t.disc)}</b></div>`:''}${t.phys?`<div><span>Shipping${t.ship===0?'':country()?' to '+esc(country()):''}</span><b>${t.quote?'Quote by email':t.ship===0?'Free':t.ship==null?(country()?'Choose below':'Pick a country'):money(t.ship)}</b></div>`:''}
-  ${t.phys&&s.freeOver>0&&t.sub<s.freeOver&&(!country()||isHome(country()))?`<div class="nudge">Add ${money(s.freeOver-t.sub)} more for free shipping in ${esc(s.homeCountry||'Indonesia')}<i><b style="width:${Math.min(100,Math.round(t.sub/s.freeOver*100))}%"></b></i></div>`:''}
+  ${t.phys&&s.freeOver>0&&t.sub<s.freeOver&&country()&&isHome(country())?`<div class="nudge">Add ${money(s.freeOver-t.sub)} more for free local shipping<i><b style="width:${Math.min(100,Math.round(t.sub/s.freeOver*100))}%"></b></i></div>`:''}
   ${t.ins?`<div><span>Insurance</span><b>${money(t.ins)}</b></div>`:''}
   <div class="big"><span>Total</span><span>${money(t.tot)}${t.quote?' + shipping':''}</span></div>`;
   const btn=$('coBtn');if(btn&&!btn.disabled)btn.textContent=t.quote?'Place order · get shipping quote':'Place order'}
@@ -512,7 +512,7 @@ let passTo='';
 const CODE={'Indonesia':'IDN','United States':'USA','United Kingdom':'GBR','Malaysia':'MYS','Singapore':'SGP','Philippines':'PHL','Japan':'JPN','South Korea':'KOR','Australia':'AUS','Canada':'CAN','Germany':'DEU','France':'FRA','Netherlands':'NLD'};
 function info(){const s=D.shipping||{};
   const cs=s.couriers||[],ab=cs.filter(c=>c.area==='abroad'),hm=cs.find(c=>c.area==='home');
-  if(!passTo){try{passTo=JSON.parse(localStorage.getItem(FK)||'{}').country||''}catch(e){}if(!passTo||(!s.shipAbroad&&!isHome(passTo)))passTo=s.homeCountry||'Indonesia'}
+  if(!passTo){try{passTo=JSON.parse(localStorage.getItem(FK)||'{}').country||''}catch(e){}if(!passTo||(!s.shipAbroad&&!isHome(passTo)))passTo=s.shipAbroad?'United States':(s.homeCountry||'')}
   const to=passTo,home=isHome(to),q=needsQuote(to),opts=couriersFor(to);
   const dmax=c=>(dayRange(daysOf(c,to),to)||[99,99])[1];
   const cheap=opts.slice().sort((a,b)=>a.price-b.price)[0],fast=opts.slice().sort((a,b)=>dmax(a)-dmax(b)||a.price-b.price)[0];
@@ -522,11 +522,11 @@ function info(){const s=D.shipping||{};
   const third=home?['FREE FROM',s.freeOver>0?money(s.freeOver):'—']:q?['YOU PAY','after quote']:['FASTEST',fast&&fast!==cheap?money(fast.price):cheap?money(cheap.price):'—'];
   const lowFor=k=>{const v=couriersFor(k).map(c=>c.price);return v.length?Math.min(...v):0};
   const list=s.shipAbroad?COUNTRIES:[s.homeCountry||'Indonesia'];
-  const others=[];if(!home&&hm)others.push(`IDN ${money(+hm.price)}`);if(s.shipAbroad){if(!isUS(to)&&lowFor('United States'))others.push(`USA from ${money(lowFor('United States'))}`);if(!isUK(to)&&lowFor('United Kingdom'))others.push(`GBR from ${money(lowFor('United Kingdom'))}`);if(s.quoteOther&&!q)others.push('Elsewhere: quote by email')}
+  const others=[];if(s.shipAbroad){if(!isUS(to)&&lowFor('United States'))others.push(`USA from ${money(lowFor('United States'))}`);if(!isUK(to)&&lowFor('United Kingdom'))others.push(`GBR from ${money(lowFor('United Kingdom'))}`);if(s.quoteOther&&!q)others.push('Elsewhere: quote by email')}
   others.push('Digital: free');
   const pr=c=>{const a=[];if(+c.priceUS>0)a.push(money(+c.priceUS)+' US');if(+c.priceUK>0)a.push(money(+c.priceUK)+' UK');Object.entries(c.rates||{}).forEach(([k,v])=>a.push(money(+v)+' '+k));if(+c.price>0)a.push(money(+c.price)+(a.length?' elsewhere':''));if(a.length>3){const v=[c.priceUS,c.priceUK,...Object.values(c.rates||{})].map(Number).filter(x=>x>0);return `${money(Math.min(...v))} to ${money(Math.max(...v))} for ${v.length} countries (pick your country above to see yours)`}return a.join(' · ')};
   $('shipInfo').innerHTML=`<div class="pass"><div class="top"><span>MEWZU CARD POST</span><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13.5 22 5l-4.5 14-5-4.5-3 3v-5L2 13.5Z" fill="currentColor"/></svg> BOARDING PASS</span></div>
-    <div class="route"><div><small>FROM</small><b>IDN</b><small>Tangerang</small></div><span class="pl" aria-hidden="true"><i></i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13.5 22 5l-4.5 14-5-4.5-3 3v-5L2 13.5Z" fill="currentColor"/></svg><i></i></span>
+    <div class="route"><div><small>FROM</small><b>MZ</b><small>MEWZU studio</small></div><span class="pl" aria-hidden="true"><i></i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13.5 22 5l-4.5 14-5-4.5-3 3v-5L2 13.5Z" fill="currentColor"/></svg><i></i></span>
     <div class="to"><small>TO</small><b>${esc(CODE[to]||to.slice(0,3).toUpperCase())} ▾</b><small>${esc(to)}</small><select id="passTo" aria-label="Ship to which country?">${list.map(c=>`<option${c===to?' selected':''}>${c}</option>`).join('')}</select></div></div>
     <div class="g3"><div>FARE<b>${fare}</b></div><div>ARRIVES<b>${esc(arr)}</b></div><div>${third[0]}<b>${third[1]}</b></div></div>
     <div class="tear"><span>${others.join(' · ')}</span><span class="barc" aria-hidden="true"></span></div></div>
