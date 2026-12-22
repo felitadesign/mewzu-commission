@@ -1103,9 +1103,9 @@ function webCopy_(file) {
 function adminKey_() {
   const props = PropertiesService.getScriptProperties();
   let k = props.getProperty('ADMIN_KEY');
-  if (k && props.getProperty('ADMIN_LINK_V') !== '2') { props.deleteProperty('ADMIN_PIN_HASH'); k = null; } // new page address: send a fresh link
+  if (k && props.getProperty('ADMIN_LINK_V') !== '3') { props.deleteProperty('ADMIN_PIN_HASH'); k = null; } // new page address: send a fresh link
   if (!k) {
-    props.setProperty('ADMIN_LINK_V', '2');
+    props.setProperty('ADMIN_LINK_V', '3');
     k = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 8);
     props.setProperty('ADMIN_KEY', k);
     sendAdminLink_(k);
