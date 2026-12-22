@@ -13,7 +13,7 @@ const ICONS={
   search:'<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>',refresh:'<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',up:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
   chev:'<path d="M6 9l6 6 6-6"/>',wait:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',pen:'<path d="M4 20l1-5L16 4l4 4L9 19z"/>',folder:'<path d="M3 6h6l2 3h10v10H3z"/>',
-  photo:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 5 5 3-3 5 4"/>',chat:'<path d="M4 5h16v11H10l-5 4v-4H4z"/>',truck:'<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',check:'<path d="M5 13l4 4L19 7"/>'};
+  photo:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 5 5 3-3 5 4"/>',chat:'<path d="M4 5h16v11H10l-5 4v-4H4z"/>',truck:'<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',check:'<path d="M5 13l4 4L19 7"/>',gift:'<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-4-6-4-6-1.500 0 1.500 3 1.500 6 1.500 3 0 6 0 6-1.500 0-2.500-4-2.500-6 1.500"/>'};
 const icon=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
 
 /* ---- login: the key comes from the private email link, the PIN from you */
@@ -28,7 +28,7 @@ const api=(action,args)=>{const body=JSON.stringify({action,args:[KEY+'|'+PIN,..
 /* Last answer, kept until the tab closes, so switching pages shows something right away. */
 const keep=(k,v)=>{try{sessionStorage.setItem('mewzu-c-'+k,JSON.stringify(v))}catch(e){}};
 const kept=k=>{try{return JSON.parse(sessionStorage.getItem('mewzu-c-'+k))}catch(e){return null}};
-const forget=()=>['adminList','adminShop'].forEach(k=>{try{sessionStorage.removeItem('mewzu-c-'+k)}catch(e){}});
+const forget=()=>['adminList','adminShop','adminGacha'].forEach(k=>{try{sessionStorage.removeItem('mewzu-c-'+k)}catch(e){}});
 
 /* ---- page frame */
 document.body.insertAdjacentHTML('afterbegin',`
@@ -43,7 +43,7 @@ document.body.insertAdjacentHTML('afterbegin',`
 function drawMenu(here){
   const l=kept('adminList'),s=kept('adminShop');
   const nC=l?l.orders.filter(o=>turn(o,l.slots).who==='me').length:'',nS=s?s.orders.filter(shopTodo).length:'';
-  $('menu').innerHTML=`<img class="logo" src="assets/logo-full.png" alt="MEWZU">`+[['commissions',PAGE_ORDERS,'brush','Commissions',nC],['orders',PAGE_SHOP+'#orders','box','Shop orders',nS],['cards',PAGE_SHOP+'#cards','cards','Cards',''],['settings',PAGE_SHOP+'#shop-settings','gear','Settings','']]
+  $('menu').innerHTML=`<img class="logo" src="assets/logo-full.png" alt="MEWZU">`+[['commissions',PAGE_ORDERS,'brush','Commissions',nC],['orders',PAGE_SHOP+'#orders','box','Shop orders',nS],['cards',PAGE_SHOP+'#cards','cards','Cards',''],['gacha',PAGE_SHOP+'#gacha','gift','Gacha',''],['settings',PAGE_SHOP+'#shop-settings','gear','Settings','']]
     .map(([k,h,i,t,n])=>`<a href="${h}" data-go="${k}"${k===here?' aria-current="page"':''}>${icon(i)}<span>${t}</span><b${n?` aria-label="${n} to do"`:''}>${n||''}</b></a>`).join('');
 }
 const shopTodo=o=>o.status==='Paid'||o.status==='Waiting for shipping quote';
