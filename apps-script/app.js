@@ -1446,6 +1446,16 @@ const SHOP_DEFAULTS = {
       terms: 'Door to door, tracked. Import duty and tax are not included: your country may charge them on arrival.' }, // US Rp 722.000, UK Rp 596.000
     { id: 'ups', name: 'UPS Express', area: 'abroad', price: 0, priceUS: 57, priceUK: 50, days: '3 to 4 business days', on: true, insurable: true,
       terms: 'Door to door, tracked, fast. Import duty and tax are not included: your country may charge them on arrival.' }, // US Rp 942.000, UK Rp 814.160
+    // JNE International Express (JNE chat quote 22 Dec 2026, 1 kg from Tangerang, fuel surcharge incl.): US Rp 792.310, UK Rp 919.840, Canada Rp 1.420.600
+    { id: 'jne', name: 'JNE International Express', area: 'abroad', price: 0, priceUS: 48, priceUK: 56, rates: { 'Canada': 86 }, days: '3 to 7 business days (US 6 to 7, UK 3 to 4)', on: true,
+      note: 'New items only, invoice included',
+      terms: 'Door to door, tracked. Import duty and tax are not included: your country may charge them on arrival. Needs your full address with postcode and your phone number with country code. No PO boxes or parcel lockers.' },
+    // RaySpeed simulator 22 Dec 2026, from Tangerang, 1 kg, 20x15x3 cm (Mexico 0.5 kg)
+    { id: 'rsexp', name: 'RaySpeed Express', area: 'abroad', price: 0, priceUS: 44, priceUK: 66, rates: { 'Canada': 56, 'Mexico': 56, 'Australia': 39, 'China': 38 }, days: '', on: true,
+      terms: 'Tracked. Import duty and tax are not included: your country may charge them on arrival. No PO boxes.' }, // US Rp 723.253, UK Rp 1.088.720, CA/MX Rp 927.388, AU Rp 638.745, CN Rp 623.380
+    { id: 'rsreg', name: 'RaySpeed Regular', area: 'abroad', price: 0, rates: { 'Australia': 25, 'China': 16, 'Malaysia': 6 }, days: '', on: true,
+      note: 'Cheapest, slower than Express',
+      terms: 'Tracked. Import duty and tax are not included: your country may charge them on arrival. No PO boxes.' }, // AU Rp 405.000, CN Rp 261.000, Malaysia East Rp 90.000
     { id: 'dhl', name: 'DHL Express', area: 'abroad', price: 120, priceUS: 70, priceUK: 85, days: '3 to 4 business days', on: true, insurable: true,
       terms: 'Door to door, tracked, fastest. Import duty and tax are not included: your country may charge them on arrival.' }, // US Rp 1.158.000, UK Rp 1.405.000; other countries: DHL direct quote
     // DHL "Documents" rate (DHL direct quote 22 Dec 2026: Rp 859.883 incl. VAT, 0.3 kg to London).
