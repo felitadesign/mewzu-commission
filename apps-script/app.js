@@ -2191,7 +2191,7 @@ const GACHA_WHO = ['everyone', 'bonus', 'buyers']; // one draw each / one, and t
 const GACHA_LOOKS = ['christmas', 'everyday'];
 const GACHA_MAIL_RESERVE = 30; // Gmail allows about 100 emails a day: these stay free for order emails
 const GACHA_DEFAULTS = {
-  on: false, season: 1, look: 'christmas', who: '', ends: '2026-12-31',
+  on: false, season: 1, look: 'christmas', who: 'buyers', ends: '2026-12-31',
   title: 'Draw a free Eeveelution card',
   text: 'Turn the machine and get one digital card from my set of nine. Every card has the same chance.',
   setName: 'Eeveelution', priceDigital: 20, physOn: true, pricePhys: 40,
@@ -2231,13 +2231,14 @@ function gachaPerson_(email) {
   return user + '@' + host;
 }
 
-/** Has this person paid for a commission or shop order, or is their email on your own list? */
+/** Has this person paid for a commission or shop order, or is their email on your own list? Tips and cancelled orders don't count. */
 function gachaIsBuyer_(person) {
   const same = x => { const e = String(x || '').trim(); return e.indexOf('@') > 0 && gachaPerson_(e) === person; };
+  const bought = o => o['Payment'] === 'Paid' && ['Cancelled', 'Tip / donation'].indexOf(o['Status']) < 0 && same(o['Email']);
   const list = String(PropertiesService.getScriptProperties().getProperty('GACHA_BUYERS') || '');
   if (list.split(/[\s,;]+/).some(same)) return true;
-  if (shopRead_(shopTab_('Shop orders', SHOP_ORDER_HEADERS)).rows.some(o => o['Payment'] === 'Paid' && same(o['Email']))) return true;
-  return shopRead_(ordersSheet_()).rows.some(o => o['Payment'] === 'Paid' && same(o['Email']));
+  if (shopRead_(shopTab_('Shop orders', SHOP_ORDER_HEADERS)).rows.some(bought)) return true;
+  return shopRead_(ordersSheet_()).rows.some(bought);
 }
 
 /** Everything one person drew this season, found by the token of any of their draws. */
