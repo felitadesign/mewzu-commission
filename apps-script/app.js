@@ -1442,6 +1442,13 @@ const SHOP_DEFAULTS = {
     { id: 'dhldoc', name: 'DHL Express envelope (paper only)', area: 'abroad', price: 55, days: '2 to 5 business days', on: true, paper: true,
       note: 'Flat paper items only',
       terms: 'Cheaper DHL document rate, for flat paper items. If DHL classes the contents as goods, the parcel can be delayed, re-charged or returned. Import duty and tax are not included.' },
+    // IndoShipping (indoshipping.co.id/ekspedisi-luar-negeri, 1 kg to the US, read 22 Dec 2026). Off until MEWZU switches them on.
+    { id: 'isreg', name: 'IndoShipping Regular', area: 'abroad', price: 0, priceUS: 33, days: '4 to 7 business days', on: false,
+      terms: 'Tracked. Import duty and tax are not included: your country may charge them on arrival.' }, // US Rp 542.985
+    { id: 'iseco', name: 'IndoShipping Eco+', area: 'abroad', price: 0, priceUS: 41, days: '7 to 14 business days', on: false,
+      note: 'US import tax included', terms: 'Tracked. US import duty and tax are included, so nothing extra to pay on arrival.' }, // US Rp 673.993
+    { id: 'isexp', name: 'IndoShipping Express', area: 'abroad', price: 0, priceUS: 57, days: '3 to 5 business days', on: false,
+      terms: 'Tracked, fast. Import duty and tax are not included: your country may charge them on arrival.' }, // US Rp 944.891
   ],
   insurance: 16,            // optional shipping insurance, USD per order, offered for couriers marked insurable (agent: Rp 250.000)
   shippingTerms: 'Delivery times are business days and do not count weekends, public holidays or customs clearance. Import duty, tax and customs fees are paid by you unless the option says otherwise. I declare the real price of your order on the customs form, as the law requires. Without insurance, a lost or damaged parcel can only be claimed up to the courier\'s standard limit.',
@@ -1472,14 +1479,31 @@ function shopCouriersFor_(s, country) {
     .map(c => Object.assign({}, c, { price: shopCourierPrice_(c, country) }))
     .filter(c => c.price > 0 || c.area === 'home');
 }
+/** This courier's price for one country from its "Country: price" list, or 0. */
+function shopRate_(c, country) {
+  const k = String(country || '').trim().toLowerCase(), r = c.rates || {};
+  for (const n in r) if (n.toLowerCase() === k) return Number(r[n]) || 0;
+  return 0;
+}
 function shopCourierPrice_(c, country) {
-  const own = shopIsUS_(country) ? Number(c.priceUS) : shopIsUK_(country) ? Number(c.priceUK) : 0;
+  const own = shopRate_(c, country) || (shopIsUS_(country) ? Number(c.priceUS) : shopIsUK_(country) ? Number(c.priceUK) : 0);
   return own > 0 ? own : Number(c.price) || 0;
+}
+/** "Japan: 30" lines (or an object) to { Japan: 30 }. */
+function shopParseRates_(x) {
+  if (x && typeof x === 'object') return x;
+  const out = {};
+  String(x || '').split(/\n|;/).slice(0, 120).forEach(l => {
+    const m = l.match(/^\s*([^:=]{2,40}?)\s*[:=]\s*\$?\s*([\d.]+)\s*$/);
+    if (m && Number(m[2]) > 0) out[m[1].trim()] = Math.round(Number(m[2]) * 100) / 100;
+  });
+  return out;
 }
 /** True when this country gets a shipping quote by email instead of a fixed price. */
 function shopNeedsQuote_(s, country) {
   const c = String(country || '').trim();
-  return !!(c && s.shipAbroad && s.quoteOther && c.toLowerCase() !== String(s.homeCountry || '').trim().toLowerCase() && !shopIsUS_(c) && !shopIsUK_(c));
+  return !!(c && s.shipAbroad && s.quoteOther && c.toLowerCase() !== String(s.homeCountry || '').trim().toLowerCase() && !shopIsUS_(c) && !shopIsUK_(c)
+    && !s.couriers.some(x => x.on && x.area === 'abroad' && shopRate_(x, c) > 0));
 }
 const shopIsUK_ = c => /^(united kingdom|uk|u\.k\.|great britain|britain|england|scotland|wales|northern ireland|inggris)$/i.test(String(c || '').trim());
 const shopIsUS_ = c => /^(united states|usa|us|u\.s\.a?\.?|amerika serikat|america)$/i.test(String(c || '').trim());
@@ -1614,9 +1638,9 @@ function shopList() {
   return {
     open: !!s.open, cards: cards, conditions: SHOP_CONDITIONS,
     shipping: { homeCountry: s.homeCountry, shipAbroad: !!s.shipAbroad, freeOver: s.freeOver, shipDays: s.shipDays,
-      couriers: s.couriers.filter(c => c.on && (c.area === 'home' ? true : s.shipAbroad && (c.price > 0 || c.priceUS > 0 || c.priceUK > 0)))
+      couriers: s.couriers.filter(c => c.on && (c.area === 'home' ? true : s.shipAbroad && (c.price > 0 || c.priceUS > 0 || c.priceUK > 0 || Object.keys(c.rates || {}).length)))
         .map(c => ({ id: c.id, name: c.name, area: c.area, price: Number(c.price) || 0, priceUS: Number(c.priceUS) || 0, priceUK: Number(c.priceUK) || 0,
-          days: c.days, terms: c.terms || '', note: c.note || '', paper: !!c.paper, insurable: !!c.insurable })), insurance: Number(s.insurance) || 0, terms: s.shippingTerms,
+          days: c.days, terms: c.terms || '', note: c.note || '', paper: !!c.paper, insurable: !!c.insurable, rates: c.rates || {} })), insurance: Number(s.insurance) || 0, terms: s.shippingTerms,
       quoteOther: !!(s.shipAbroad && s.quoteOther), quoteNote: s.quoteNote || '' },
     holdDays: s.holdDays, bundleQty: parseInt(s.bundleQty, 10) || 0, bundlePrice: Number(s.bundlePrice) || 0,
   };
@@ -2029,7 +2053,8 @@ function adminShopSettings(key, s) {
         priceUS: c.area === 'abroad' ? n(u.priceUS, c.priceUS || 0) : 0, priceUK: c.area === 'abroad' ? n(u.priceUK, c.priceUK || 0) : 0,
         days: String(u.days == null ? c.days : u.days).trim().slice(0, 60), on: !!u.on,
         terms: String(u.terms == null ? c.terms || '' : u.terms).trim().slice(0, 500),
-        note: String(u.note == null ? c.note || '' : u.note).trim().slice(0, 80), paper: !!c.paper, insurable: u.insurable == null ? !!c.insurable : !!u.insurable };
+        note: String(u.note == null ? c.note || '' : u.note).trim().slice(0, 80), paper: !!c.paper,
+        rates: c.area !== 'abroad' ? {} : u.rates == null ? c.rates || {} : shopParseRates_(u.rates), insurable: u.insurable == null ? !!c.insurable : !!u.insurable };
     }),
     freeOver: n(s.freeOver, cur.freeOver),
     bundleQty: s.bundleQty == null ? cur.bundleQty : Math.min(10, Math.max(0, parseInt(s.bundleQty, 10) || 0)),

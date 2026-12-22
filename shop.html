@@ -355,11 +355,12 @@ function totals(country){
   return{lines,sub,phys,ship,cour,opts,ins,quote,paperOnly,disc,bg,bq,bp,ndig,tot:sub+(ship||0)+ins}}
 let insure=false;
 const isHome=c=>String(c||'').trim().toLowerCase()===String((D.shipping||{}).homeCountry||'').toLowerCase();
-const needsQuote=c=>{const s=D.shipping||{};c=String(c||'').trim();return!!(c&&s.shipAbroad&&s.quoteOther&&!isHome(c)&&!isUS(c)&&!isUK(c))};
+const rateFor=(x,c)=>{const k=String(c||'').trim().toLowerCase(),r=x.rates||{};for(const n in r)if(n.toLowerCase()===k)return+r[n]||0;return 0};
+const needsQuote=c=>{const s=D.shipping||{};c=String(c||'').trim();return!!(c&&s.shipAbroad&&s.quoteOther&&!isHome(c)&&!isUS(c)&&!isUK(c)&&!(s.couriers||[]).some(x=>x.area==='abroad'&&rateFor(x,c)>0))};
 function couriersFor(country){if(!country||needsQuote(country))return[];const s=D.shipping||{},home=isHome(country);
   return(s.couriers||[]).filter(c=>c.area===(home?'home':'abroad')).map(c=>Object.assign({},c,{price:priceFor(c,country)})).filter(c=>c.price>0||c.area==='home')}
 const isUS=c=>/^(united states|usa|us)$/i.test(String(c||'').trim()),isUK=c=>/^(united kingdom|uk|great britain|england|scotland|wales|northern ireland)$/i.test(String(c||'').trim());
-function priceFor(c,country){const own=isUS(country)?+c.priceUS:isUK(country)?+c.priceUK:0;return own>0?own:+c.price||0}
+function priceFor(c,country){const own=rateFor(c,country)||(isUS(country)?+c.priceUS:isUK(country)?+c.priceUK:0);return own>0?own:+c.price||0}
 let pick=localStorage.getItem('mewzu-shop-courier')||'';
 const cname=c=>String(c.name||'').replace(/\s*\((?:cheapest|fastest|slowest)[^)]*\)/i,'');
 /* business days for this country, from text like "7 to 14 business days" or "US 7 to 11, UK 6 to 8" */
@@ -486,7 +487,7 @@ function info(){const s=D.shipping||{};
   const list=s.shipAbroad?COUNTRIES:[s.homeCountry||'Indonesia'];
   const others=[];if(!home&&hm)others.push(`IDN ${money(+hm.price)}`);if(s.shipAbroad){if(!isUS(to)&&lowFor('United States'))others.push(`USA from ${money(lowFor('United States'))}`);if(!isUK(to)&&lowFor('United Kingdom'))others.push(`GBR from ${money(lowFor('United Kingdom'))}`);if(s.quoteOther&&!q)others.push('Elsewhere: quote by email')}
   others.push('Digital: free');
-  const pr=c=>{const a=[];if(+c.priceUS>0)a.push(money(+c.priceUS)+' US');if(+c.priceUK>0)a.push(money(+c.priceUK)+' UK');if(+c.price>0)a.push(money(+c.price)+(a.length?' elsewhere':''));return a.join(' · ')};
+  const pr=c=>{const a=[];if(+c.priceUS>0)a.push(money(+c.priceUS)+' US');if(+c.priceUK>0)a.push(money(+c.priceUK)+' UK');Object.entries(c.rates||{}).forEach(([k,v])=>a.push(money(+v)+' '+k));if(+c.price>0)a.push(money(+c.price)+(a.length?' elsewhere':''));return a.join(' · ')};
   $('shipInfo').innerHTML=`<div class="pass"><div class="top"><span>MEWZU CARD POST</span><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13.5 22 5l-4.5 14-5-4.5-3 3v-5L2 13.5Z" fill="currentColor"/></svg> BOARDING PASS</span></div>
     <div class="route"><div><small>FROM</small><b>IDN</b><small>Tangerang</small></div><span class="pl" aria-hidden="true"><i></i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13.5 22 5l-4.5 14-5-4.5-3 3v-5L2 13.5Z" fill="currentColor"/></svg><i></i></span>
     <div class="to"><small>TO</small><b>${esc(CODE[to]||to.slice(0,3).toUpperCase())} ▾</b><small>${esc(to)}</small><select id="passTo" aria-label="Ship to which country?">${list.map(c=>`<option${c===to?' selected':''}>${c}</option>`).join('')}</select></div></div>

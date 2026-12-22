@@ -264,6 +264,8 @@ function settings(){const s=D.settings;
     <label class="f">Name buyers see<input data-k="name" value="${esc(c.name)}"></label>
     <div class="grid2"><label class="f">${c.area==='abroad'?'Price, other countries (USD, 0 = not offered)':'Price (USD)'}<input data-k="price" inputmode="decimal" value="${esc(c.price)}"></label><label class="f">Delivery time<input data-k="days" value="${esc(c.days)}"></label></div>
     ${c.area==='abroad'?`<div class="grid2"><label class="f">To the US <small>(0 = as above)</small><input data-k="priceUS" inputmode="decimal" value="${esc(c.priceUS||0)}"></label><label class="f">To the UK <small>(0 = as above)</small><input data-k="priceUK" inputmode="decimal" value="${esc(c.priceUK||0)}"></label></div>
+    <label class="f">More countries <small>(one per line, e.g. Japan: 30)</small><textarea data-k="rates" style="min-height:64px" placeholder="Japan: 30
+Australia: 35">${esc(Object.entries(c.rates||{}).map(([k,v])=>k+': '+v).join('\n'))}</textarea></label>
     <label class="sw" style="margin:0 0 8px;font-weight:600"><input type="checkbox" data-k="insurable"${c.insurable?' checked':''}> Buyer can add insurance</label>`:''}
     <label class="f">Short note at checkout <small>(one line, optional)</small><input data-k="note" value="${esc(c.note||'')}" placeholder="UK: import tax included"></label>
     <label class="f">Full terms <small>(behind a tap)</small><textarea data-k="terms" style="min-height:64px">${esc(c.terms||'')}</textarea></label></div>`).join('')}
