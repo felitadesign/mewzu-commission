@@ -320,11 +320,11 @@ function cond(c){if(c.type==='Digital')return`<span class="cond t">${+D.bundleQt
   const n=STARS[c.condition];return n?`<span class="cond" title="${esc(c.condition+': '+(COND[c.condition]||''))}">${'★'.repeat(n)}${'☆'.repeat(5-n)} ${ABBR[c.condition]}</span>`:''}
 /* banner: draw a free card, or complete the set you drew from. The set becomes a cart item that only this visitor sees. */
 function gacha(){const g=D.gacha,b=$('gachaB');b.hidden=true;if(!g||g.state==='off')return;const mine=g.mine;
-  if(!mine){if(g.state!=='on')return;b.hidden=false;b.innerHTML=`<div class="gx" aria-hidden="true">${g.cards.slice(0,3).map(c=>c.img?`<img src="${esc(c.img)}" alt="">`:'<i></i>').join('')}</div><div><b>${esc(g.title)}</b><p>${esc(g.text)}</p></div><a class="btn sm" href="gacha.html">Try the gacha</a>`;return}
-  const rest=g.cards.filter(c=>!mine.got.includes(c.key)),have=g.cards.filter(c=>mine.got.includes(c.key)).map(c=>c.name).join(' and ');if(!rest.length)return;
-  const it=(k,type,price)=>({id:`GSET-${k}.${mine.token}`,gset:true,name:`${g.setName} set: the other ${rest.length} cards`,type,price,stock:1,condition:'',finish:'',front:rest[0].img});
+  if(!mine){if(g.state!=='on')return;b.hidden=false;b.innerHTML=`<div class="gx" aria-hidden="true">${g.cards.filter(c=>!c.secret).slice(0,3).map(c=>c.img?`<img src="${esc(c.img)}" alt="">`:'<i></i>').join('')}</div><div><b>${esc(g.title)}</b><p>${esc(g.text)}</p></div><a class="btn sm" href="gacha.html">Try the gacha</a>`;return}
+  const rest=g.cards.filter(c=>!c.secret&&!mine.got.includes(c.key)),have=g.cards.filter(c=>mine.got.includes(c.key)).map(c=>c.name).join(' and ');if(!rest.length)return;
+  const it=(k,type,price)=>({id:`GSET-${k}.${mine.token}`,gset:true,name:`${g.setName} set: ${rest.length} cards`,type,price,stock:1,condition:'',finish:'',front:rest[0].img});
   D.cards.push(it('D','Digital',+g.priceDigital));if(g.physOn)D.cards.push(it('P','Physical',+g.pricePhys));
-  b.hidden=false;b.innerHTML=`<div class="gx" aria-hidden="true">${rest.slice(0,3).map(c=>c.img?`<img src="${esc(c.img)}" alt="">`:'<i></i>').join('')}</div><div><b>You drew ${esc(have)}. Get the other ${rest.length} cards</b><p>${g.physOn?'Digital files by email, or printed cards by post. ':''}Personal use only.</p></div>
+  b.hidden=false;b.innerHTML=`<div class="gx" aria-hidden="true">${rest.slice(0,3).map(c=>c.img?`<img src="${esc(c.img)}" alt="">`:'<i></i>').join('')}</div><div><b>You drew ${esc(have)}. Get the ${rest.length} cards you're missing</b><p>${g.physOn?'Digital files by email, or printed cards by post. ':''}Personal use only.</p></div>
     <div class="gb"><button type="button" class="btn sm rose" data-set="D">Digital set ${money(+g.priceDigital)}</button>${g.physOn?`<button type="button" class="btn sm ghost" data-set="P">Printed set ${money(+g.pricePhys)} + shipping</button>`:''}</div>`}
 function render(){
   const list=D.cards.filter(c=>!c.gset&&(filter==='all'||(filter==='official'?c.official:filter==='custom'?c.type==='Physical'&&!c.official:c.type===filter)));

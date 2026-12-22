@@ -78,9 +78,13 @@ nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;paddi
 .c .ph{position:absolute;inset:0;display:grid;place-items:end start;padding:10px;font:800 clamp(14px,2vw,22px)/1.1 'Shantell Sans',sans-serif;background:linear-gradient(160deg,hsl(var(--h) 75% 82%),hsl(var(--h) 60% 62%))}
 .c::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='110'%3E%3Ctext x='10' y='70' transform='rotate(-24 75 55)' font-family='sans-serif' font-size='15' font-weight='700' fill='white' fill-opacity='0.32' stroke='black' stroke-opacity='0.08' stroke-width='0.6'%3E%C2%A9 MEWZU%3C/text%3E%3C/svg%3E") 0 0/150px 110px}
 
+.c.q{display:grid;place-items:center;background:repeating-linear-gradient(135deg,#2b2140 0 14px,#35294f 14px 28px)}
+.c.q b{font:800 clamp(44px,7vw,64px)/1 'Shantell Sans',sans-serif;color:var(--hi)}.c.q::after{display:none}
+.c.rare::before{content:"";position:absolute;inset:0;z-index:1;mix-blend-mode:soft-light;background:linear-gradient(115deg,transparent 20%,#ffb3ec 35%,#9ee8ff 50%,#fff09a 65%,transparent 80%) 0 0/250% 250%;animation:holo 4s ease-in-out infinite alternate}
+@keyframes holo{to{background-position:100% 100%}}
 .set{padding-block:clamp(36px,5vw,64px)}
 .set>p{color:var(--soft);max-width:42em;margin-top:8px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:14px 12px;margin-top:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:14px 12px;margin-top:20px}
 .grid figure{margin:0}.grid figcaption{font-weight:700;font-size:14px;margin-top:8px;line-height:1.25}
 .grid .c{box-shadow:3px 3px 0 var(--ink)}
 .grid .miss .c img,.grid .miss .c .ph{filter:grayscale(1);opacity:.45}
@@ -101,7 +105,7 @@ footer{text-align:center;font-size:15px;color:var(--soft);padding:10px 16px 40px
 @media(max-width:820px){
   .play{grid-template-columns:1fr}.stage{order:-1;border-left:0;border-bottom:var(--bd);min-height:0;padding:16px}
   .stage svg.m{height:290px}.won .c{width:190px}.won .cards.two .c{width:150px}
-  .grid{grid-template-columns:repeat(3,1fr)}
+  .grid{grid-template-columns:repeat(3,1fr)}.grid figure:last-child:nth-child(3n+1){grid-column:2}
   nav .hide-s{display:none}
 }
 @media(max-width:520px){.offer{grid-template-columns:1fr}.offer>div+div{border-left:0;border-top:var(--bd)}.say .btn,.offer .btn{width:100%}}
@@ -136,10 +140,11 @@ const PREVIEW=location.hash==='#preview';
 let fake=null;
 if(PREVIEW){try{fake=JSON.parse(read('mewzu-gacha-preview'))}catch(e){}$('demo').hidden=false}
 const getInfo=()=>fake?Promise.resolve(fake):api('gachaInfo',[read(TK)]);
-const draw=p=>fake?wait(1500).then(()=>{const rest=G.cards.filter(c=>!(mine?mine.got:[]).includes(c.key));const c=rest[Math.floor(Math.random()*rest.length)];return{token:'',got:[...(mine?mine.got:[]),c.key],isNew:true,emailed:true,left:0}}):api('gachaDraw',[p]);
+const draw=p=>fake?wait(1500).then(()=>{const rest=G.cards.filter(c=>!(mine?mine.got:[]).includes(c.key));const sec=rest.filter(x=>x.secret),open=rest.filter(x=>!x.secret),pool=!sec.length?open:!open.length?sec:Math.random()*100<+G.secretPct?sec:open;const c=pool[Math.floor(Math.random()*pool.length)];return{token:'',got:[...(mine?mine.got:[]),c.key],isNew:true,emailed:true,left:0}}):api('gachaDraw',[p]);
 
 const cardOf=k=>G.cards.find(c=>c.key===k);
-const pic=c=>`<div class="c">${c.img?`<img src="${esc(c.img)}" alt="${esc(c.name)}" draggable="false">`:`<div class="ph" style="--h:${(G.cards.indexOf(c)*41+18)%360}">${esc(c.name)}</div>`}</div>`;
+const hidden=c=>c.secret&&!(mine&&mine.got.includes(c.key));
+const pic=c=>hidden(c)?'<div class="c q" role="img" aria-label="Secret card"><b aria-hidden="true">?</b></div>':`<div class="c${c.secret?' rare':''}">${c.img?`<img src="${esc(c.img)}" alt="${esc(c.name)}" draggable="false">`:`<div class="ph" style="--h:${(G.cards.indexOf(c)*41+18)%360}">${esc(c.name)}</div>`}</div>`;
 const names=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
 
 const COLORS=['#ffd37a','#7fc8f8','#f7a3b8','#9ad9a4','#c6a7f2','#ff9d6c','#8fe0d6','#f27d8f'];
@@ -176,18 +181,19 @@ function render(news){
   const M=$('main');
   if(G.state==='off'||(G.state==='ended'&&!(mine&&mine.got.length))){
     M.innerHTML=`<div class="shut"><h1>${G.state==='ended'?'This gacha has ended':'The gacha is closed for now'}</h1><p>A new round comes back with the next season. Until then, my cards are in the shop.</p><a class="btn rose" href="shop.html">Go to the shop</a></div>`;return}
-  const got=mine?mine.got.map(cardOf).filter(Boolean):[],rest=G.cards.filter(c=>!got.includes(c)),n=rest.length;
+  const got=mine?mine.got.map(cardOf).filter(Boolean):[],rest=G.cards.filter(c=>!c.secret&&!got.includes(c)),n=rest.length;
+  const lucky=got.length&&got[got.length-1].secret,secret=G.cards.some(c=>c.secret);
   const again=got.length&&left>0;
   M.innerHTML=`<div class="wrap"><section class="play">
-    <div class="say" aria-live="polite">${got.length?`<h1 tabindex="-1" id="res">You got ${esc(names(got.map(c=>c.name)))}!</h1>
+    <div class="say" aria-live="polite">${got.length?`<h1 tabindex="-1" id="res">${lucky?`You found the secret card${/^secret card$/i.test(got[got.length-1].name)?'':': '+esc(got[got.length-1].name)}!`:`You got ${esc(names(got.map(c=>c.name)))}!`}</h1>
       <p class="lead">${news==='mail'?'Your card is on its way to your inbox. Can\'t find it? Check the spam folder.':news==='later'?'Lots of people are playing today, so your card will reach your inbox within a day.':'You already have your free card. The download is in the email I sent you.'}</p>
       ${again?`<p class="rule">You have bought from me before, so you get ${left} more ${left===1?'draw':'draws'}.</p>${form()}`:n?'<a class="btn rose" href="#set">See the rest of the set</a>':'<a class="btn rose" href="shop.html">Go to the shop</a>'}`
-    :`<h1>${esc(G.title)}</h1><p class="lead">${esc(G.text)}</p><p class="rule">${RULE[G.who]||''}${G.ends?` Open until ${esc(G.ends)}.`:''}</p>${form()}`}</div>
+    :`<h1>${esc(G.title)}</h1><p class="lead">${esc(G.text)}</p><p class="rule">${RULE[G.who]||''}${G.ends?` Open until ${esc(G.ends)}.`:''}${secret&&+G.secretPct?` Chance of the secret card: ${+G.secretPct}%.`:''}</p>${form()}`}</div>
     <div class="stage" id="stage">${snow()}${got.length&&!again?`<div class="won"><div class="cards${got.length>1?' two':''}">${got.map(pic).join('')}</div></div>`:machine()}</div>
   </section>
-  <section class="set" id="set"><h2>${got.length?n?`Get the other ${n} cards`:'You have the whole set':`One of these ${G.cards.length} is yours`}</h2>
-    ${got.length&&n?`<p>Your ${esc(names(got.map(c=>c.name)))} is already yours for free, so the set has only the cards you're missing.</p>`:''}
-    <div class="grid">${G.cards.map(c=>`<figure class="${got.length?got.includes(c)?'have':'miss':''}">${pic(c)}<figcaption>${esc(c.name)}${got.includes(c)?' (yours)':''}</figcaption></figure>`).join('')}</div>
+  <section class="set" id="set"><h2>${got.length?n?`Get the ${n} cards you're missing`:'You have the whole set':`One of these ${G.cards.length} is yours`}</h2>
+    ${got.length&&n?`<p>${got.every(c=>c.secret)?'Your secret card isn\'t part of the set, so this is the full set.':`You already have ${esc(names(got.filter(c=>!c.secret).map(c=>c.name)))}, so it isn't in the set.`}${secret&&!got.some(c=>c.secret)?' The secret card is not for sale: it only comes out of the machine.':''}</p>`:''}
+    <div class="grid">${G.cards.map(c=>`<figure class="${got.length?got.includes(c)?'have':'miss':''}">${pic(c)}<figcaption>${hidden(c)?'Secret card':esc(c.name)}${got.includes(c)?' (yours)':''}</figcaption></figure>`).join('')}</div>
     ${got.length&&n?`<div class="offer"><div><h3>Digital set</h3><span class="p">${money(G.priceDigital)}</span><p>${n} full-size files, by email after you pay.</p><a class="btn rose" ${buy('digital')}>Get the digital set</a></div>
       ${G.physOn?`<div><h3>Printed set</h3><span class="p">${money(G.pricePhys)}</span><p>${n} printed cards, no digital files. Shipping is added at checkout.</p><a class="btn" ${buy('physical')}>Get the printed set</a></div>`:''}</div>`:''}
   </section></div>`;
@@ -205,7 +211,7 @@ async function play(e){e.preventDefault();
     const [r]=await Promise.all([draw({email,name,website:$('web').value}),wait(calm?0:1400)]);
     $('stage').classList.remove('busy');
     if(!calm){$('stage').classList.add('out');await wait(1150)}
-    mine={token:r.token,got:r.got};left=r.left;if(!fake)write(TK,r.token);
+    if(r.cards)G.cards=r.cards;mine={token:r.token,got:r.got};left=r.left;if(!fake)write(TK,r.token);
     render(r.isNew?r.emailed?'mail':'later':'');
     if($('res'))$('res').focus({preventScroll:true});$('main').scrollIntoView({block:'start',behavior:calm?'auto':'smooth'});
   }catch(x){$('stage').classList.remove('busy');$('err').textContent=x.message;go.disabled=false;go.textContent='Turn the machine'}}

@@ -2207,10 +2207,11 @@ const GACHA_MAIL_RESERVE = 30; // Gmail allows about 100 emails a day: these sta
 const GACHA_DEFAULTS = {
   on: false, season: 1, look: 'christmas', who: 'buyers', ends: '2026-12-31',
   title: 'Draw a free Eeveelution card',
-  text: 'Turn the machine and get one digital card from my set of nine. Every card has the same chance.',
+  text: 'Turn the machine and get one digital card. Nine are on this page, and one is a secret you can only find by luck.',
   setName: 'Eeveelution', priceDigital: 20, physOn: true, pricePhys: 40,
-  cards: ['Eevee', 'Vaporeon', 'Jolteon', 'Flareon', 'Espeon', 'Umbreon', 'Leafeon', 'Glaceon', 'Sylveon']
-    .map((n, i) => ({ key: 'c' + (i + 1), name: n, img: '', file: '' })),
+  cards: ['Eevee', 'Vaporeon', 'Jolteon', 'Flareon', 'Espeon', 'Umbreon', 'Leafeon', 'Glaceon', 'Sylveon', 'Secret card']
+    .map((n, i) => ({ key: 'c' + (i + 1), name: n, img: '', file: '', secret: i === 9 })),
+  secretPct: 10, // chance in % that a draw is a secret card; the other cards share the rest equally
 };
 
 function gachaSettings_() {
@@ -2266,16 +2267,29 @@ function gachaMine_(g, token, rows) {
   return { token: token, got: got };
 }
 
+/** The cards as visitors may see them: a secret card stays unnamed and without its picture until this person draws it. */
+function gachaCards_(g, got) {
+  return g.cards.map(c => c.secret && got.indexOf(c.key) < 0 ? { key: c.key, name: 'Secret card', img: '', secret: true }
+    : { key: c.key, name: c.name, img: shopImg_(c.img, 700), secret: !!c.secret });
+}
+
+/** One random card this person doesn't have yet. */
+function gachaPick_(g, have) {
+  const left = g.cards.filter(c => have.indexOf(c.key) < 0), sec = left.filter(c => c.secret), open = left.filter(c => !c.secret);
+  const pool = !sec.length ? open : !open.length ? sec : Math.random() * 100 < Number(g.secretPct) ? sec : open;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
 /** Public: the gacha page and the shop banner. Never includes the file links. */
 function gachaInfo(token) {
   const g = gachaSettings_(), state = gachaState_(g);
   if (state === 'off') return { state: state, look: g.look };
+  const mine = token ? gachaMine_(g, token) : null;
   return {
     state: state, look: g.look, title: g.title, text: g.text, who: g.who, setName: g.setName,
     ends: g.ends ? Utilities.formatDate(new Date(g.ends + 'T12:00:00+07:00'), CONFIG.TIMEZONE, 'd MMMM yyyy') : '',
     priceDigital: g.priceDigital, physOn: !!g.physOn, pricePhys: g.pricePhys,
-    cards: g.cards.map(c => ({ key: c.key, name: c.name, img: shopImg_(c.img, 700) })),
-    mine: token ? gachaMine_(g, token) : null,
+    secretPct: g.cards.some(c => c.secret) ? g.secretPct : 0, cards: gachaCards_(g, mine ? mine.got : []), mine: mine,
   };
 }
 
@@ -2299,8 +2313,7 @@ function gachaDraw(p) {
     const sh = gachaTab_(), data = shopRead_(sh);
     mine = data.rows.filter(r => Number(r['Season']) === Number(g.season) && r['Person'] === person);
     if (mine.length < limit) {
-      const left = g.cards.filter(c => !mine.some(r => String(r['Card']) === c.key));
-      const c = left[Math.floor(Math.random() * left.length)];
+      const c = gachaPick_(g, mine.map(r => String(r['Card'])));
       row = { 'Token': Utilities.getUuid().replace(/-/g, '').slice(0, 20), 'Time': new Date(), 'Season': g.season, 'Name': gachaCell_(name), 'Email': gachaCell_(email), 'Person': gachaCell_(person),
         'Card': c.key, 'Card name': c.name, 'File': c.file, 'Past buyer': g.who === 'everyone' ? '' : buyer ? 'Yes' : 'No', 'Emailed': '' };
       shopAppend_(sh, data.head, row);
@@ -2311,7 +2324,8 @@ function gachaDraw(p) {
     lock.releaseLock();
   }
   const emailed = row ? gachaMail_(g, row) : true;
-  return { token: String(mine[0]['Token']), got: mine.map(r => String(r['Card'])), isNew: !!row, emailed: emailed, left: limit - mine.length };
+  const got = mine.map(r => String(r['Card']));
+  return { token: String(mine[0]['Token']), got: got, cards: gachaCards_(g, got), isNew: !!row, emailed: emailed, left: limit - mine.length };
 }
 
 /** Typed text that starts like a formula is stored as plain text. */
@@ -2322,14 +2336,15 @@ function gachaMail_(g, row) {
   if (MailApp.getRemainingDailyQuota() <= GACHA_MAIL_RESERVE) return false;
   let state = 'Yes';
   try {
-    const url = String(row['File']), n = g.cards.length - 1, name = String(row['Card name']), site = siteUrl_();
+    const url = String(row['File']), name = String(row['Card name']), site = siteUrl_();
+    const n = g.cards.filter(c => !c.secret && c.key !== String(row['Card'])).length, secret = g.cards.some(c => c.secret && c.key === String(row['Card']) && c.name === name);
     shopShare_(url);
     const same = Number(row['Season']) === Number(g.season) && gachaState_(g) !== 'off';
     const link = k => `${site}/shop.html#set=${k}&t=${row['Token']}`;
     sendMail_({
       to: String(row['Email']).replace(/^'/, ''), name: CONFIG.ARTIST_NAME, subject: `Your free card from ${CONFIG.ARTIST_NAME}: ${name}`,
-      htmlBody: mailLayout_({ preheader: `You drew ${name}. Your card is ready to download.`, kicker: 'You drew', title: name + '!', hi: String(row['Name']).replace(/^'/, ''),
-        body: mP_('Here is your free digital card:') + mBtn_(url, 'Download ' + name) +
+      htmlBody: mailLayout_({ preheader: `You drew ${name}. Your card is ready to download.`, kicker: secret ? 'You found the secret card' : 'You drew', title: name + '!', hi: String(row['Name']).replace(/^'/, ''),
+        body: mP_(secret ? 'Lucky you! This card is not for sale anywhere. Here is your file:' : 'Here is your free digital card:') + mBtn_(url, 'Download ' + name) +
           mP_('It is for your personal use only. Please don\'t resell it, share the file or print it for sale.') +
           (same && n > 0 ? mP_(`<b>Want the whole set?</b> The other cards are waiting for you in my shop.`) +
             `<div style="margin:4px 0 14px">${mBtn_(link('digital'), `Digital set, ${shopMoney_(g.priceDigital)}`, 'ghost')}${g.physOn ? mBtn_(link('physical'), `Printed set, ${shopMoney_(g.pricePhys)} + shipping`, 'ghost') : ''}</div>` : '') }),
@@ -2355,9 +2370,10 @@ function gachaSetItem_(id) {
   if (!mine) throw new Error('This set offer has ended. Please remove it from your cart.');
   const phys = m[1] === 'P';
   if (phys && !g.physOn) throw new Error('The printed set is not available right now. The digital set is.');
-  const rest = g.cards.filter(c => mine.got.indexOf(c.key) < 0), have = g.cards.filter(c => mine.got.indexOf(c.key) > -1).map(c => c.name);
+  const sale = g.cards.filter(c => !c.secret); // a secret card is never sold
+  const rest = sale.filter(c => mine.got.indexOf(c.key) < 0), have = sale.filter(c => mine.got.indexOf(c.key) > -1).map(c => c.name);
   if (!rest.length) throw new Error('You already have every card of this set.');
-  return { id: 'GSET-' + m[1], name: `${g.setName} set: ${rest.length} cards, without ${have.join(' and ')}`,
+  return { id: 'GSET-' + m[1], name: `${g.setName} set: ${rest.length} cards${have.length ? ', without ' + have.join(' and ') : ''}`,
     type: phys ? 'Physical' : 'Digital', official: false, condition: phys ? 'Near Mint' : '', finish: '', price: Number(phys ? g.pricePhys : g.priceDigital) || 0, qty: 1,
     files: phys ? undefined : rest.map(c => ({ name: c.name, url: c.file })) }; // the printed set is print only
 }
@@ -2387,17 +2403,18 @@ function adminGachaSave(key, s) {
     let k = String(c && c.key || '');
     if (!/^[\w-]{1,12}$/.test(k) || seen[k]) k = 'n' + Date.now().toString(36).slice(-6) + i;
     seen[k] = 1;
-    return { key: k, name: str(c.name, '', 60), img: str(c.img, '', 200), file: str(c.file, '', 200) };
+    return { key: k, name: str(c.name, '', 60), img: str(c.img, '', 200), file: str(c.file, '', 200), secret: !!c.secret };
   });
   const next = {
     on: s.on == null ? !!cur.on : !!s.on, season: cur.season, look: GACHA_LOOKS.indexOf(s.look) > -1 ? s.look : cur.look,
     who: GACHA_WHO.indexOf(s.who) > -1 ? s.who : cur.who, ends: s.ends == null ? cur.ends : /^\d{4}-\d{2}-\d{2}$/.test(s.ends) ? s.ends : '',
     title: str(s.title, cur.title, 80) || GACHA_DEFAULTS.title, text: str(s.text, cur.text, 400), setName: str(s.setName, cur.setName, 40) || 'Card',
     priceDigital: usd(s.priceDigital, cur.priceDigital), physOn: s.physOn == null ? !!cur.physOn : !!s.physOn, pricePhys: usd(s.pricePhys, cur.pricePhys), cards: cards,
+    secretPct: Math.min(100, Math.max(0.1, shopNum_(s.secretPct, cur.secretPct))),
   };
   if (next.on) {
     if (!next.who) throw new Error('Choose who can draw first');
-    if (cards.length < 2) throw new Error('Add at least 2 cards first');
+    if (cards.filter(c => !c.secret).length < 2) throw new Error('Add at least 2 cards that are not secret first');
     const bad = cards.filter(c => !c.name || !shopImg_(c.img) || !/^https:\/\//.test(c.file));
     if (bad.length) throw new Error('These cards still need a name or a picture: ' + bad.map((c, i) => c.name || 'card without a name').join(', '));
     if (!(next.priceDigital > 0) || (next.physOn && !(next.pricePhys > 0))) throw new Error('Add the set prices first');
