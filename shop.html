@@ -67,7 +67,7 @@ nav .cartb b{background:#fff;color:var(--ink);border-radius:999px;min-width:22px
 .filters button[aria-pressed=true]{background:var(--hi)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(calc(50% - 8px),230px),1fr));gap:16px}
 .item{position:relative;background:var(--paper);border:2px solid var(--ink);border-radius:16px;box-shadow:var(--sh-s);padding:8px 8px 10px;display:flex;flex-direction:column;gap:4px}
-.item .ph{position:relative;display:block;width:100%;padding:0;border:0;border-radius:10px;background:var(--blush);aspect-ratio:5/7;overflow:hidden;cursor:zoom-in}
+.item .ph{position:relative;display:block;width:100%;padding:0;border:0;border-radius:10px;background:transparent;aspect-ratio:5/7;overflow:hidden;cursor:zoom-in}
 .item .ph img{width:100%;height:100%;object-fit:contain;transition:opacity .25s}
 .item .ph img.bk{position:absolute;inset:0;opacity:0}
 .item .ph:hover img.bk{opacity:1}
@@ -76,8 +76,9 @@ nav .cartb b{background:#fff;color:var(--ink);border-radius:999px;min-width:22px
 .item .ph .so{position:absolute;inset:auto 0 12px;margin:auto;width:max-content;background:var(--ink);color:var(--bg);font-weight:800;padding:4px 14px;border-radius:999px;transform:rotate(-4deg)}
 .item.out .ph img{filter:grayscale(.7);opacity:.6}
 .item .rib{position:absolute;z-index:2;top:16px;left:4px;background:#7b5cff;color:#fff;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:5px;box-shadow:2px 2px 0 var(--ink)}
-.item .art{position:absolute;z-index:2;right:8px;bottom:8px;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;border:1.5px solid var(--ink);background:#fde8ec}
-.item .art.off{background:#dff3e6}
+.item .tags{display:flex;align-items:center;gap:6px;margin:3px 2px 2px;white-space:nowrap;overflow:hidden}
+.item .tg{font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;background:#fde8ec;line-height:1.6}
+.item .tg.off{background:#dff3e6}.item .tg.dg{background:#e3eefc}.item .tags .lw{font-size:11px;font-weight:800;color:#7b5cff}
 .item .mt{font-size:11.5px;color:var(--soft);margin:0 2px;line-height:1.3}
 .item h3{font-size:15px;margin:4px 2px 0;line-height:1.2}
 .item .ft{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:6px;padding:0 2px}
@@ -192,6 +193,8 @@ details.tm{font-size:13.5px;color:var(--soft);margin-top:4px}
 .tear span{font-size:13px;color:var(--soft);font-weight:700;line-height:1.5}
 .barc{flex:none;height:34px;width:96px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 7px,transparent 7px 9px)}
 body.hasbar footer{padding-bottom:90px}
+.ph img,.pics img,.line img{-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none}
+.pics{position:relative}.pics::after{content:"";position:absolute;inset:0}
 </style>
 </head>
 <body>
@@ -260,14 +263,15 @@ function chips(c){return `<div class="chips">${c.type==='Physical'?`<span class=
 const out=c=>c.type!=='Digital'&&!(c.stock>0);
 const LANG={ID:'🇮🇩 ID',JP:'🇯🇵 JP',EN:'🇬🇧 EN'};
 const STARS={'Near Mint':5,'Lightly Played':4,'Moderately Played':3,'Heavily Played':2,'Damaged':1},ABBR={'Near Mint':'NM','Lightly Played':'LP','Moderately Played':'MP','Heavily Played':'HP','Damaged':'DMG'};
-function cond(c){if(c.type==='Digital')return'<span class="cond t">💾 Instant download</span>';if(c.type==='Mail')return'<span class="cond t">✉️ Mail</span>';
+function cond(c){if(c.type==='Digital')return'<span class="cond t">Instant download</span>';if(c.type==='Mail')return'';
   const n=STARS[c.condition];return n?`<span class="cond" title="${esc(c.condition+': '+(COND[c.condition]||''))}">${'★'.repeat(n)}${'☆'.repeat(5-n)} ${ABBR[c.condition]}</span>`:''}
 function render(){
   const list=D.cards.filter(c=>filter==='all'||(filter==='official'?c.official:filter==='custom'?c.type==='Physical'&&!c.official:c.type===filter));
   $('grid').innerHTML=list.length?list.map(c=>{const on=inCart(c.id);return`<article class="item${out(c)?' out':''}">
-    ${!out(c)&&c.type!=='Digital'&&c.stock<=2?`<span class="rib">Only ${c.stock} left</span>`:''}
-    <button type="button" class="ph${/holo|foil/i.test(c.finish||'')?' holo':''}" data-zoom="${esc(c.id)}" aria-label="See ${esc(c.name)} bigger">${c.front?`<img src="${esc(c.front)}" alt="${esc(c.name)}" loading="lazy">`:''}${c.back?`<img class="bk" src="${esc(c.back)}" alt="" loading="lazy">`:''}${out(c)?'<span class="so">Sold out</span>':''}${c.type==='Physical'?`<span class="art${c.official?' off':''}">${c.official?'✅ Official':'🎨 Custom'}</span>`:''}</button>
-    <h3>${esc(c.name)}</h3>${c.official&&(c.set||c.number||c.language)?`<p class="mt">${esc([LANG[c.language],c.set,c.number].filter(Boolean).join(' · '))}</p>`:''}
+    <button type="button" class="ph${/holo|foil/i.test(c.finish||'')?' holo':''}" data-zoom="${esc(c.id)}" aria-label="See ${esc(c.name)} bigger">${c.front?`<img src="${esc(c.front)}" alt="${esc(c.name)}" loading="lazy">`:''}${c.back?`<img class="bk" src="${esc(c.back)}" alt="" loading="lazy">`:''}${out(c)?'<span class="so">Sold out</span>':''}</button>
+
+    <h3>${esc(c.name)}</h3>
+    <div class="tags">${c.type==="Physical"?`<span class="tg${c.official?" off":""}">${c.official?"✅ Official":"🎨 Custom"}</span>`:c.type==="Mail"?'<span class="tg">✉️ Mail</span>':'<span class="tg dg">💾 Digital</span>'}${!out(c)&&c.type!=="Digital"&&c.stock<=2?`<span class="lw">Only ${c.stock} left</span>`:""}</div>${c.official&&(c.set||c.number||c.language)?`<p class="mt">${esc([LANG[c.language],c.set,c.number].filter(Boolean).join(' · '))}</p>`:''}
     <div class="ft"><span><span class="pr">${money(c.price)}</span>${cond(c)}</span>
     <button type="button" class="ad${on?' on':''}" ${on?'data-go':`data-add="${esc(c.id)}"`} aria-label="${on?'In your mailbox. Open it':'Add '+esc(c.name)}"${out(c)||!D.open?' disabled':''}>${on?'✓':'+'}</button></div></article>`}).join('')
     :`<p class="empty">${D.cards.length?'Nothing here yet. Try another filter!':'New cards are coming soon ✨'}</p>`;
@@ -280,7 +284,7 @@ let ft;function flash(m){$('cartL').textContent=m;clearTimeout(ft);ft=setTimeout
 
 function zoom(id){const c=card(id);if(!c)return;
   $('zoomIn').innerHTML=`<div class="dl-h"><div><h2 style="font-size:28px">${esc(c.name)}</h2><span class="pr" style="font:800 24px 'Shantell Sans';color:var(--rose2)">${money(c.price)}</span></div><button class="x" data-close aria-label="Close">✕</button></div>
-  <div class="pics">${c.front?`<img src="${esc(c.front.replace(/sz=w\d+/,'sz=w1600'))}" alt="Front">`:''}${c.back?`<img src="${esc(c.back.replace(/sz=w\d+/,'sz=w1600'))}" alt="Back">`:''}</div>
+  <div class="pics">${c.front?`<img src="${esc(c.front.replace(/sz=w\d+/,'sz=w900'))}" alt="Front">`:''}${c.back?`<img src="${esc(c.back.replace(/sz=w\d+/,'sz=w900'))}" alt="Back">`:''}</div>
   ${chips(c)}${c.condition?`<p class="note" style="margin-top:8px"><b>${esc(c.condition)}:</b> ${esc(COND[c.condition]||'')}</p>`:''}
   ${c.official&&(c.set||c.number||c.language||c.rarity)?`<p class="note" style="margin-top:8px">${[['Language',LANG[c.language]],['Set',c.set],['Number',c.number],['Rarity',c.rarity]].filter(x=>x[1]).map(x=>`<b>${x[0]}:</b> ${esc(x[1])}`).join(' · ')}</p>`:''}
   ${c.description?`<p style="white-space:pre-line;margin-top:10px">${esc(c.description)}</p>`:''}
@@ -460,6 +464,7 @@ $('cartIn').addEventListener('change',e=>{if(e.target.id==='fCountry'){$('c2').h
 $('cartIn').addEventListener('input',e=>{if(e.target.id==='fCountry2')drawTot()});
 $('cartIn').addEventListener('submit',checkout);
 $('shipInfo').addEventListener('change',e=>{if(e.target.id!=='passTo')return;passTo=e.target.value;const b=JSON.parse(localStorage.getItem(FK)||'{}');b.country=passTo;localStorage.setItem(FK,JSON.stringify(b));info()});
+['contextmenu','dragstart'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest('.ph,.pics,.line'))e.preventDefault()}));
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 }
 </script>
