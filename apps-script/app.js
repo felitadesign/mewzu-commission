@@ -1428,44 +1428,47 @@ const SHOP_DEFAULTS = {
   open: true,               // false hides the checkout (the cards still show)
   homeCountry: 'Indonesia', // "home" couriers ship inside this country, "abroad" couriers everywhere else
   shipAbroad: true,         // false: physical cards ship inside homeCountry only (digital cards sell worldwide)
-  // The buyer picks one. USD per order. Prices checked Dec 2026 for one small card parcel (100 to 500 g); change them in the Shop manager.
-  // The buyer picks one. USD per order. price = every other country; priceUS / priceUK = the United States / United Kingdom
+  // The buyer picks one. Prices in RUPIAH per order, shown to buyers in USD at the live exchange rate (shopFx_). Prices checked Dec 2026 for one small card parcel (100 to 500 g); change them in the Shop manager.
+  // The buyer picks one. Prices in RUPIAH per order, shown to buyers in USD at the live exchange rate (shopFx_). price = every other country; priceUS / priceUK = the United States / United Kingdom
   // (0 = use price). A courier whose price for a country ends up 0 is not offered there. terms = shown to the buyer.
-  // Agent prices: Airway Express quote 22 Dec 2026, 0.5 kg, non-document, door to door, excl. duty & tax (Rp ~16.600 per $).
+  // Agent prices: Airway Express quote 22 Dec 2026, 0.5 kg, non-document, door to door, excl. duty & tax.
   couriers: [
-    { id: 'local', name: 'Regular courier (JNE / J&T / Pos)', area: 'home', price: 3, days: '2 to 5 days', on: true,
+    { id: 'local', name: 'Regular courier (JNE / J&T / Pos)', area: 'home', price: 50000, days: '2 to 5 days', on: true,
       terms: 'Tracked. Your cards are packed in a sleeve and top loader.' },
-    { id: 'pos', name: 'Pos Indonesia (Pos Ekspor)', area: 'abroad', price: 35, days: '7 to 14 business days', on: true,
+    { id: 'pos', name: 'Pos Indonesia (Pos Ekspor)', area: 'abroad', price: 532797, days: '7 to 14 business days', on: true,
       terms: 'Tracked. Import duty and tax are not included: your country may charge them on arrival. No insurance.' },
-    { id: 'lion', name: 'Lion Parcel Interpack', area: 'abroad', price: 0, priceUS: 49, priceUK: 43, days: 'US 7 to 11, UK 6 to 8 business days', on: true,
+    { id: 'lion', name: 'Lion Parcel Interpack', area: 'abroad', price: 0, priceUS: 815000, priceUK: 715000, days: 'US 7 to 11, UK 6 to 8 business days', on: true,
       terms: 'Tracked. US and UK only. Import duty and tax are not included: your country may charge them on arrival.' }, // US Rp 815.000, UK Rp 715.000
-    { id: 'airwaygo', name: 'Airway Go', area: 'abroad', price: 0, priceUS: 44, priceUK: 23, days: '10 to 14 business days', on: true, insurable: true,
+    { id: 'airwaygo', name: 'Airway Go', area: 'abroad', price: 0, priceUS: 722000, priceUK: 377000, days: '10 to 14 business days', on: true, insurable: true,
       note: 'UK: import tax included up to £135',
       terms: 'Door to door, tracked. Slowest option. UK: import duty and VAT are included for orders up to £135; above that you may pay the rest on arrival. US and other countries: duty and tax are not included and may be charged on arrival.' }, // US Rp 722.000, UK Rp 377.000
-    { id: 'aramex', name: 'Aramex', area: 'abroad', price: 0, priceUS: 44, priceUK: 36, days: '6 to 12 business days (UK 6 to 7, US 9 to 12)', on: true, insurable: true,
+    { id: 'aramex', name: 'Aramex', area: 'abroad', price: 0, priceUS: 722000, priceUK: 596000, days: '6 to 12 business days (UK 6 to 7, US 9 to 12)', on: true, insurable: true,
       terms: 'Door to door, tracked. Import duty and tax are not included: your country may charge them on arrival.' }, // US Rp 722.000, UK Rp 596.000
-    { id: 'ups', name: 'UPS Express', area: 'abroad', price: 0, priceUS: 57, priceUK: 50, days: '3 to 4 business days', on: true, insurable: true,
+    { id: 'ups', name: 'UPS Express', area: 'abroad', price: 0, priceUS: 942000, priceUK: 814160, days: '3 to 4 business days', on: true, insurable: true,
       terms: 'Door to door, tracked, fast. Import duty and tax are not included: your country may charge them on arrival.' }, // US Rp 942.000, UK Rp 814.160
     // JNE International Express (JNE chat quote 22 Dec 2026, 1 kg from Tangerang, fuel surcharge incl.): US Rp 792.310, UK Rp 919.840, Canada Rp 1.420.600
-    { id: 'jne', name: 'JNE International Express', area: 'abroad', price: 0, priceUS: 48, priceUK: 56, rates: { 'Canada': 86 }, days: '3 to 7 business days (US 6 to 7, UK 3 to 4)', on: true,
+    { id: 'jne', name: 'JNE International Express', area: 'abroad', price: 0, priceUS: 792310, priceUK: 919840, rates: { 'Canada': 1420600 }, days: '3 to 7 business days (US 6 to 7, UK 3 to 4)', on: true,
       note: 'New items only, invoice included',
       terms: 'Door to door, tracked. Import duty and tax are not included: your country may charge them on arrival. Needs your full address with postcode and your phone number with country code. No PO boxes or parcel lockers.' },
-    // RaySpeed simulator (rayspeed.com) 22 Dec 2026, from Tangerang (JKT), 1 kg, 20x15x3 cm, Rp 16.600 per $1 rounded up. Raw Rp in /mnt/project-files/commission-system/rayspeed-prices.txt
-    { id: 'rsexp', name: 'RaySpeed Express', area: 'abroad', price: 0, priceUS: 44, priceUK: 66, rates: { 'Singapore': 7, 'Philippines': 36, 'Thailand': 31, 'Vietnam': 36, 'Brunei': 31, 'Japan': 33, 'South Korea': 47, 'China': 38, 'Hong Kong': 31, 'Taiwan': 89, 'India': 61, 'Australia': 39, 'New Zealand': 47, 'Canada': 56, 'Mexico': 56, 'Brazil': 89, 'Ireland': 89, 'Germany': 66, 'France': 66, 'Netherlands': 66, 'Belgium': 66, 'Spain': 66, 'Italy': 66, 'Portugal': 89, 'Sweden': 66, 'Norway': 89, 'Denmark': 66, 'Finland': 89, 'Poland': 89, 'Switzerland': 66, 'Austria': 66, 'United Arab Emirates': 47, 'Saudi Arabia': 50 }, days: '', on: true,
+    // RaySpeed simulator (rayspeed.com) 22 Dec 2026, from Tangerang (JKT), 1 kg, 20x15x3 cm, raw replies in /mnt/project-files/commission-system/rayspeed-prices.txt
+    { id: 'rsexp', name: 'RaySpeed Express', area: 'abroad', price: 0, priceUS: 723253, priceUK: 1088720, rates: { 'Singapore': 110000, 'Philippines': 590455, 'Thailand': 505948, 'Vietnam': 590455, 'Brunei': 505948, 'Japan': 543263, 'South Korea': 769348, 'China': 623380, 'Hong Kong': 505948, 'Taiwan': 1470650, 'India': 1011895, 'Australia': 638745, 'New Zealand': 769348, 'Canada': 927388, 'Mexico': 927388, 'Brazil': 1470650, 'Ireland': 1470650, 'Germany': 1088720, 'France': 1088720, 'Netherlands': 1088720, 'Belgium': 1088720, 'Spain': 1088720, 'Italy': 1088720, 'Portugal': 1470650, 'Sweden': 1088720, 'Norway': 1470650, 'Denmark': 1088720, 'Finland': 1470650, 'Poland': 1470650, 'Switzerland': 1088720, 'Austria': 1088720, 'United Arab Emirates': 774835, 'Saudi Arabia': 826418 }, days: '', on: true,
       terms: 'Tracked. Import duty and tax are not included: your country may charge them on arrival. No PO boxes.' },
-    { id: 'rsreg', name: 'RaySpeed Regular', area: 'abroad', price: 0, priceUS: 41, rates: { 'Malaysia': 6, 'Singapore': 5, 'Thailand': 23, 'Brunei': 14, 'Japan': 26, 'South Korea': 9, 'China': 16, 'Hong Kong': 11, 'Taiwan': 5, 'Australia': 25, 'United Arab Emirates': 16, 'Saudi Arabia': 18 }, days: '', on: true,
+    { id: 'rsreg', name: 'RaySpeed Regular', area: 'abroad', price: 0, priceUS: 670500, rates: { 'Malaysia': 90000, 'Singapore': 70000, 'Thailand': 380000, 'Brunei': 219000, 'Japan': 425000, 'South Korea': 134000, 'China': 261000, 'Hong Kong': 180000, 'Taiwan': 75000, 'Australia': 405000, 'United Arab Emirates': 257500, 'Saudi Arabia': 290000 }, days: '', on: true,
       note: 'Cheapest, slower than Express',
       terms: 'Tracked. Import duty and tax are not included: your country may charge them on arrival. No PO boxes.' },
-    { id: 'dhl', name: 'DHL Express', area: 'abroad', price: 120, priceUS: 70, priceUK: 85, days: '3 to 4 business days', on: true, insurable: true,
+    { id: 'dhl', name: 'DHL Express', area: 'abroad', price: 1992000, priceUS: 1158000, priceUK: 1405000, days: '3 to 4 business days', on: true, insurable: true,
       terms: 'Door to door, tracked, fastest. Import duty and tax are not included: your country may charge them on arrival.' }, // US Rp 1.158.000, UK Rp 1.405.000; other countries: DHL direct quote
     // DHL "Documents" rate (DHL direct quote 22 Dec 2026: Rp 859.883 incl. VAT, 0.3 kg to London).
-    { id: 'dhldoc', name: 'DHL Express envelope (paper only)', area: 'abroad', price: 55, days: '2 to 5 business days', on: true, paper: true,
+    { id: 'dhldoc', name: 'DHL Express envelope (paper only)', area: 'abroad', price: 859883, days: '2 to 5 business days', on: true, paper: true,
       note: 'Flat paper items only',
       terms: 'Cheaper DHL document rate, for flat paper items. If DHL classes the contents as goods, the parcel can be delayed, re-charged or returned. Import duty and tax are not included.' },
   ],
   insureOver: 100,          // cards worth this much (USD, physical only) get insurance added automatically on insurable couriers; 0 = off
-  insurance: 16,            // optional shipping insurance, USD per order, offered for couriers marked insurable (agent: Rp 250.000)
+  insurance: 250000,        // optional shipping insurance, RUPIAH per order, offered for couriers marked insurable (agent: Rp 250.000)
   shippingTerms: 'Delivery times are business days and do not count weekends, public holidays or customs clearance. Import duty, tax and customs fees are paid by you unless the option says otherwise. I declare the real price of your order on the customs form, as the law requires. Without insurance, a lost or damaged parcel can only be claimed up to the courier\'s standard limit.',
+  priceCurrency: 'IDR',     // courier and insurance prices are in Rupiah (settings saved before this were USD)
+  fxFallback: 18400,        // Rp per $1 used only if the live rate can't be fetched and none was fetched before
+  fxMarkup: 0,              // % added on top of the live rate's dollar prices (e.g. 3 for PayPal conversion fees)
   freeOver: 0,              // free shipping when the cards cost at least this much (0 = never)
   quoteOther: true,         // countries other than home / US / UK: no fixed price, MEWZU emails a shipping quote first
   quoteNote: 'I\'ll email you the shipping cost within a few hours, during my working hours. Please don\'t pay until you get it.',
@@ -1479,9 +1482,52 @@ const SHOP_DEFAULTS = {
 function shopSettings_() {
   let s = {};
   try { s = JSON.parse(PropertiesService.getScriptProperties().getProperty('SHOP_SETTINGS') || '{}'); } catch (err) { s = {}; }
+  if (s.couriers && s.priceCurrency !== 'IDR') { // saved before prices moved to Rupiah: those were USD at about Rp 16.600
+    const k = 16600, x = v => Math.round((Number(v) || 0) * k);
+    s.couriers = s.couriers.map(c => Object.assign({}, c, { price: x(c.price), priceUS: x(c.priceUS), priceUK: x(c.priceUK),
+      rates: Object.fromEntries(Object.entries(c.rates || {}).map(([n, v]) => [n, x(v)])) }));
+    if (s.insurance != null) s.insurance = x(s.insurance);
+  }
+  if (s.couriers || s.insurance != null) s.priceCurrency = 'IDR';
   s = Object.assign({}, SHOP_DEFAULTS, s);
   s.couriers = SHOP_DEFAULTS.couriers.map(d => Object.assign({}, d, (s.couriers || []).find(c => c.id === d.id) || {}));
   return s;
+}
+
+/** Today's Rupiah per US dollar: live from frankfurter.dev (central-bank rates), cached 6 hours; falls back to the last good rate. */
+let SHOP_FX_MEMO_ = null; // one lookup per script run, so a page load doesn't hit the cache for every price
+function shopFx_(s) {
+  if (SHOP_FX_MEMO_ && Date.now() - SHOP_FX_MEMO_.at < 30000) return SHOP_FX_MEMO_.fx;
+  const fx = shopFxLookup_(s);
+  SHOP_FX_MEMO_ = { fx: fx, at: Date.now() };
+  return fx;
+}
+function shopFxLookup_(s) {
+  const cache = CacheService.getScriptCache(), props = PropertiesService.getScriptProperties();
+  const hit = cache.get('FX_USD_IDR');
+  if (hit) { try { return JSON.parse(hit); } catch (err) {} }
+  try {
+    const res = UrlFetchApp.fetch('https://api.frankfurter.dev/v2/rates?base=USD&quotes=IDR', { muteHttpExceptions: true });
+    if (res.getResponseCode() === 200) {
+      const row = [].concat(JSON.parse(res.getContentText()))[0] || {};
+      const rate = Number(row.rate);
+      if (rate > 1000 && rate < 100000) {
+        const fx = { rate: rate, date: String(row.date || ''), live: true };
+        cache.put('FX_USD_IDR', JSON.stringify(fx), 21600);
+        props.setProperty('FX_LAST', JSON.stringify(fx));
+        return fx;
+      }
+    }
+  } catch (err) { console.warn('Exchange rate fetch failed: ' + err); }
+  try { const last = JSON.parse(props.getProperty('FX_LAST') || 'null'); if (last && last.rate) return Object.assign(last, { live: false }); } catch (err) {}
+  return { rate: Number((s || SHOP_DEFAULTS).fxFallback) || 18400, date: '', live: false };
+}
+/** Rupiah to whole US dollars (rounded up) at today's rate plus the markup. 0 stays 0. */
+function shopUsd_(s, rp) {
+  rp = Number(rp) || 0;
+  if (rp <= 0) return 0;
+  const fx = shopFx_(s), rate = fx.rate / (1 + (Number(s.fxMarkup) || 0) / 100);
+  return Math.ceil(rp / rate);
 }
 
 /** Couriers a buyer can pick for this country (only switched-on ones with a price set). */
@@ -1490,7 +1536,7 @@ function shopCouriersFor_(s, country) {
   if (!home && !s.shipAbroad) return [];
   if (shopNeedsQuote_(s, country)) return [];
   return s.couriers.filter(c => c.on && c.area === (home ? 'home' : 'abroad'))
-    .map(c => Object.assign({}, c, { price: shopCourierPrice_(c, country) }))
+    .map(c => Object.assign({}, c, { price: shopUsd_(s, shopCourierPrice_(c, country)) }))
     .filter(c => c.price > 0 || c.area === 'home');
 }
 /** This courier's price for one country from its "Country: price" list, or 0. */
@@ -1504,12 +1550,18 @@ function shopCourierPrice_(c, country) {
   return own > 0 ? own : Number(c.price) || 0;
 }
 /** "Japan: 30" lines (or an object) to { Japan: 30 }. */
+/** A Rupiah amount typed any way ("532.797", "Rp 532,797", "532797") to a whole number. */
+function shopRp_(x, d) {
+  if (x == null || x === '') return Number(d) || 0;
+  const v = Number(String(x).replace(/[^\d]/g, ''));
+  return isFinite(v) ? v : Number(d) || 0;
+}
 function shopParseRates_(x) {
   if (x && typeof x === 'object') return x;
   const out = {};
   String(x || '').split(/\n|;/).slice(0, 120).forEach(l => {
-    const m = l.match(/^\s*([^:=]{2,40}?)\s*[:=]\s*\$?\s*([\d.]+)\s*$/);
-    if (m && Number(m[2]) > 0) out[m[1].trim()] = Math.round(Number(m[2]) * 100) / 100;
+    const m = l.match(/^\s*([^:=]{2,40}?)\s*[:=]\s*(?:Rp\.?)?\s*([\d.,]+)\s*$/i);
+    if (m && shopRp_(m[2]) > 0) out[m[1].trim()] = shopRp_(m[2]);
   });
   return out;
 }
@@ -1653,8 +1705,8 @@ function shopList() {
     open: !!s.open, cards: cards, conditions: SHOP_CONDITIONS,
     shipping: { homeCountry: s.homeCountry, shipAbroad: !!s.shipAbroad, freeOver: s.freeOver, shipDays: s.shipDays,
       couriers: s.couriers.filter(c => c.on && (c.area === 'home' ? true : s.shipAbroad && (c.price > 0 || c.priceUS > 0 || c.priceUK > 0 || Object.keys(c.rates || {}).length)))
-        .map(c => ({ id: c.id, name: c.name, area: c.area, price: Number(c.price) || 0, priceUS: Number(c.priceUS) || 0, priceUK: Number(c.priceUK) || 0,
-          days: c.days, terms: c.terms || '', note: c.note || '', paper: !!c.paper, insurable: !!c.insurable, rates: c.rates || {} })), insurance: Number(s.insurance) || 0, insureOver: Number(s.insureOver) || 0, terms: s.shippingTerms,
+        .map(c => ({ id: c.id, name: c.name, area: c.area, price: shopUsd_(s, c.price), priceUS: shopUsd_(s, c.priceUS), priceUK: shopUsd_(s, c.priceUK),
+          days: c.days, terms: c.terms || '', note: c.note || '', paper: !!c.paper, insurable: !!c.insurable, rates: Object.fromEntries(Object.entries(c.rates || {}).map(([n, v]) => [n, shopUsd_(s, v)])) })), insurance: shopUsd_(s, s.insurance), fx: shopFx_(s), insureOver: Number(s.insureOver) || 0, terms: s.shippingTerms,
       quoteOther: !!(s.shipAbroad && s.quoteOther), quoteNote: s.quoteNote || '' },
     holdDays: s.holdDays, bundleQty: parseInt(s.bundleQty, 10) || 0, bundlePrice: Number(s.bundlePrice) || 0,
   };
@@ -1720,8 +1772,9 @@ function shopCheckout(p) {
     const ship = shopShipping_(s, subtotal, addr.country, hasPhysical, str(p.courier, 20));
     const physValue = items.filter(i => i.type !== 'Digital').reduce((t, i) => t + i.price * i.qty, 0);
     const mustInsure = Number(s.insureOver) > 0 && physValue >= Number(s.insureOver);
-    const insured = !!((p.insure || mustInsure) && ship.courier && ship.courier.insurable && Number(s.insurance) > 0);
-    const shipping = Math.round((ship.price + (insured ? Number(s.insurance) : 0)) * 100) / 100;
+    const insUsd = shopUsd_(s, s.insurance);
+    const insured = !!((p.insure || mustInsure) && ship.courier && ship.courier.insurable && insUsd > 0);
+    const shipping = Math.round((ship.price + (insured ? insUsd : 0)) * 100) / 100;
     const total = Math.round((subtotal + shipping) * 100) / 100;
 
     // Hold the cards: stock down, sold up.
@@ -1975,7 +2028,8 @@ function adminShop(key) {
   checkAdmin_(key);
   const cards = shopRead_(shopTab_('Shop', SHOP_HEADERS)).rows.map(r => shopCard_(r, true));
   const orders = shopRead_(shopTab_('Shop orders', SHOP_ORDER_HEADERS)).rows.slice(-300).map(shopAdminOrder_).reverse();
-  return { cards: cards, orders: orders, settings: shopSettings_(), statuses: SHOP_STATUSES, conditions: SHOP_CONDITIONS, finishes: SHOP_FINISHES, types: SHOP_TYPES };
+  const st = shopSettings_();
+  return { cards: cards, orders: orders, settings: st, fx: shopFx_(st), statuses: SHOP_STATUSES, conditions: SHOP_CONDITIONS, finishes: SHOP_FINISHES, types: SHOP_TYPES };
 }
 
 /** Add a card (no id) or change one. */
@@ -2066,8 +2120,8 @@ function adminShopSettings(key, s) {
     couriers: cur.couriers.map(c => {
       const u = (Array.isArray(s.couriers) ? s.couriers : []).find(x => x && x.id === c.id);
       if (!u) return c;
-      return { id: c.id, area: c.area, name: String(u.name || c.name).trim().slice(0, 60) || c.name, price: n(u.price, c.price),
-        priceUS: c.area === 'abroad' ? n(u.priceUS, c.priceUS || 0) : 0, priceUK: c.area === 'abroad' ? n(u.priceUK, c.priceUK || 0) : 0,
+      return { id: c.id, area: c.area, name: String(u.name || c.name).trim().slice(0, 60) || c.name, price: shopRp_(u.price, c.price),
+        priceUS: c.area === 'abroad' ? shopRp_(u.priceUS, c.priceUS || 0) : 0, priceUK: c.area === 'abroad' ? shopRp_(u.priceUK, c.priceUK || 0) : 0,
         days: String(u.days == null ? c.days : u.days).trim().slice(0, 60), on: !!u.on,
         terms: String(u.terms == null ? c.terms || '' : u.terms).trim().slice(0, 500),
         note: String(u.note == null ? c.note || '' : u.note).trim().slice(0, 80), paper: !!c.paper,
@@ -2079,7 +2133,9 @@ function adminShopSettings(key, s) {
     holdDays: Math.min(14, Math.max(1, parseInt(s.holdDays, 10) || cur.holdDays)),
     shipDays: String(s.shipDays == null ? cur.shipDays : s.shipDays).trim().slice(0, 60) || SHOP_DEFAULTS.shipDays,
     payNote: String(s.payNote == null ? cur.payNote : s.payNote).slice(0, 600),
-    insurance: n(s.insurance, cur.insurance),
+    insurance: shopRp_(s.insurance, cur.insurance),
+    priceCurrency: 'IDR',
+    fxMarkup: n(s.fxMarkup, cur.fxMarkup || 0),
     insureOver: n(s.insureOver, cur.insureOver),
     quoteOther: s.quoteOther == null ? cur.quoteOther !== false : !!s.quoteOther,
     quoteNote: String(s.quoteNote == null ? cur.quoteNote || '' : s.quoteNote).trim().slice(0, 400) || SHOP_DEFAULTS.quoteNote,
