@@ -483,6 +483,24 @@ nav a.xm-l{color:#b8322f;font-weight:800}
 .ship input{margin-top:4px;width:18px;height:18px;flex:none}.ship span{display:flex;flex-direction:column;gap:2px}.ship small{color:var(--soft);font-size:13px}.ship small.terms{font-style:italic}
 .ship:has(input:checked){background:var(--hi)}
 .shutb{border:2.5px solid var(--ink);border-radius:18px;background:var(--paper);padding:28px 22px;box-shadow:4px 4px 0 var(--ink)}.shutb p{margin:10px 0 18px}
+/* short order form */
+#wiz .step [hidden]{display:none}
+.cnt{grid-template-columns:1fr 1fr;gap:0 12px}.cnt .ctr{gap:8px 10px}.cnt .ctr span{flex-basis:100%}
+#wiz textarea{min-height:52px;overflow:hidden}
+#wiz .f{margin:16px 0}
+.fold{border:var(--bd-soft);border-radius:16px;margin:16px 0;padding:0 14px}
+.fold summary{list-style:none;cursor:pointer;padding:12px 26px 12px 0;position:relative}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::after{content:'+';position:absolute;right:2px;top:50%;transform:translateY(-50%);font:650 24px 'Shantell Sans',sans-serif}
+.fold[open] summary::after{content:'−'}
+.fold summary small{display:block;color:var(--soft);font-size:14px;line-height:1.35}
+.xn{margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--soft)}.xn b{color:var(--ink)}
+.chips .off{opacity:.55}
+@media(max-width:640px){
+  .prog{gap:6px 10px;margin-bottom:18px}.prog li:not(.on) span{display:none}
+  .types{grid-template-columns:1fr 1fr;gap:10px}.type{padding:8px 8px 12px;gap:4px}.type .pic{height:104px;margin-bottom:2px}.type .nm{font-size:16px;line-height:1.2;padding-inline:4px}.type .pr,.type .inc{padding-inline:4px}.type .inc{font-size:13px;line-height:1.3}.type .new{top:12px;left:12px}
+  #wiz .borders{grid-template-columns:repeat(5,92px);overflow-x:auto;margin-inline:-14px;padding:3px 14px 8px}
+}
 </style>
 </head>
 <body>
@@ -628,55 +646,60 @@ nav a.xm-l{color:#b8322f;font-weight:800}
           <!-- step 2 -->
           <div class="step" data-s="2">
             <h3 id="s2t">Customize</h3>
-            <div class="row2">
+            <div class="row2 cnt">
               <div class="f" id="hBox"><span class="lb">People</span><div class="ctr"><button type="button" data-c="h" data-d="-1" aria-label="Fewer people">−</button><output id="hOut">1</output><button type="button" data-c="h" data-d="1" aria-label="More people">+</button><span id="hNote"></span></div></div>
               <div class="f"><span class="lb">Pokémon</span><div class="ctr"><button type="button" data-c="p" data-d="-1" aria-label="Fewer Pokémon">−</button><output id="pOut">0</output><button type="button" data-c="p" data-d="1" aria-label="More Pokémon">+</button><span id="pNote"></span></div></div>
             </div>
-            <div class="f"><label for="pw">Which Pokémon? <small>Most important first</small></label><textarea id="pw" name="pw" placeholder="Pikachu, Sylveon, Eevee..."></textarea></div>
-            <label class="toggle" id="xBox" for="extra"><input type="checkbox" id="extra" name="extra"><span id="xLbl">Add-on</span></label>
+            <div class="f" id="pwBox"><label for="pw">Which Pokémon? <small>Most important first</small></label><textarea id="pw" name="pw" rows="1" placeholder="Pikachu, Sylveon, Eevee..."></textarea></div>
 
             <div data-for="card bduo btrio bgift">
               <div class="f"><span class="lb">Concept</span><div class="chips">
-                <label><input type="radio" name="concept" value="I have a concept in mind"><span>I have a concept in mind</span></label>
-                <label><input type="radio" name="concept" value="Surprise me with sketch options"><span>Surprise me with sketch options</span></label></div></div>
-              <div class="f"><label for="idea">Describe the scene <small>Where are they, what are they doing, what season or mood?</small></label><textarea id="idea" name="idea"></textarea></div>
-              <div class="f"><label for="persona">Personalities and favorite things <small>Hobbies, places, inside jokes. Really helps if you chose "surprise me".</small></label><textarea id="persona" name="persona"></textarea></div>
-              <div class="row2">
-                <div class="f"><label for="title">Name(s) on the card <small>Like "The Marchel Family"</small></label><input type="text" id="title" name="title"></div>
-                <div class="f"><label for="ctext">Other text on the card <small>Optional</small></label><input type="text" id="ctext" name="ctext" placeholder="Happy Anniversary"></div>
-              </div>
-              <div class="f"><span class="lbl">Card border <small>Free. Not sure? Pick "Match my art".</small></span><div class="borders"><label><input type="radio" name="border" value="Classic yellow"><span><img src="assets/work/card-lexie-s.jpg" alt="" loading="lazy" draggable="false"><em>Classic yellow</em><small>Bright, like the original cards</small></span></label><label><input type="radio" name="border" value="Silver holo"><span><img src="assets/work/card-mimikyu-s.jpg" alt="" loading="lazy" draggable="false"><em>Silver holo</em><small>Shiny rainbow foil look</small></span></label><label><input type="radio" name="border" value="Dark"><span><img src="assets/work/card-gothita-s.jpg" alt="" loading="lazy" draggable="false"><em>Dark</em><small>Moody, makes colors pop</small></span></label><label><input type="radio" name="border" value="Holo pattern"><span><img src="assets/work/card-oddish-s.jpg" alt="" loading="lazy" draggable="false"><em>Holo pattern</em><small>Colorful swirl foil</small></span></label><label><input type="radio" name="border" value="Match my art"><span><b class="mm">?</b><em>Match my art</em><small>I pick the one that suits your scene</small></span></label></div></div>
-              <div class="f"><label for="bnote">Other border or template request <small>Optional</small></label><input type="text" id="bnote" name="bnote" placeholder="Like a Full Art or Trainer card frame"></div>
-            </div>
-            <div data-for="pfp">
-              <div class="f"><label for="bg">Background colors or pattern <small>Optional</small></label><input type="text" id="bg" name="bg"></div>
+                <label><input type="radio" name="concept" value="I have a concept in mind"><span>I have an idea</span></label>
+                <label><input type="radio" name="concept" value="Surprise me with sketch options"><span>Surprise me</span></label></div></div>
+              <div class="f" id="ideaBox"><label for="idea">Describe the scene <small>Place, what they're doing, season or mood</small></label><textarea id="idea" name="idea"></textarea></div>
+              <div class="f" id="personaBox"><label for="persona">Tell me about them <small>Personality, hobbies, favorite places, inside jokes</small></label><textarea id="persona" name="persona"></textarea></div>
+              <div class="f"><label for="title">Name(s) on the card</label><input type="text" id="title" name="title" placeholder="The Marchel Family"></div>
             </div>
             <div data-for="key">
               <div class="f"><label for="pose">Expression or small details <small>Optional. The pose follows my keychain template.</small></label><input type="text" id="pose" name="pose"></div>
             </div>
-            <div data-for="poko">
-              <div class="f" id="outfitBox"><label for="outfit">Describe the outfit</label><textarea id="outfit" name="outfit"></textarea></div>
+            <details class="fold" data-for="card pfp bduo btrio bgift"><summary><b>Style details</b><small id="styleSum"></small></summary>
+            <div data-for="card bduo btrio bgift">
+              <div class="f"><span class="lb">Card border <small>Free</small></span><div class="borders"><label><input type="radio" name="border" value="Classic yellow"><span><img src="assets/work/card-lexie-s.jpg" alt="" loading="lazy" draggable="false"><em>Classic yellow</em><small>Bright, like the original cards</small></span></label><label><input type="radio" name="border" value="Silver holo"><span><img src="assets/work/card-mimikyu-s.jpg" alt="" loading="lazy" draggable="false"><em>Silver holo</em><small>Shiny rainbow foil look</small></span></label><label><input type="radio" name="border" value="Dark"><span><img src="assets/work/card-gothita-s.jpg" alt="" loading="lazy" draggable="false"><em>Dark</em><small>Moody, makes colors pop</small></span></label><label><input type="radio" name="border" value="Holo pattern"><span><img src="assets/work/card-oddish-s.jpg" alt="" loading="lazy" draggable="false"><em>Holo pattern</em><small>Colorful swirl foil</small></span></label><label><input type="radio" name="border" value="Match my art"><span><b class="mm">?</b><em>Match my art</em><small>I pick the one that suits your scene</small></span></label></div></div>
+              <div class="f"><label for="bnote">Other border or template request <small>Optional</small></label><input type="text" id="bnote" name="bnote" placeholder="Like a Full Art or Trainer card frame"></div>
+  <div class="f"><label for="ctext">Other text on the card <small>Optional</small></label><input type="text" id="ctext" name="ctext" placeholder="Happy Anniversary"></div>
             </div>
-            <div class="f" data-for="card pfp bduo btrio bgift"><span class="lb">Vibe</span><div class="chips">
+            <div data-for="pfp">
+              <div class="f"><label for="bg">Background colors or pattern <small>Optional</small></label><input type="text" id="bg" name="bg"></div>
+            </div>
+            <div class="f"><span class="lb">Vibe</span><div class="chips">
               <label><input type="checkbox" name="vibe" value="Cute and soft"><span>Cute and soft</span></label>
               <label><input type="checkbox" name="vibe" value="Vibrant and bright"><span>Vibrant and bright</span></label>
               <label><input type="checkbox" name="vibe" value="Dark and moody"><span>Dark and moody</span></label>
               <label><input type="checkbox" name="vibe" value="You choose"><span>You choose!</span></label></div></div>
-            <div class="f"><span class="lb">Extras <small>Optional</small></span>
-              <label class="toggle" for="commercial"><input type="checkbox" id="commercial" name="commercial"><span>Commercial use (price ×2)<small>For merch, shops, streams or business use.</small></span></label>
-              <label class="toggle" for="print" data-for="card bgift"><input type="checkbox" id="print" name="print"><span><span id="prLbl">Printed card (+$5 plus shipping)</span><small>A printed copy mailed to you. You still get all the digital files. Shipping is chosen in the last step.</small></span></label>
-              <label class="toggle" id="rushBox" for="rush"><input type="checkbox" id="rush" name="rush"><span>Rush (+50%)<small id="rushNote">Front of the queue, finished within 5 business days.</small></span></label>
+            </details>
+            <div class="f"><span class="lb">Extras <small>Optional. Tap one to see how it works.</small></span><div class="chips">
+              <label id="xBox"><input type="checkbox" id="extra" name="extra"><span id="xLbl">Add-on</span></label>
+              <label data-for="card bgift"><input type="checkbox" id="print" name="print"><span id="prLbl">Printed card +$5</span></label>
+              <label id="rushBox"><input type="checkbox" id="rush" name="rush"><span>Rush +50%</span></label>
+              <label><input type="checkbox" id="commercial" name="commercial"><span>Commercial use ×2</span></label></div>
+              <p class="xn" id="printNote" hidden></p>
+              <p class="xn" id="rushNote" hidden></p>
+              <p class="xn" id="comNote" hidden><b>Commercial use:</b> for merch, shops, streams or business. The price doubles.</p>
+            </div>
+            <div data-for="poko">
+              <div class="f" id="outfitBox"><label for="outfit">Describe the outfit</label><textarea id="outfit" name="outfit"></textarea></div>
             </div>
           </div>
 
           <!-- step 3 -->
           <div class="step" data-s="3">
             <h3>Show me your characters</h3>
-            <p class="note">Photos or drawings of the people and pets you want drawn. Up to 6 images.</p>
+            <p class="note">Photos or drawings of everyone you want drawn, up to 6.</p>
             <label class="drop" id="drop" for="files"><input type="file" id="files" accept="image/*" multiple><b>Tap to add photos</b><br><span class="note">or drag them here</span></label>
             <div class="thumbs" id="thumbs"></div>
-            <div class="f"><label for="describe">Describe each person <small>Skin tone, eye color, hair style and color, outfit, body type. Eye color especially, it's often unclear in photos!</small></label><textarea id="describe" name="describe"></textarea></div>
-            <div class="f"><label for="date">Need it by a certain date? <small>Optional, for birthdays or anniversaries. Usual time is 1 to 2 weeks.</small></label><input type="date" id="date" name="date"></div>
+            <div class="f"><label for="describe">Describe each person <small>Eye color most of all, then skin tone, hair, outfit and body type</small></label><textarea id="describe" name="describe"></textarea></div>
+            <div class="f"><label for="date">Need it by a certain date? <small>Optional. Usual time is 1 to 2 weeks.</small></label><input type="date" id="date" name="date"></div>
           </div>
 
           <!-- step 4 -->
@@ -691,15 +714,13 @@ nav a.xm-l{color:#b8322f;font-weight:800}
               <label><input type="radio" name="chat" value="Facebook"><span>Facebook</span></label>
               <label><input type="radio" name="chat" value="Ko-fi"><span>Ko-fi</span></label>
               <label><input type="radio" name="chat" value="Email only"><span>Email only</span></label></div></div>
-            <div class="row2">
-              <div class="f"><label for="handle">Your username there</label><input type="text" id="handle" name="handle" placeholder="@yourname"></div>
-              <div class="f"><label for="country">Country <small id="cNote">Optional</small></label><select id="country" name="country" autocomplete="country-name"><option value="">Choose your country</option><option>Australia</option><option>Austria</option><option>Belgium</option><option>Brazil</option><option>Brunei</option><option>Canada</option><option>China</option><option>Denmark</option><option>Finland</option><option>France</option><option>Germany</option><option>Hong Kong</option><option>India</option><option>Indonesia</option><option>Ireland</option><option>Italy</option><option>Japan</option><option>Malaysia</option><option>Mexico</option><option>Netherlands</option><option>New Zealand</option><option>Norway</option><option>Philippines</option><option>Poland</option><option>Portugal</option><option>Saudi Arabia</option><option>Singapore</option><option>South Korea</option><option>Spain</option><option>Sweden</option><option>Switzerland</option><option>Taiwan</option><option>Thailand</option><option>United Arab Emirates</option><option>United Kingdom</option><option>United States</option><option>Vietnam</option><option value="Other">Another country (tell me below)</option></select></div>
-            </div>
+            <div class="f" id="handleBox"><label for="handle">Your username there</label><input type="text" id="handle" name="handle" placeholder="@yourname"></div>
             <div class="shipbox" id="shipBox" hidden>
               <h4>📦 Shipping your print</h4>
+              <div class="f"><label for="country">Country</label><select id="country" name="country" autocomplete="country-name"><option value="">Choose your country</option><option>Australia</option><option>Austria</option><option>Belgium</option><option>Brazil</option><option>Brunei</option><option>Canada</option><option>China</option><option>Denmark</option><option>Finland</option><option>France</option><option>Germany</option><option>Hong Kong</option><option>India</option><option>Indonesia</option><option>Ireland</option><option>Italy</option><option>Japan</option><option>Malaysia</option><option>Mexico</option><option>Netherlands</option><option>New Zealand</option><option>Norway</option><option>Philippines</option><option>Poland</option><option>Portugal</option><option>Saudi Arabia</option><option>Singapore</option><option>South Korea</option><option>Spain</option><option>Sweden</option><option>Switzerland</option><option>Taiwan</option><option>Thailand</option><option>United Arab Emirates</option><option>United Kingdom</option><option>United States</option><option>Vietnam</option><option value="Other">Another country (tell me below)</option></select></div>
               <div class="f"><label for="addr">Shipping address <small>Name, street, city, postcode</small></label><textarea id="addr" name="addr" autocomplete="street-address"></textarea></div>
               <div class="f"><label for="phone">Phone <small>For the courier</small></label><input type="tel" id="phone" name="phone" autocomplete="tel"></div>
-              <div class="f"><span class="lb">Shipping option</span><div id="shipOpts" class="shipopts"><p class="note">Add your country above to see shipping options.</p></div></div>
+              <div class="f"><span class="lb">Shipping option</span><div id="shipOpts" class="shipopts"><p class="note">Choose your country to see shipping options.</p></div></div>
             </div>
             <div class="f"><span class="lb">How will you pay?</span><div class="chips">
               <label><input type="radio" name="pay" value="PayPal"><span>PayPal</span></label>
@@ -810,13 +831,13 @@ nav a.xm-l{color:#b8322f;font-weight:800}
 {
 const ASSET='assets/';
 const T={
-  card:{nm:'Custom card',base:25,h:2,p:2,x:10,xl:'Colored outline instead of black (+$10)',inc:'1 to 2 people, 2 Pokémon, detailed background',img:'work/card-lexie-s.jpg',sketch:true,card:true},
+  card:{nm:'Custom card',base:25,h:2,p:2,x:10,xl:'Colored outline +$10',inc:'1 to 2 people, 2 Pokémon, detailed background',img:'work/card-lexie-s.jpg',sketch:true,card:true},
   pfp:{nm:'Profile picture',base:10,h:1,p:3,inc:'1 person, 3 Pokémon, patterned background',img:'work/pfp-j-s.jpg'},
   key:{nm:'Keychain art',base:10,h:1,p:1,fixH:true,inc:'1 person, 1 Pokémon, template pose',img:'work/key-tu-s.jpg',contain:true},
-  bduo:{nm:'Matching set 🎄',base:30,was:35,h:2,p:2,x:10,xl:'Colored outline on the card (+$10)',inc:'A custom card and a matching profile picture of the same characters.',img:'work/card-lexie-s.jpg',sketch:true,card:true,bundle:true},
-  btrio:{nm:'Merry trio 🎄',base:36,was:45,h:2,p:2,x:10,xl:'Colored outline on the card (+$10)',inc:'A custom card, a profile picture and keychain art, all of the same characters.',img:'work/card-mimikyu-s.jpg',sketch:true,card:true,bundle:true},
-  bgift:{nm:'Gift duo 🎄',base:42,was:50,h:4,p:4,x:20,xl:'Colored outline on both cards (+$20)',inc:'Two custom cards, 1 to 2 people and 2 Pokémon each. One for you, one to gift.',img:'work/card-gabby-s.jpg',sketch:true,card:true,bundle:true},
-  poko:{nm:'Pokopia character',base:10,h:1,p:0,x:3,xl:'Change clothes (+$3)',inc:'Default template with 1 character',isNew:true,img:'work/poko-lexie-s.jpg'}
+  bduo:{nm:'Matching set 🎄',base:30,was:35,h:2,p:2,x:10,xl:'Colored outline +$10',inc:'A custom card and a matching profile picture of the same characters.',img:'work/card-lexie-s.jpg',sketch:true,card:true,bundle:true},
+  btrio:{nm:'Merry trio 🎄',base:36,was:45,h:2,p:2,x:10,xl:'Colored outline +$10',inc:'A custom card, a profile picture and keychain art, all of the same characters.',img:'work/card-mimikyu-s.jpg',sketch:true,card:true,bundle:true},
+  bgift:{nm:'Gift duo 🎄',base:42,was:50,h:4,p:4,x:20,xl:'Colored outlines +$20',inc:'Two custom cards, 1 to 2 people and 2 Pokémon each. One for you, one to gift.',img:'work/card-gabby-s.jpg',sketch:true,card:true,bundle:true},
+  poko:{nm:'Pokopia character',base:10,h:1,p:0,x:3,xl:'Change clothes +$3',inc:'Default template with 1 character',isNew:true,img:'work/poko-lexie-s.jpg'}
 };
 const $=id=>document.getElementById(id);
 /* Prices, sale, bundles and open/closed are set in the manager > Website. These values are used until the settings load. */
@@ -875,7 +896,7 @@ const loadShip=()=>{const c=(S.country||'').trim();if(c===SHIP.c)return;clearTim
   shipT=setTimeout(()=>{SHIP={c,list:[],quote:false,loading:!!c};drawShip();if(!c||!live)return;
     call('shipOptions',[c],d=>{if(SHIP.c!==c)return;SHIP={c,list:d.couriers||[],quote:!!d.quote,quoteNote:d.quoteNote||'',loading:false};drawShip();render()},()=>{SHIP.loading=false;$('shipOpts').innerHTML='<p class="note">Couldn\'t load shipping. Please try again.</p>'})},500)};
 const drawShip=()=>{const b=$('shipOpts');if(!b)return;
-  if(!SHIP.c){b.innerHTML='<p class="note">Add your country above to see shipping options.</p>';return}
+  if(!SHIP.c){b.innerHTML='<p class="note">Choose your country to see shipping options.</p>';return}
   if(SHIP.loading){b.innerHTML='<p class="note">Checking shipping to '+esc(SHIP.c)+'…</p>';return}
   if(SHIP.quote){b.innerHTML='<p class="note">I\'ll email you the shipping price for '+esc(SHIP.c)+' before you pay. '+esc(SHIP.quoteNote||'')+'</p>';return}
   if(!SHIP.list.length){b.innerHTML='<p class="note">Sorry, printed cards can\'t ship to '+esc(SHIP.c)+' yet. Untick the printed card to order digital only.</p>';return}
@@ -892,17 +913,23 @@ const restore=()=>{for(const f of FIELDS){const v=S[f],els=wiz.elements[f];if(v=
   else if(els.type==='checkbox')els.checked=!!v;else els.value=v}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
+const CONCEPTS=['I have a concept in mind','Surprise me with sketch options'];
+const grow=()=>document.querySelectorAll('.step.on textarea').forEach(a=>{if(!a.offsetParent)return;a.style.height='auto';a.style.height=a.scrollHeight+4+'px'});
 const render=()=>{
   const t=T[S.type];
-  const po=printOn();if($('prLbl'))$('prLbl').textContent=S.type==='bgift'?'Printed cards (+$5 each, $10 for both, plus shipping)':'Printed card (+$5 plus shipping)';$('shipBox').hidden=!po;$('cNote').textContent=po?'Needed for shipping':'Optional';if(po)loadShip();
+  const po=printOn();$('prLbl').textContent=S.type==='bgift'?'2 printed cards +$10':'Printed card +$5';
+  $('printNote').hidden=!po;$('printNote').innerHTML=`<b>Printed card${S.type==='bgift'?'s':''}:</b> mailed to you, plus shipping. You choose the shipping in step 4 and still get all the digital files.`;
+  $('comNote').hidden=!S.commercial;$('shipBox').hidden=!po;if(po)loadShip();
   for(const b of document.querySelectorAll('.type'))b.setAttribute('aria-pressed',String(b.dataset.t===S.type));
   for(const d of document.querySelectorAll('[data-for]'))d.style.display=d.dataset.for.split(' ').includes(S.type)?'':'none';
   if(t){
     $('s2t').textContent='Customize your '+t.nm.toLowerCase();
-    $('hBox').style.display=t.fixH?'none':'';
+    $('hBox').style.display=t.fixH?'none':'';$('pwBox').hidden=!S.p;
+    $('ideaBox').hidden=S.concept!==CONCEPTS[0];$('personaBox').hidden=S.concept!==CONCEPTS[1];$('handleBox').hidden=!S.chat||S.chat==='Email only';
+    $('styleSum').textContent=[t.card&&S.border,...(S.vibe||[]),!t.card&&S.bg,t.card&&S.bnote,t.card&&S.ctext].filter(Boolean).join(', ')||(t.card?'Border, vibe and extra text. Skip it and I\'ll match your art.':'Background and vibe. Skip it and I\'ll choose.');
     $('hOut').textContent=S.h;$('pOut').textContent=S.p;
-    $('hNote').textContent=`${t.h} included, +$5 each extra`;$('hBox').querySelector('.lb').textContent=S.type==='poko'?'Characters':'People';
-    $('pNote').textContent=t.p?`${t.p} included, +$3 each extra`:'+$3 each';
+    $('hNote').textContent=`${t.h} included, then +$5 each`;$('hBox').querySelector('.lb').textContent=S.type==='poko'?'Characters':'People';
+    $('pNote').textContent=t.p?`${t.p} included, then +$3 each`:'+$3 each';
     $('xBox').style.display=t.x?'':'none';$('xLbl').textContent=t.xl||'';
     $('outfitBox').style.display=S.type==='poko'&&S.extra?'':'none';
   }
@@ -914,14 +941,14 @@ const render=()=>{
   const rushOff=!!(SL&&!SL.rushOk);
   $('rush').disabled=rushOff;$('rushBox').classList.toggle('off',rushOff);
   if(rushOff){$('rush').checked=false;S.rush=false}
-  $('rushNote').textContent=rushOff?`Paused: ${SL.month} is fully booked.`:'Front of the queue, finished within 5 business days.';
+  $('rushNote').hidden=!rushOff&&!S.rush;$('rushNote').innerHTML=rushOff?`<b>Rush is paused:</b> ${esc(SL.month)} is fully booked.`:'<b>Rush:</b> front of the queue, finished within 5 business days.';
   $('sMonth').textContent=SL?(SL.openMonth===SL.month?`Booking for ${SL.month}: ${SL.openLeft} of ${SL.slots} spots left.`:`${SL.month} is full. Your order will be booked for ${SL.openMonth}.`):'';
   for(const d of document.querySelectorAll('.step'))d.classList.toggle('on',+d.dataset.s===step);
   [...$('prog').children].forEach((li,i)=>{li.className=i+1===step?'on':i+1<step?'done':''});
   $('back').style.visibility=step>1&&step<5?'visible':'hidden';
   $('nav2').style.display=step===5?'none':'';
-  $('next').textContent=step===4?'Send my request':'Next';
-  $('sum').style.display=step===5?'none':'';$('bgrid').classList.toggle('one',step===5);
+  $('next').textContent=step===4?'Send request':'Next';
+  $('sum').style.display=step===5?'none':'';$('bgrid').classList.toggle('one',step===5);grow();
 };
 
 const check=()=>{const t=T[S.type];
@@ -953,9 +980,9 @@ const finish=r=>{sent=r;
 $('next').addEventListener('click',()=>{collect();const e=check();if(e){$('err').textContent=e;return}
   save();
   if(step<4)return go(step+1);
-  const pr=price(),payload=Object.assign({},S,{website:val('website'),total:pr.tot,files:files.map(f=>({name:f.name,data:f.data}))});
+  const pr=price(),payload=Object.assign({},S,{pw:S.p?S.pw:'',country:printOn()?S.country:'',website:val('website'),total:pr.tot,files:files.map(f=>({name:f.name,data:f.data}))});
   const b=$('next');b.disabled=true;b.textContent='Sending...';
-  const fail=err=>{b.disabled=false;b.textContent='Send my request';
+  const fail=err=>{b.disabled=false;b.textContent='Send request';
     if(err&&err.message==='PRICE_CHANGED'){call('slots',[],r=>{showSlots(r);$('err').textContent='The price was just updated. Please check the new total, then send again.'},()=>{$('err').textContent='The price was just updated. Please refresh the page and send again.'});return}
     $('err').textContent='Sorry, that didn\'t go through: '+(err&&err.message||err)+'. Please try again, or message me directly.'};
   if(live)call('submitOrder',[payload],r=>{b.disabled=false;finish(r)},fail);
@@ -968,7 +995,7 @@ $('types').addEventListener('click',e=>{const b=e.target.closest('.type');if(!b)
   save();render()});
 wiz.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c,d=+b.dataset.d;
   S[c]=Math.min(c==='h'?10:15,Math.max(c==='h'?1:0,S[c]+d));save();render()});
-wiz.addEventListener('input',e=>{collect();save();if(e.target.name==='courier')drawShip();render()});
+wiz.addEventListener('input',e=>{collect();save();$('err').textContent='';if(e.target.name==='courier')drawShip();render()});
 
 // photos
 const addFiles=list=>{for(const f of [...list]){if(files.length>=6){$('err').textContent='Up to 6 images, please.';break}
