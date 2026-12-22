@@ -357,6 +357,7 @@ function doPost(e) {
       else if (api.action === 'adminAdd') result = { ok: true, data: adminAdd.apply(null, api.args || []) };
       else if (api.action === 'shopList') result = { ok: true, data: shopList() };
       else if (api.action === 'shopCheckout') result = { ok: true, data: shopCheckout(api.args && api.args[0]) };
+      else if (api.action === 'shopAsk') result = { ok: true, data: shopAsk(api.args && api.args[0]) };
       else if (api.action === 'adminShop') result = { ok: true, data: adminShop(api.args && api.args[0]) };
       else if (api.action === 'adminShopSave') result = { ok: true, data: adminShopSave.apply(null, api.args || []) };
       else if (api.action === 'adminShopDelete') result = { ok: true, data: adminShopDelete.apply(null, api.args || []) };
@@ -1579,6 +1580,29 @@ function shopBundle_(s, items) {
   const groups = Math.floor(prices.length / q);
   const full = prices.slice(0, groups * q).reduce((t, p) => t + p, 0);
   return { discount: Math.max(0, Math.round((full - groups * bp) * 100) / 100), groups: groups };
+}
+
+/** Public: a buyer's question about one card. Emails MEWZU only (reply goes straight to the buyer). */
+function shopAsk(p) {
+  p = p || {};
+  const str = (x, max) => String(x == null ? '' : x).trim().slice(0, max);
+  const email = str(p.email, 200).toLowerCase(), q = str(p.question, 1500), name = str(p.name, 80);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Please check your email address');
+  if (q.length < 3) throw new Error('Please write your question');
+  if (String(p.website || '')) return { ok: true }; // bot trap
+  const cache = CacheService.getScriptCache();
+  const n = parseInt(cache.get('ask_' + email) || '0', 10), all = parseInt(cache.get('ask_all') || '0', 10);
+  if (n >= 3 || all >= 30) throw new Error('Thanks! I already have your questions. Please wait for my reply.');
+  cache.put('ask_' + email, String(n + 1), 3600); cache.put('ask_all', String(all + 1), 3600);
+  const r = shopRead_(shopTab_('Shop', SHOP_HEADERS)).rows.find(x => String(x['Card ID']) === str(p.id, 40));
+  if (!r) throw new Error('This card is no longer in the shop.');
+  const c = shopCard_(r, false);
+  const about = [c.official ? 'Official' : c.type === 'Physical' ? 'Custom' : c.type, c.language, c.set, c.number, c.condition].filter(Boolean).join(' · ');
+  sendMail_({ to: notifyEmail(), replyTo: email, subject: `Question about ${c.name} (${c.id})`,
+    htmlBody: mailLayout_({ kicker: 'For you', title: 'A buyer has a question', footer: 'Reply to this email to answer them directly.',
+      body: mInfo_([['Card', esc(c.name) + ' · ' + shopMoney_(c.price), true], ['Details', about], ['From', esc(name ? name + ' · ' + email : email), true]]) +
+        mP_('<b>Question:</b><br>' + esc(q).replace(/\n/g, '<br>')) }) });
+  return { ok: true };
 }
 
 /** Public: the cards for the shop page. */
