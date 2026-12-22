@@ -71,7 +71,7 @@ const PAYMENTS = ['To confirm', 'Unpaid', 'Paid', 'Refunded'];
 const HEADERS = ['Order ID', 'Received', 'Source', 'Client', 'Contact', 'Email', 'Commission',
   'Details', 'Est. price (USD)', 'Paid via', 'Payment', 'Amount received', 'Status',
   'Sketch due', 'Final due', 'Notes', 'Response link', 'Queue month', 'Rush', 'Usage',
-  'Client folder', 'Sketch link', 'Final link', 'Last emailed', 'Border', 'Client feedback'];
+  'Client folder', 'Sketch link', 'Final link', 'Last emailed', 'Border', 'Client feedback', 'Print', 'Ship to'];
 const COL = {}; HEADERS.forEach((h, i) => COL[h] = i + 1);
 
 const TYPES = {
@@ -370,6 +370,7 @@ function doPost(e) {
       else if (api.action === 'adminShopOrder') result = { ok: true, data: adminShopOrder.apply(null, api.args || []) };
       else if (api.action === 'adminShopSettings') result = { ok: true, data: adminShopSettings.apply(null, api.args || []) };
       else if (api.action === 'submitReview') result = { ok: true, data: submitReview.apply(null, api.args || []) };
+      else if (api.action === 'shipOptions') result = { ok: true, data: shipOptions(api.args && api.args[0]) };
       else if (api.action === 'reviews') result = { ok: true, data: reviewsPublic() };
       else if (api.action === 'adminReviews') result = { ok: true, data: adminReviews(api.args && api.args[0]) };
       else if (api.action === 'adminReviewSave') result = { ok: true, data: adminReviewSave.apply(null, api.args || []) };
@@ -653,7 +654,9 @@ function submitOrder(p) {
 
   const h = t.fixH ? 1 : int(p.h, 1, 20), pk = int(p.p, 0, 40), extra = !!(t.x && p.extra);
   const commercial = !!p.commercial, rush = !!p.rush;
-  const price = priceFor(p.type, h, pk, extra, commercial, rush);
+  let price = priceFor(p.type, h, pk, extra, commercial, rush);
+  const print = printFor_(p, t, str);
+  if (print) price = Math.round((price + print.total) * 100) / 100;
   const vibe = Array.isArray(p.vibe) ? p.vibe.map(v => str(v, 40)).join(', ') : '';
   const lines = [
     [!t.fixH && (p.type === 'poko' ? 'Characters' : 'People'), h], ['Pokémon', pk], ['Which Pokémon', str(p.pw)],
@@ -663,7 +666,7 @@ function submitOrder(p) {
     ['Card name', str(p.title, 200)], ['Card text', str(p.ctext, 300)], ['Border', [str(p.border, 40), str(p.bnote, 300)].filter(String).join(', ')],
     ['Background', str(p.bg, 300)], ['Details', str(p.pose, 300)], ['Outfit', str(p.outfit)], ['Vibe', vibe],
     ['Characters described', str(p.describe)], ['Needed by', str(p.date, 20)],
-    ['Country', str(p.country, 80)], ['Other', str(p.other)],
+    ['Country', str(p.country, 80)], ['Printed copy', print ? print.line : ''], ['Other', str(p.other)],
   ].filter(l => l[0] && l[1] !== '' && l[1] != null).map(l => l[0] + ': ' + l[1]).join('\n');
 
   const now = new Date();
@@ -675,6 +678,7 @@ function submitOrder(p) {
     'Paid via': str(p.pay, 20), 'Payment': 'Unpaid', 'Status': 'Waiting for payment',
     'Rush': rush ? 'Yes' : '', 'Usage': commercial ? 'Commercial' : 'Personal',
     'Border': t.card ? (str(p.border, 40) || (str(p.bnote, 60) ? 'Other' : 'Not chosen')) : '',
+    'Print': print ? print.line : '', 'Ship to': print ? print.address : '',
   };
   let key = '', dates = null;
   const saved = appendOrder(row, sh => {
@@ -1197,7 +1201,7 @@ function adminRow_(v, pos) {
     month: qm instanceof Date ? monthLabel_(monthKey_(qm)) : '', rush: String(get('Rush') || '') === 'Yes',
     folder: String(get('Client folder') || ''), sketchLink: String(get('Sketch link') || ''), finalLink: String(get('Final link') || ''),
     refs: String(get('Response link') || ''), source: String(get('Source') || ''), position: pos || 0,
-    feedback: String(get('Client feedback') || ''),
+    feedback: String(get('Client feedback') || ''), print: String(get('Print') || ''), shipTo: String(get('Ship to') || ''),
   };
 }
 
@@ -2562,4 +2566,38 @@ function sendReviewTest_() {
 function sendReviewTestAgain() {
   PropertiesService.getScriptProperties().deleteProperty('REVIEW_TEST_SENT');
   sendReviewTest_();
+}
+
+/* ---------------- Printed copy of a custom card ----------------
+ * +$5 for the print, plus shipping with the card shop's couriers, prices and insurance (Shop manager > Settings).
+ * The digital files are still included. */
+const PRINT_PRICE = 5; // per printed card
+const PRINT_CARDS = { card: 1, bgift: 2 }; // Custom card and the Gift duo (two cards)
+/** Public: the couriers and prices for one country, for the order form. */
+function shipOptions(country) {
+  const s = shopSettings_(), c = String(country || '').trim().slice(0, 60);
+  if (!c) return { couriers: [], quote: false };
+  if (shopNeedsQuote_(s, c)) return { couriers: [], quote: true, quoteNote: s.quoteNote || '' };
+  return {
+    quote: false,
+    couriers: shopCouriersFor_(s, c).map(x => ({ id: x.id, name: x.name, price: x.price, days: (x.daysBy || {})[c] || x.days || '',
+      terms: x.terms || '', note: (x.noteBy || {})[c] || x.note || '', ins: shopInsUsd_(s, x, PRINT_PRICE * 2) })),
+  };
+}
+/** The print part of an order, or null. Throws a friendly error when something is missing. */
+function printFor_(p, t, str) {
+  if (!p.print || !PRINT_CARDS[p.type]) return null;
+  const n = PRINT_CARDS[p.type], printUsd = PRINT_PRICE * n;
+  const country = str(p.country, 80), address = str(p.addr, 600), phone = str(p.phone, 40);
+  if (!country) throw new Error('Please add your country for the printed card');
+  if (address.length < 10) throw new Error('Please add your full shipping address for the printed card');
+  const s = shopSettings_();
+  let ship;
+  try { ship = shopShipping_(s, 0, country, true, str(p.courier, 40)); }
+  catch (err) { throw new Error(/locally/.test(err.message) ? 'Printed cards can\'t ship to ' + country + ' yet. Untick the printed copy to order digital only.' : err.message); }
+  const ins = ship.courier && p.ins ? shopInsUsd_(s, ship.courier, printUsd) : 0;
+  const total = printUsd + (Number(ship.price) || 0) + ins;
+  const line = (n > 1 ? n + ' printed cards' : 'Yes') + ' (+$' + printUsd + ')' + (ship.quote ? ', shipping to ' + country + ': quote by email (not in total)'
+    : ', ' + ship.courier.name + ' to ' + country + ' $' + ship.price + (ins ? ', insured +$' + ins : ''));
+  return { total: total, line: line, address: [address, phone ? 'Phone: ' + phone : '', country].filter(String).join('\n'), quote: !!ship.quote };
 }

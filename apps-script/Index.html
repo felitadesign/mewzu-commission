@@ -476,6 +476,12 @@ nav a.xm-l{color:#b8322f;font-weight:800}
 .rstars{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.rstars input{position:absolute;opacity:0}.rstars span{display:inline-block;padding:6px 10px;border:2px solid var(--ink);border-radius:10px;color:#e0a400;font-size:15px;cursor:pointer}
 .rstars input:checked+span{background:var(--hi)}.rstars input:focus-visible+span{outline:3px solid var(--rose)}
 .rok{display:flex;gap:8px;align-items:center;font-size:15px;margin:4px 0 12px}.rok input{width:20px;height:20px}
+
+.shipbox{border:2px dashed var(--ink);border-radius:16px;padding:14px 16px 4px;margin:4px 0 18px;background:var(--blush)}
+.shipbox h4{margin:0 0 10px;font:800 18px var(--f-hand)}
+.shipopts{display:grid;gap:8px}.ship{display:flex;gap:10px;align-items:flex-start;background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer}
+.ship input{margin-top:4px;width:18px;height:18px;flex:none}.ship span{display:flex;flex-direction:column;gap:2px}.ship small{color:var(--soft);font-size:13px}.ship small.terms{font-style:italic}
+.ship:has(input:checked){background:var(--hi)}
 </style>
 </head>
 <body>
@@ -656,6 +662,7 @@ nav a.xm-l{color:#b8322f;font-weight:800}
               <label><input type="checkbox" name="vibe" value="You choose"><span>You choose!</span></label></div></div>
             <div class="f"><span class="lb">Extras <small>Optional</small></span>
               <label class="toggle" for="commercial"><input type="checkbox" id="commercial" name="commercial"><span>Commercial use (price ×2)<small>For merch, shops, streams or business use.</small></span></label>
+              <label class="toggle" for="print" data-for="card bgift"><input type="checkbox" id="print" name="print"><span><span id="prLbl">Printed card (+$5 plus shipping)</span><small>A printed copy mailed to you. You still get all the digital files. Shipping is chosen in the last step.</small></span></label>
               <label class="toggle" id="rushBox" for="rush"><input type="checkbox" id="rush" name="rush"><span>Rush (+50%)<small id="rushNote">Front of the queue, finished within 5 business days.</small></span></label>
             </div>
           </div>
@@ -684,7 +691,13 @@ nav a.xm-l{color:#b8322f;font-weight:800}
               <label><input type="radio" name="chat" value="Email only"><span>Email only</span></label></div></div>
             <div class="row2">
               <div class="f"><label for="handle">Your username there</label><input type="text" id="handle" name="handle" placeholder="@yourname"></div>
-              <div class="f"><label for="country">Country <small>Optional</small></label><input type="text" id="country" name="country" autocomplete="country-name"></div>
+              <div class="f"><label for="country">Country <small id="cNote">Optional</small></label><input type="text" id="country" name="country" autocomplete="country-name"></div>
+            </div>
+            <div class="shipbox" id="shipBox" hidden>
+              <h4>📦 Shipping your print</h4>
+              <div class="f"><label for="addr">Shipping address <small>Name, street, city, postcode</small></label><textarea id="addr" name="addr" autocomplete="street-address"></textarea></div>
+              <div class="f"><label for="phone">Phone <small>For the courier</small></label><input type="tel" id="phone" name="phone" autocomplete="tel"></div>
+              <div class="f"><span class="lb">Shipping option</span><div id="shipOpts" class="shipopts"><p class="note">Add your country above to see shipping options.</p></div></div>
             </div>
             <div class="f"><span class="lb">How will you pay?</span><div class="chips">
               <label><input type="radio" name="pay" value="PayPal"><span>PayPal</span></label>
@@ -840,12 +853,31 @@ const price=()=>{const t=T[S.type];if(!t)return{lines:[],tot:0};
   if(S.commercial){L.push(['Commercial use (×2)',tot]);tot*=2}
   if(S.rush&&!(SL&&!SL.rushOk)){const r=Math.round(tot*50)/100;L.push(['Rush (+50%)',r]);tot+=r}
   if(saleOn()){const d=Math.round(tot*SALE.pct)/100;L.push([`${SALE.name} (−${SALE.pct}%)`,-d]);tot-=d}
+  if(printOn()){const n=PRINT_N[S.type];L.push([n>1?`${n} printed cards`:'Printed card',5*n]);tot+=5*n;const c=shipPick();
+    if(SHIP.quote)L.push(['Shipping: quote by email',0]);
+    else if(c){L.push([`Shipping (${c.name})`,c.price]);tot+=c.price;if(S.ins&&c.ins){L.push(['Shipping insurance',c.ins]);tot+=c.ins}}}
   return{lines:L,tot:Math.round(tot*100)/100}};
 
+/* printed card: couriers and prices come from the card shop's shipping settings */
+let SHIP={c:'',list:[],quote:false,loading:false};
+const PRINT_N={card:1,bgift:2};const printOn=()=>!!(S.print&&PRINT_N[S.type]);
+const shipPick=()=>SHIP.list.find(c=>c.id===S.courier)||(SHIP.list.length===1?SHIP.list[0]:null);
+let shipT=0;
+const loadShip=()=>{const c=(S.country||'').trim();if(c===SHIP.c)return;clearTimeout(shipT);
+  shipT=setTimeout(()=>{SHIP={c,list:[],quote:false,loading:!!c};drawShip();if(!c||!live)return;
+    call('shipOptions',[c],d=>{if(SHIP.c!==c)return;SHIP={c,list:d.couriers||[],quote:!!d.quote,quoteNote:d.quoteNote||'',loading:false};drawShip();render()},()=>{SHIP.loading=false;$('shipOpts').innerHTML='<p class="note">Couldn\'t load shipping. Please try again.</p>'})},500)};
+const drawShip=()=>{const b=$('shipOpts');if(!b)return;
+  if(!SHIP.c){b.innerHTML='<p class="note">Add your country above to see shipping options.</p>';return}
+  if(SHIP.loading){b.innerHTML='<p class="note">Checking shipping to '+esc(SHIP.c)+'…</p>';return}
+  if(SHIP.quote){b.innerHTML='<p class="note">I\'ll email you the shipping price for '+esc(SHIP.c)+' before you pay. '+esc(SHIP.quoteNote||'')+'</p>';return}
+  if(!SHIP.list.length){b.innerHTML='<p class="note">Sorry, printed cards can\'t ship to '+esc(SHIP.c)+' yet. Untick the printed card to order digital only.</p>';return}
+  const pick=shipPick();
+  b.innerHTML=SHIP.list.map(c=>`<label class="ship"><input type="radio" name="courier" value="${esc(c.id)}"${pick&&pick.id===c.id?' checked':''}><span><b>${esc(c.name)} · ${money(c.price)}</b>${c.days?`<small>${esc(c.days)}</small>`:''}${c.note?`<small>${esc(c.note)}</small>`:''}${c.terms?`<small class="terms">${esc(c.terms)}</small>`:''}</span></label>`).join('')+
+    (pick&&pick.ins?`<label class="toggle" for="ins"><input type="checkbox" id="ins" name="ins"${S.ins?' checked':''}><span>Add shipping insurance (+${money(pick.ins)})<small>Covers loss or damage in the post.</small></span></label>`:'')};
 const val=n=>{const els=wiz.elements[n];if(!els)return'';
   if(els instanceof RadioNodeList||els.length>1&&els[0]&&els[0].type){const a=[...els].filter(e=>e.checked).map(e=>e.value);return els[0].type==='checkbox'?a:(a[0]||'')}
   return els.type==='checkbox'?els.checked:els.value};
-const FIELDS=['pw','extra','commercial','rush','concept','idea','persona','title','ctext','border','bnote','bg','pose','outfit','vibe','describe','date','name','email','chat','handle','country','pay','other','agree'];
+const FIELDS=['pw','extra','print','courier','ins','addr','phone','commercial','rush','concept','idea','persona','title','ctext','border','bnote','bg','pose','outfit','vibe','describe','date','name','email','chat','handle','country','pay','other','agree'];
 const collect=()=>{for(const f of FIELDS)S[f]=val(f)};
 const restore=()=>{for(const f of FIELDS){const v=S[f],els=wiz.elements[f];if(v==null||!els)continue;
   if(els.length>1&&els[0].type){for(const e of els)e.checked=Array.isArray(v)?v.includes(e.value):e.value===v}
@@ -854,6 +886,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 const render=()=>{
   const t=T[S.type];
+  const po=printOn();if($('prLbl'))$('prLbl').textContent=S.type==='bgift'?'Printed cards (+$5 each, $10 for both, plus shipping)':'Printed card (+$5 plus shipping)';$('shipBox').hidden=!po;$('cNote').textContent=po?'Needed for shipping':'Optional';if(po)loadShip();
   for(const b of document.querySelectorAll('.type'))b.setAttribute('aria-pressed',String(b.dataset.t===S.type));
   for(const d of document.querySelectorAll('[data-for]'))d.style.display=d.dataset.for.split(' ').includes(S.type)?'':'none';
   if(t){
@@ -890,6 +923,9 @@ const check=()=>{const t=T[S.type];
   if(step===4){if(!S.name.trim())return'Please add your name.';
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S.email.trim()))return'Please add a valid email.';
     if(!S.chat)return'Please choose where we chat.';if(S.chat!=='Email only'&&!S.handle.trim())return'Please add your username so I can find you.';
+    if(printOn()){if(!S.country.trim())return'Please add your country for the printed card.';if(S.addr.trim().length<10)return'Please add your full shipping address.';
+      if(SHIP.loading)return'Loading shipping options, one moment.';if(!SHIP.quote&&!SHIP.list.length)return'Printed cards can\'t ship to your country yet. Untick the printed card to order digital only.';
+      if(!SHIP.quote&&!shipPick())return'Please choose a shipping option.'}
     if(!S.pay)return'Please choose how you will pay.';if(!S.agree)return'Please agree to the terms.'}
   return''};
 
@@ -921,7 +957,7 @@ $('types').addEventListener('click',e=>{const b=e.target.closest('.type');if(!b)
   save();render()});
 wiz.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c,d=+b.dataset.d;
   S[c]=Math.min(c==='h'?10:15,Math.max(c==='h'?1:0,S[c]+d));save();render()});
-wiz.addEventListener('input',()=>{collect();save();render()});
+wiz.addEventListener('input',e=>{collect();save();if(e.target.name==='courier')drawShip();render()});
 
 // photos
 const addFiles=list=>{for(const f of [...list]){if(files.length>=6){$('err').textContent='Up to 6 images, please.';break}

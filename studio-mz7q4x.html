@@ -93,6 +93,7 @@ function openOrder(id,same){const o=get(id);if(!o)return;
   ${nextBox(o)}
   ${links.length?`<div class="sec"><h3>Files</h3><div class="links">${links.map(([u,t,i])=>`<a class="btn plain" href="${esc(u)}" target="_blank" rel="noopener">${icon(i)}${t}</a>`).join('')}</div></div>`:''}
   <div class="sec"><h3>What they ordered</h3>${details(o.details)}</div>
+  ${o.print?`<div class="sec" style="border-color:var(--ink)"><h3>📦 Print and ship</h3><p class="quote">${esc(o.print)}</p>${o.shipTo?`<pre class="quote" style="white-space:pre-wrap;font:inherit">${esc(o.shipTo)}</pre><button type="button" class="copy" data-copy="${esc(o.shipTo)}">Copy address</button>`:''}</div>`:''}
   ${o.feedback&&!wantsChanges(o)?`<div class="sec"><h3>Sketch feedback</h3><p class="quote">${esc(o.feedback)}</p></div>`:''}
   ${notesHtml(typed!=null?typed:o.notes)}
   <div class="sec"><h3>Client</h3><dl>${o.email?`<div><dt>Email</dt><dd><a href="mailto:${esc(o.email)}">${esc(o.email)}</a><button type="button" class="copy" data-copy="${esc(o.email)}">Copy</button></dd></div>`:'<div><dt>Email</dt><dd>None, so no updates are sent</dd></div>'}
