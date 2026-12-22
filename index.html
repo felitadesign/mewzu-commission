@@ -450,6 +450,19 @@ nav a.xm-l{color:#b8322f;font-weight:800}
 .skimgs img{width:100%;border-radius:10px;border:2px solid var(--line);background:#fff}
 .fbh{margin-top:12px;font-size:14px}.fbh summary{cursor:pointer;font-weight:700}.fbh pre{white-space:pre-wrap;font:14px/1.5 Nunito,sans-serif;color:var(--soft);margin:6px 0 0}
 .fbpics{display:block;margin:10px 0 6px;font-weight:700;font-size:14px;cursor:pointer}.fbpics small{font-weight:400;color:var(--soft)}.fbpics input{display:block;margin-top:6px;font-size:14px}
+
+/* gacha thank-you banner */
+.gwrap{max-width:1180px;margin:0 auto;padding:8px clamp(16px,4vw,40px) 0}
+.gban{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;background:var(--hi);border:var(--bd);border-radius:var(--r-l);box-shadow:var(--sh);padding:14px 18px;color:var(--ink);text-decoration:none;transition:transform .15s,box-shadow .15s}
+.gban:hover{transform:translate(-2px,-2px);box-shadow:var(--sh-l)}
+.gban .gt{flex:1 1 240px}.gban small{display:block;font:700 18px/1 var(--f-note);color:var(--rose2)}
+.gban b{display:block;font:800 20px/1.2 var(--f-hand);margin-top:2px}.gban p{margin:4px 0 0;font-size:15px;color:var(--ink)}
+.gban .btn{pointer-events:none}
+.gx{display:flex;padding-left:18px}.gx img,.gx i{width:44px;aspect-ratio:5/7;object-fit:cover;border:2px solid var(--ink);border-radius:4px;background:var(--rose);margin-left:-18px}
+.gx :nth-child(1){transform:rotate(-8deg)}.gx :nth-child(3){transform:rotate(8deg)}
+@media(max-width:640px){.gban{padding:12px 14px}.gban b{font-size:18px}.gban .btn{flex:1 1 100%;text-align:center}
+  .board{height:400px}.p1{width:52%;left:0;top:4%}.p2{width:44%;right:0;top:0}.p3{width:38%;left:auto;right:5%;bottom:0;z-index:5}
+  .sticker{right:auto;left:30%;bottom:0}}
 </style>
 </head>
 <body>
@@ -482,6 +495,7 @@ nav a.xm-l{color:#b8322f;font-weight:800}
 
 
 
+<div class="gwrap" id="gachaW" hidden><a class="gban" id="gachaB" href="gacha.html"></a></div>
 <section class="band xmas" id="bundles" hidden>
   <div class="wrap">
     <p class="kick">Until January 1 only</p><h2>Christmas bundles 🎄</h2>
@@ -966,6 +980,14 @@ const showSlots=r=>{if(!r)return;SL=r;
   render()};
 const PREVIEW_SLOTS={slots:10,month:'December 2026',left:3,openMonth:'December 2026',openLeft:3,rushOk:true};
 if(live){try{call('slots',[],showSlots,()=>{})}catch(e){}}
+/* gacha banner: shown only while the gacha is on, as a thank-you to past clients */
+const showGacha=g=>{if(!g||g.state!=='on')return;const w=$('gachaW'),b=$('gachaB');
+  const buyers=g.who==='buyers',pics=(g.cards||[]).filter(c=>!c.secret&&c.img).slice(0,3);
+  b.innerHTML=(pics.length?`<div class="gx" aria-hidden="true">${pics.map(c=>`<img src="${esc(c.img)}" alt="">`).join('')}</div>`:'')+
+    `<div class="gt"><small>${buyers?'A thank-you to my past clients ♡':'A little Christmas gift ♡'}</small><b>${esc(g.title)}</b><p>${buyers?'Ordered from me before? You get one free draw, using the email you ordered with.':esc(g.text)}</p></div><span class="btn sm">Try the gacha</span>`;
+  w.hidden=false};
+if(live){try{call('gachaInfo',[],showGacha,()=>{})}catch(e){}}
+
 else showSlots(PREVIEW_SLOTS);
 
 // clock

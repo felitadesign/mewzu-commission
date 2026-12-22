@@ -8,6 +8,9 @@
 <meta name="description" content="Commission hand-drawn Pokémon art from MEWZU: custom trading card illustrations from $25, profile pictures, keychain art and Pokopia characters from $10. Order online, worldwide delivery in about 1 to 2 weeks.">
 <link rel="canonical" href="https://commission.mewzu.com/">
 <meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="robots" content="noai, noimageai">
+<meta name="tdm-reservation" content="1">
+<meta name="tdm-policy" content="https://commission.mewzu.com/#terms">
 <meta name="author" content="MEWZU">
 <meta name="google-site-verification" content="8m_p6ioah4fS26SoSHDAUz_TVeTE8_vMdz7iNR73yGs">
 <meta property="og:type" content="website">
@@ -447,6 +450,19 @@ nav a.xm-l{color:#b8322f;font-weight:800}
 .skimgs img{width:100%;border-radius:10px;border:2px solid var(--line);background:#fff}
 .fbh{margin-top:12px;font-size:14px}.fbh summary{cursor:pointer;font-weight:700}.fbh pre{white-space:pre-wrap;font:14px/1.5 Nunito,sans-serif;color:var(--soft);margin:6px 0 0}
 .fbpics{display:block;margin:10px 0 6px;font-weight:700;font-size:14px;cursor:pointer}.fbpics small{font-weight:400;color:var(--soft)}.fbpics input{display:block;margin-top:6px;font-size:14px}
+
+/* gacha thank-you banner */
+.gwrap{max-width:1180px;margin:0 auto;padding:8px clamp(16px,4vw,40px) 0}
+.gban{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;background:var(--hi);border:var(--bd);border-radius:var(--r-l);box-shadow:var(--sh);padding:14px 18px;color:var(--ink);text-decoration:none;transition:transform .15s,box-shadow .15s}
+.gban:hover{transform:translate(-2px,-2px);box-shadow:var(--sh-l)}
+.gban .gt{flex:1 1 240px}.gban small{display:block;font:700 18px/1 var(--f-note);color:var(--rose2)}
+.gban b{display:block;font:800 20px/1.2 var(--f-hand);margin-top:2px}.gban p{margin:4px 0 0;font-size:15px;color:var(--ink)}
+.gban .btn{pointer-events:none}
+.gx{display:flex;padding-left:18px}.gx img,.gx i{width:44px;aspect-ratio:5/7;object-fit:cover;border:2px solid var(--ink);border-radius:4px;background:var(--rose);margin-left:-18px}
+.gx :nth-child(1){transform:rotate(-8deg)}.gx :nth-child(3){transform:rotate(8deg)}
+@media(max-width:640px){.gban{padding:12px 14px}.gban b{font-size:18px}.gban .btn{flex:1 1 100%;text-align:center}
+  .board{height:400px}.p1{width:52%;left:0;top:4%}.p2{width:44%;right:0;top:0}.p3{width:38%;left:auto;right:5%;bottom:0;z-index:5}
+  .sticker{right:auto;left:30%;bottom:0}}
 </style>
 </head>
 <body>
@@ -454,7 +470,7 @@ nav a.xm-l{color:#b8322f;font-weight:800}
 <div class="sale" id="sale" hidden><span class="sale-in"><b>🎄 Christmas bundles: save up to $9</b><span class="sale-end" id="saleEnd"></span><a href="#bundles">See the bundles →</a></span></div>
 <nav>
   <a class="logo" href="#top"><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/logo-full.png" alt="MEWZU" width="36" height="44"></a>
-  <a href="https://commission.mewzu.com/portfolio.html">Portfolio</a><a class="hide-s xm-l" href="#bundles" hidden>🎄 Bundles</a><a class="hide-s" href="#prices">Prices</a><a class="hide-s" href="#how">How it works</a><a class="hide-s" href="#track">Track order</a><a class="cta" href="#order">Order</a>
+  <a href="https://commission.mewzu.com/portfolio.html">Portfolio</a><a href="shop.html">Shop</a><a class="hide-s xm-l" href="#bundles" hidden>🎄 Bundles</a><a class="hide-s" href="#prices">Prices</a><a class="hide-s" href="#how">How it works</a><a class="hide-s" href="#track">Track order</a><a class="cta" href="#order">Order</a>
 </nav>
 
 <header class="hero band" id="top">
@@ -479,6 +495,7 @@ nav a.xm-l{color:#b8322f;font-weight:800}
 
 
 
+<div class="gwrap" id="gachaW" hidden><a class="gban" id="gachaB" href="gacha.html"></a></div>
 <section class="band xmas" id="bundles" hidden>
   <div class="wrap">
     <p class="kick">Until January 1 only</p><h2>Christmas bundles 🎄</h2>
@@ -725,7 +742,7 @@ nav a.xm-l{color:#b8322f;font-weight:800}
     <div class="pol">
       <details><summary><h3>Payment</h3></summary><p>Full payment is required upfront through PayPal or Ko-fi.</p></details>
       <details><summary><h3>Revisions</h3></summary><p>Up to 2 minor revisions during sketching and coloring. Major overhauls, or changes after approval or delivery, have an extra fee.</p></details>
-      <details><summary><h3>Usage rights</h3></summary><p>Personal use is included. Commercial use (merch, shops, streams, business) costs double the price, chosen when you order. Reselling or redistributing the art itself still needs my agreement.</p></details>
+      <details><summary><h3>Usage rights</h3></summary><p>Personal use is included. Commercial use (merch, shops, streams, business) costs double the price, chosen when you order. Reselling or redistributing the art itself still needs my agreement. The art may not be used to train AI, put in datasets, or fed into AI tools, and that applies to commercial use too.</p></details>
       <details><summary><h3>Rush</h3></summary><p>+50% of the total. Your order goes to the front of the queue and is finished within 5 business days. Only available while this month has a free spot.</p></details>
       <details><summary><h3>Slots and queue</h3></summary><p>10 commissions a month, first come, first served. When a month is full, new orders are booked for the next month. An unpaid order holds its spot for 3 days.</p></details>
       <details><summary><h3>Sharing</h3></summary><p>I may share the finished piece in my portfolio with a watermark. Tell me in the order if you'd like it kept private.</p></details>
@@ -751,7 +768,7 @@ nav a.xm-l{color:#b8322f;font-weight:800}
 
 <div class="mbar" id="mbar" aria-hidden="true"><span id="mbarTxt">Commissions open<small>from $10, see your price as you go</small></span><a class="btn rose" href="#order" tabindex="-1">Order now</a></div>
 
-<footer class="band"><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/logo-full.png" alt="MEWZU" loading="lazy"><div class="foot"><a href="https://commission.mewzu.com/portfolio.html">Portfolio</a><a href="#prices">Prices</a><a href="#order">Order</a><a href="#how">How it works</a><a href="#terms">Terms</a><a href="#track">Track order</a><a href="https://ko-fi.com/mewzu" rel="noopener">Ko-fi</a></div>Questions? Message me on Instagram or Facebook.<span class="ty">thank you for supporting my art ♡</span></footer>
+<footer class="band"><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/logo-full.png" alt="MEWZU" loading="lazy"><div class="foot"><a href="https://commission.mewzu.com/portfolio.html">Portfolio</a><a href="shop.html">Card shop</a><a href="#prices">Prices</a><a href="#order">Order</a><a href="#how">How it works</a><a href="#terms">Terms</a><a href="#track">Track order</a><a href="https://ko-fi.com/mewzu" rel="noopener">Ko-fi</a></div>Questions? Message me on Instagram or Facebook.<span class="ty">thank you for supporting my art ♡</span><small style="display:block;margin-top:8px;font-size:13px">© MEWZU. All artwork is copyrighted. Please don't repost, edit, or use it for AI training or datasets.</small></footer>
 
 <script>
 {
@@ -963,6 +980,14 @@ const showSlots=r=>{if(!r)return;SL=r;
   render()};
 const PREVIEW_SLOTS={slots:10,month:'December 2026',left:3,openMonth:'December 2026',openLeft:3,rushOk:true};
 if(live){try{call('slots',[],showSlots,()=>{})}catch(e){}}
+/* gacha banner: shown only while the gacha is on, as a thank-you to past clients */
+const showGacha=g=>{if(!g||g.state!=='on')return;const w=$('gachaW'),b=$('gachaB');
+  const buyers=g.who==='buyers',pics=(g.cards||[]).filter(c=>!c.secret&&c.img).slice(0,3);
+  b.innerHTML=(pics.length?`<div class="gx" aria-hidden="true">${pics.map(c=>`<img src="${esc(c.img)}" alt="">`).join('')}</div>`:'')+
+    `<div class="gt"><small>${buyers?'A thank-you to my past clients ♡':'A little Christmas gift ♡'}</small><b>${esc(g.title)}</b><p>${buyers?'Ordered from me before? You get one free draw, using the email you ordered with.':esc(g.text)}</p></div><span class="btn sm">Try the gacha</span>`;
+  w.hidden=false};
+if(live){try{call('gachaInfo',[],showGacha,()=>{})}catch(e){}}
+
 else showSlots(PREVIEW_SLOTS);
 
 // clock
