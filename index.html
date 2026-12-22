@@ -778,7 +778,7 @@ if(!bundlesOn())for(const k of Object.keys(T))if(T[k].bundle)delete T[k];
 const saleOn=()=>SALE.pct>0&&new Date()<=new Date(SALE.ends+'T23:59:59+07:00');
 const sp=v=>Math.round(v*(100-SALE.pct))/100;
 const gs=window.google&&google.script&&google.script.run;
-const API_URL="https://script.google.com/macros/s/AKfycbxX4UyffkYwWF67hkfKtyGO_1R8KYAVeFtNSnbYRN8uECFdqzbhVQ1xk8x6qbzD-XCI/exec";
+const API_URL="https://script.google.com/macros/s/AKfycbxvuD3KWeF_6x0Mrqy7A8OEIN1Z-yZS0SNwzoZvgJBRwjX1qw-B-BXqeBV7dZf55k0w/exec";
 const live=!!(gs||API_URL);
 const call=(fn,args,ok,fail)=>{
   if(gs)return google.script.run.withSuccessHandler(ok).withFailureHandler(fail)[fn](...args);
