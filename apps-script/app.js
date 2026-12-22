@@ -1751,7 +1751,7 @@ function shopShipping_(s, subtotal, country, hasPhysical, courierId) {
   if (!hasPhysical) return { price: 0, courier: null };
   if (shopNeedsQuote_(s, country)) return { price: 0, courier: null, quote: true };
   const list = shopCouriersFor_(s, country);
-  if (!list.length) throw new Error(`Physical cards ship inside ${s.homeCountry} only for now. Digital cards are available everywhere.`);
+  if (!list.length) throw new Error('Physical cards only ship locally for now. Digital cards are available everywhere.');
   const c = list.find(x => x.id === courierId) || (list.length === 1 ? list[0] : null);
   if (!c) throw new Error('Please choose a shipping option');
   const free = c.area === 'home' && Number(s.freeOver) > 0 && subtotal >= Number(s.freeOver);
