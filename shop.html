@@ -132,6 +132,34 @@ footer .ty{display:block;font:700 26px Caveat,cursive;color:var(--ink)}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-3px}
 @keyframes s{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+/* shipping picker */
+.opts{display:grid;gap:8px;margin-top:4px}
+.opt2{display:grid;grid-template-columns:22px 1fr auto;gap:4px 10px;align-items:start;padding:12px 14px;border:2px solid var(--line);border-radius:16px;background:var(--paper);cursor:pointer}
+.opt2:has(input:checked){border-color:var(--ink);box-shadow:var(--sh-s);background:#fffdf8}
+.opt2 input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--rose)}
+.opt2 .nm{font-weight:800;line-height:1.25}
+.opt2 .pr2{font:800 19px 'Shantell Sans',sans-serif}
+.opt2 .sub2{grid-column:2/-1;font-size:13.5px;color:var(--soft);line-height:1.35}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--hi);margin-left:6px;vertical-align:1px}
+.tag.g{background:#dff3e6}.tag.b{background:#e3eefc}
+details.more{margin-top:8px}
+details.more summary,details.tm summary{cursor:pointer;font-weight:800;font-size:14.5px;color:var(--rose2);list-style:none;padding:6px 0}
+details.more summary::-webkit-details-marker,details.tm summary::-webkit-details-marker{display:none}
+details.tm{font-size:13.5px;color:var(--soft);margin-top:4px}
+.taxline{font-size:13.5px;color:var(--soft);margin:8px 2px 0}
+.nudge{background:var(--hi);border-radius:12px;padding:8px 12px;font-size:14.5px;font-weight:700;margin:8px 0}
+.nudge i{display:block;height:6px;border-radius:9px;background:rgba(0,0,0,.08);margin-top:6px;overflow:hidden}
+.nudge i b{display:block;height:100%;background:var(--rose)}
+.trust{display:grid;gap:4px;font-size:13.5px;color:var(--soft);margin:12px 0 4px;text-align:left}
+.ship3{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:4px 0 10px}
+.ship3>div{background:var(--blush);border-radius:14px;padding:10px 12px}
+.ship3 b{display:block;font:800 20px 'Shantell Sans',sans-serif}
+.ship3 small{display:block;color:var(--soft);font-size:13.5px;line-height:1.35}
+.bar{position:fixed;left:12px;right:12px;bottom:12px;z-index:20;display:none;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:var(--bg);border-radius:18px;padding:10px 10px 10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:800}
+.bar.on{display:flex}
+.bar .btn{background:var(--rose);color:#fff;border-color:var(--bg)}
+@media(min-width:900px){.bar{left:auto;width:360px}}
+body.hasbar footer{padding-bottom:90px}
 </style>
 </head>
 <body>
@@ -158,7 +186,7 @@ footer .ty{display:block;font:700 26px Caveat,cursive;color:var(--ink)}
 
 <section class="band" id="info" style="padding-top:0">
   <div class="wrap info">
-    <div style="grid-column:1/-1"><h3>📦 Shipping options and terms</h3><dl id="shipInfo"><dt>Rates</dt><dd>Shown at checkout</dd></dl></div>
+    <div style="grid-column:1/-1"><h3>📦 Shipping</h3><div id="shipInfo"><p class="note">Shown at checkout</p></div></div>
     <div><h3>🔍 Card condition</h3><dl id="condInfo"></dl></div>
     <div><h3>💌 How buying works</h3><ul>
       <li>Add cards to your cart and check out. No account needed.</li>
@@ -176,6 +204,7 @@ footer .ty{display:block;font:700 26px Caveat,cursive;color:var(--ink)}
 
 <dialog id="zoom" class="zoom"><div class="dl" id="zoomIn"></div></dialog>
 <dialog id="cart"><div class="dl" id="cartIn"></div></dialog>
+<div class="bar" id="bar" role="region" aria-label="Cart"><span id="barT"></span><button type="button" class="btn sm" id="barB">Checkout →</button></div>
 
 <script>
 {
@@ -189,7 +218,9 @@ const COND={'Near Mint':'Like new: crisp corners, no visible wear.','Lightly Pla
 const CK='mewzu-shop-cart',FK='mewzu-shop-buyer';
 let D={cards:[],open:true,shipping:{},holdDays:3},filter='all',done=null;
 let cart=[];try{cart=JSON.parse(localStorage.getItem(CK)||'[]')}catch(e){cart=[]}
-const saveCart=()=>{localStorage.setItem(CK,JSON.stringify(cart));$('cartN').textContent=cart.reduce((t,i)=>t+i.qty,0)};
+const saveCart=()=>{localStorage.setItem(CK,JSON.stringify(cart));const n=cart.reduce((t,i)=>t+i.qty,0);$('cartN').textContent=n;
+  const sum=cart.reduce((t,i)=>{const c=card(i.id);return t+(c?c.price*i.qty:0)},0);const on=n>0&&sum>0;$('bar').classList.toggle('on',on);document.body.classList.toggle('hasbar',on);
+  if(on)$('barT').textContent=`🛒 ${n} ${n===1?'item':'items'} · ${money(sum)}`};
 const card=id=>D.cards.find(c=>c.id===id);
 const COUNTRIES=['Indonesia','Malaysia','Singapore','Philippines','Thailand','Vietnam','Brunei','Japan','South Korea','China','Hong Kong','Taiwan','India','Australia','New Zealand','United States','Canada','Mexico','Brazil','United Kingdom','Ireland','Germany','France','Netherlands','Belgium','Spain','Italy','Portugal','Sweden','Norway','Denmark','Finland','Poland','Switzerland','Austria','United Arab Emirates','Saudi Arabia'];
 
@@ -200,7 +231,7 @@ function render(){
   $('grid').innerHTML=list.length?list.map(c=>`<article class="item${out(c)?' out':''}">
     <button type="button" class="ph" data-zoom="${esc(c.id)}" aria-label="See ${esc(c.name)} bigger">${c.front?`<img src="${esc(c.front)}" alt="${esc(c.name)}" loading="lazy">`:''}${c.back?`<img class="bk" src="${esc(c.back)}" alt="" loading="lazy">`:''}${out(c)?'<span class="so">Sold out</span>':''}</button>
     <h3>${esc(c.name)}</h3><span class="pr">${money(c.price)}</span>${chips(c)}
-    <div class="ft"><button type="button" class="btn sm rose" data-add="${esc(c.id)}"${out(c)||!D.open?' disabled':''}>${out(c)?'Sold out':inCart(c.id)?'Add one more':'Add to cart'}</button></div></article>`).join('')
+    <div class="ft">${inCart(c.id)&&!out(c)?`<button type="button" class="btn sm" data-go>✓ In cart · Checkout</button>`:`<button type="button" class="btn sm rose" data-add="${esc(c.id)}"${out(c)||!D.open?' disabled':''}>${out(c)?'Sold out':'Add to cart'}</button>`}</div></article>`).join('')
     :`<p class="empty">${D.cards.length?'Nothing here yet. Try another filter!':'New cards are coming soon ✨'}</p>`;
 }
 const inCart=id=>cart.some(i=>i.id===id);
@@ -222,11 +253,11 @@ function totals(country){
   const lines=cart.map(i=>({i,c:card(i.id)})).filter(x=>x.c);
   const sub=lines.reduce((t,x)=>t+x.c.price*x.i.qty,0),phys=lines.some(x=>x.c.type!=='Digital');
   const s=D.shipping||{};let ship=0,cour=null;const opts=couriersFor(country);
-  if(phys){cour=opts.find(c=>c.id===pick)||(opts.length===1?opts[0]:null);
+  if(phys){cour=opts.find(c=>c.id===pick)||(opts.length?ranked(opts,country,lines.every(x=>x.c.type!=='Physical')).top[0]:null);
     ship=!country||!cour?null:cour.area==='home'&&s.freeOver>0&&sub>=s.freeOver?0:+cour.price}
   const ins=phys&&cour&&cour.insurable&&insure&&+s.insurance>0?+s.insurance:0;
-  const quote=phys&&needsQuote(country);
-  return{lines,sub,phys,ship,cour,opts,ins,quote,tot:sub+(ship||0)+ins}}
+  const quote=phys&&needsQuote(country);const paperOnly=phys&&lines.every(x=>x.c.type!=='Physical');
+  return{lines,sub,phys,ship,cour,opts,ins,quote,paperOnly,tot:sub+(ship||0)+ins}}
 let insure=false;
 const isHome=c=>String(c||'').trim().toLowerCase()===String((D.shipping||{}).homeCountry||'').toLowerCase();
 const needsQuote=c=>{const s=D.shipping||{};c=String(c||'').trim();return!!(c&&s.shipAbroad&&s.quoteOther&&!isHome(c)&&!isUS(c)&&!isUK(c))};
@@ -235,6 +266,26 @@ function couriersFor(country){if(!country||needsQuote(country))return[];const s=
 const isUS=c=>/^(united states|usa|us)$/i.test(String(c||'').trim()),isUK=c=>/^(united kingdom|uk|great britain|england|scotland|wales|northern ireland)$/i.test(String(c||'').trim());
 function priceFor(c,country){const own=isUS(country)?+c.priceUS:isUK(country)?+c.priceUK:0;return own>0?own:+c.price||0}
 let pick=localStorage.getItem('mewzu-shop-courier')||'';
+const cname=c=>String(c.name||'').replace(/\s*\((?:cheapest|fastest|slowest)[^)]*\)/i,'');
+/* business days for this country, from text like "7 to 14 business days" or "US 7 to 11, UK 6 to 8" */
+function dayRange(txt,cty){txt=String(txt||'');const k=isUS(cty)?'US':isUK(cty)?'UK':'';
+  let m=k&&txt.match(new RegExp(k+'\\s*(\\d+)\\s*(?:to|-|–)\\s*(\\d+)'));
+  if(!m){const n=(txt.replace(/\((?:[^)]*)\)/g,'').match(/\d+/g)||txt.match(/\d+/g)||[]).map(Number);if(!n.length)return null;return[n[0],n[n.length-1]]}
+  return[+m[1],+m[2]]}
+function addBiz(d,n){d=new Date(d);while(n>0){d.setDate(d.getDate()+1);if(d.getDay()%6)n--}return d}
+function arrives(c,cty){const r=dayRange(c.days,cty);if(!r)return'';const p=dayRange((D.shipping||{}).shipDays)||[1,3];
+  const a=addBiz(new Date(),p[0]+r[0]),b=addBiz(new Date(),p[1]+r[1]);
+  const f=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});return`Arrives about ${f(a)} – ${f(b)}`}
+/* up to 3 labelled picks: cheapest, fastest, best value; the rest go under "More options" */
+function ranked(opts,cty,paperOnly){
+  const days=c=>(dayRange(c.days,cty)||[99,99])[1];
+  const pool=opts.filter(c=>paperOnly||!c.paper);const base=pool.length?pool:opts;
+  const by=(f)=>base.slice().sort((a,b)=>f(a)-f(b)||a.price-b.price)[0];
+  const top=[],tags={};const put=(c,t)=>{if(!c)return;if(!tags[c.id]){top.push(c);tags[c.id]=[]}tags[c.id].push(t)};
+  put(by(c=>c.price),'Cheapest');put(by(c=>days(c)),'Fastest');
+  const rest=base.filter(c=>!tags[c.id]);if(rest.length)put(rest.slice().sort((a,b)=>(a.price+3*days(a))-(b.price+3*days(b)))[0],'Best value');
+  top.sort((a,b)=>a.price-b.price);
+  return{top,tags,more:opts.filter(c=>!tags[c.id]).sort((a,b)=>a.price-b.price)}}
 function openCart(){done=null;drawCart();if(!$('cart').open)$('cart').showModal()}
 function keepForm(){if(!$('co'))return;const b=JSON.parse(localStorage.getItem(FK)||'{}');
   [['fName','name'],['fEmail','email'],['fL1','line1'],['fL2','line2'],['fCity','city'],['fReg','region'],['fPost','postal'],['fPhone','phone'],['fNote','note']].forEach(([id,k])=>{if($(id))b[k]=$(id).value.trim()});
@@ -267,24 +318,33 @@ function drawCart(){
     <div class="r2"><div class="f"><label for="fPost">Postal code</label><input type="text" id="fPost" autocomplete="postal-code" value="${esc(buyer.postal||'')}"></div>
     <div class="f"><label for="fPhone">Phone <small>(for the courier)</small></label><input type="tel" id="fPhone" autocomplete="tel" value="${esc(buyer.phone||'')}"></div></div>
     </fieldset>`:''}
-    <div class="f"><label for="fNote">Note <small>(optional)</small></label><textarea id="fNote" placeholder="Anything I should know?">${esc(buyer.note||'')}</textarea></div>
-    <label class="toggle"><input type="checkbox" id="fAgree"><span>I'll pay within ${D.holdDays||3} days. ${t.lines.some(x=>x.c.type==='Digital')?'Digital cards are for personal use and can\'t be refunded. ':''}${t.phys?'I\'ve checked my address and read the shipping terms for my option.':''}</span></label>
+    <details class="more"${buyer.note?' open':''}><summary>+ Add a note for me</summary><div class="f"><textarea id="fNote" aria-label="Note" placeholder="Anything I should know?">${esc(buyer.note||'')}</textarea></div></details>
     <p class="err" id="coErr" role="alert"></p>
     <button class="btn rose" style="width:100%" id="coBtn"${D.open?'':' disabled'}>${D.open?'Place order':'Checkout is closed right now'}</button>
-    <p class="note" style="text-align:center;margin-top:10px">No payment yet: you get an email with the total and the PayPal / Ko-fi buttons.</p>
+    <div class="trust"><span>🔒 <b>Nothing to pay yet.</b> You get an email with the total and PayPal / Ko-fi buttons.</span>${t.phys?'<span>📦 Packed in a sleeve and top loader, tracked to your door.</span>':''}<span>💬 Questions? Just reply to the email.</span></div>
+    <p class="note" style="margin-top:6px">By ordering you agree to pay within ${D.holdDays||3} days${t.phys?' and to the shipping terms of your option':''}${t.lines.some(x=>x.c.type==='Digital')?'. Digital cards are for personal use and can\'t be refunded':''}.</p>
   </form>`;
   drawTot()}
 function country(){const s=$('fCountry');if(!s)return'';return s.value==='Other'?$('fCountry2').value.trim():s.value}
-function drawCour(){const box=$('cour');if(!box)return;const t=totals(country());
+function drawCour(){const box=$('cour');if(!box)return;const t=totals(country()),cty=country();
   const s=D.shipping||{};
-  box.innerHTML=t.quote?`<label>Shipping</label><p class="note" style="margin:0;padding:12px 14px;border-radius:14px;background:var(--soft,#fff4f6)"><b>Shipping to ${esc(country())}: quote by email.</b> ${esc(s.quoteNote||'')}</p><small>${esc(s.terms||'')}</small>`
-    :t.opts.length?`<label>Shipping</label>${t.opts.map(c=>`<label class="toggle opt" style="margin:2px 0"><input type="radio" name="cour" value="${esc(c.id)}"${t.cour&&t.cour.id===c.id?' checked':''}><span><b>${esc(c.name)}</b> · ${money(c.price)}<small style="display:block">${esc(c.days)}</small>${c.terms?`<small style="display:block">${esc(c.terms)}</small>`:''}</span></label>`).join('')}
-    ${t.cour&&t.cour.insurable&&+s.insurance>0?`<label class="toggle" style="margin:8px 0 2px"><input type="checkbox" id="fIns"${insure?' checked':''}><span>Add shipping insurance (+${money(+s.insurance)}) <small style="display:block">Optional. Insurance through the courier agent against loss or damage in transit.</small></span></label>`:''}
-    ${isHome(country())?'':`<small>${esc(s.terms||'')}</small>`}`
-    :country()?`<p class="err" style="margin:0">Physical cards can't ship to ${esc(country())} yet. Digital cards are available everywhere.</p>`:''}
+  if(t.quote){box.innerHTML=`<label>Shipping</label><p class="nudge" style="font-weight:600"><b>Shipping to ${esc(cty)}: price by email</b><br>${esc(s.quoteNote||'')}</p>`;return}
+  if(!t.opts.length){box.innerHTML=cty?`<p class="err" style="margin:0">Physical cards can't ship to ${esc(cty)} yet. Digital cards are available everywhere.</p>`:'';return}
+  const home=isHome(cty);
+  const one=(c,tags)=>`<label class="opt2"><input type="radio" name="cour" value="${esc(c.id)}"${t.cour&&t.cour.id===c.id?' checked':''}>
+    <span class="nm">${esc(cname(c))}${(tags||[]).map(x=>`<span class="tag${x==='Fastest'?' b':x==='Best value'?' g':''}">${x}</span>`).join('')}</span>
+    <span class="pr2">${home&&s.freeOver>0&&t.sub>=s.freeOver?'Free':money(c.price)}</span>
+    <span class="sub2">${esc(arrives(c,cty))}${c.note?` · <b>${esc(c.note)}</b>`:''}</span></label>`;
+  if(home||t.opts.length===1){box.innerHTML=`<label>Shipping</label><div class="opts">${t.opts.map(c=>one(c)).join('')}</div>`;return}
+  const r=ranked(t.opts,cty,t.paperOnly);const sel=t.cour&&r.more.some(c=>c.id===t.cour.id);
+  box.innerHTML=`<label>Shipping to ${esc(cty)}</label><div class="opts">${r.top.map(c=>one(c,r.tags[c.id])).join('')}</div>
+    ${r.more.length?`<details class="more"${sel?' open':''}><summary>More options (${r.more.length}) ▾</summary><div class="opts">${r.more.map(c=>one(c)).join('')}</div></details>`:''}
+    ${t.cour&&t.cour.insurable&&+s.insurance>0?`<label class="toggle" style="margin:10px 0 2px"><input type="checkbox" id="fIns"${insure?' checked':''}><span>Protect it with insurance <b>+${money(+s.insurance)}</b> <small style="display:block;color:var(--soft)">Optional. Covers loss or damage on the way.</small></span></label>`:''}
+    <p class="taxline">🧾 Your country may charge import tax on arrival.</p>
+    ${t.cour?`<details class="tm"><summary>Shipping terms for ${esc(cname(t.cour))} ›</summary><p style="margin:4px 0 0">${esc([t.cour.terms,s.terms].filter(Boolean).join(' '))}</p></details>`:''}`}
 function drawTot(){drawCour();const t=totals(country()),s=D.shipping||{};
   $('tot').innerHTML=`<div><span>Cards</span><b>${money(t.sub)}</b></div>${t.phys?`<div><span>Shipping${t.ship===0?'':country()?' to '+esc(country()):''}</span><b>${t.quote?'Quote by email':t.ship===0?'Free':t.ship==null?(country()?'Choose below':'Pick a country'):money(t.ship)}</b></div>`:''}
-  ${t.phys&&s.freeOver>0&&t.sub<s.freeOver?`<div class="note"><span>Free shipping from ${money(s.freeOver)} in cards</span></div>`:''}
+  ${t.phys&&s.freeOver>0&&t.sub<s.freeOver&&(!country()||isHome(country()))?`<div class="nudge">Add ${money(s.freeOver-t.sub)} more for free shipping in ${esc(s.homeCountry||'Indonesia')} 🎉<i><b style="width:${Math.min(100,Math.round(t.sub/s.freeOver*100))}%"></b></i></div>`:''}
   ${t.ins?`<div><span>Insurance</span><b>${money(t.ins)}</b></div>`:''}
   <div class="big"><span>Total</span><span>${money(t.tot)}${t.quote?' + shipping':''}</span></div>`;
   const btn=$('coBtn');if(btn&&!btn.disabled)btn.textContent=t.quote?'Place order · get shipping quote':'Place order'}
@@ -298,7 +358,6 @@ function checkout(e){e.preventDefault();const err=$('coErr');err.textContent='';
   if(t.phys&&(!b.country||!b.line1||!b.city||!b.postal))return err.textContent='Please fill in your full address.';
   if(t.phys&&!b.phone)return err.textContent='Please add a phone number for the courier.';
   if(t.phys&&!t.cour&&!t.quote)return err.textContent=t.opts.length?'Please choose a shipping option.':'Physical cards can\'t ship to this country yet.';
-  if(!$('fAgree').checked)return err.textContent='Please tick the box to confirm.';
   keepForm();
   const btn=$('coBtn');btn.disabled=true;btn.innerHTML='<span class="spin"></span> Placing your order…';
   api('shopCheckout',[{items:cart,name:b.name,email:b.email,phone:b.phone,note:v('fNote'),courier:t.cour?t.cour.id:'',insure:!!t.ins,address:{line1:b.line1,line2:b.line2,city:b.city,region:b.region,postal:b.postal,country:b.country}}])
@@ -318,21 +377,30 @@ function showDone(r){
 
 function info(){const s=D.shipping||{};
   const cs=s.couriers||[],hm=cs.filter(c=>c.area==='home'),ab=cs.filter(c=>c.area==='abroad');
+  const low=k=>{const v=ab.map(c=>+(k==='US'?c.priceUS||c.price:c.priceUK||c.price)).filter(x=>x>0);return v.length?Math.min(...v):0};
+  const tile=(t,b,sm)=>`<div><small>${t}</small><b>${b}</b><small>${sm}</small></div>`;
   const pr=c=>{const a=[];if(+c.priceUS>0)a.push(money(+c.priceUS)+' US');if(+c.priceUK>0)a.push(money(+c.priceUK)+' UK');if(+c.price>0)a.push(money(+c.price)+(a.length?' elsewhere':''));return a.join(' · ')};
-  $('shipInfo').innerHTML=`${hm.map(c=>`<dt>${esc(s.homeCountry||'Indonesia')}</dt><dd><b>${esc(c.name)}</b>: ${money(+c.price)}, ${esc(c.days)}. ${esc(c.terms||'')}</dd>`).join('')}${ab.length?ab.map(c=>`<dt>Abroad</dt><dd><b>${esc(c.name)}</b>: ${pr(c)}${+c.price>0?'':' only'}. ${esc(c.days)}. ${esc(c.terms||'')}</dd>`).join('')+(s.quoteOther?`<dt>Other countries</dt><dd>Outside ${esc(s.homeCountry||'Indonesia')}, the US and the UK: pick your country at checkout and I'll email you a shipping quote within a few hours (working hours). You pay only after you get it.</dd>`:'')+(+s.insurance>0?`<dt>Insurance</dt><dd>Optional, +${money(+s.insurance)} on door-to-door options</dd>`:'')+`<dt>Terms</dt><dd>${esc(s.terms||'')}</dd>`:`<dt>Abroad</dt><dd>Physical cards ship inside ${esc(s.homeCountry||'Indonesia')} only for now; digital cards are available everywhere</dd>`}${s.freeOver>0?`<dt>Free</dt><dd>Inside ${esc(s.homeCountry||'Indonesia')} when your cards add up to ${money(s.freeOver)}</dd>`:''}<dt>Ships in</dt><dd>${esc(s.shipDays||'')} after payment, with tracking</dd><dt>Digital</dt><dd>No shipping: download link by email</dd>`;
+  $('shipInfo').innerHTML=`<div class="ship3">${hm.map(c=>tile(esc(s.homeCountry||'Indonesia'),money(+c.price),esc(c.days)+(s.freeOver>0?` · free from ${money(s.freeOver)}`:''))).join('')}
+    ${s.shipAbroad&&ab.length?(low('US')?tile('United States','from '+money(low('US')),'pick fast or cheap at checkout'):'')+(low('UK')?tile('United Kingdom','from '+money(low('UK')),'pick fast or cheap at checkout'):'')
+      +tile('Other countries',s.quoteOther?'Quote by email':'At checkout',s.quoteOther?'you pay only after you get it':'')
+      :tile('Abroad','Digital only','physical cards ship inside '+esc(s.homeCountry||'Indonesia'))}
+    ${tile('Digital','Free','download link by email')}</div>
+    <p class="note">Ships ${esc(s.shipDays||'')} after payment, tracked, in a sleeve and top loader.${s.shipAbroad?' Import tax may be charged by your country on arrival.':''}</p>
+    ${s.shipAbroad&&ab.length?`<details class="more"><summary>See every courier and its terms ▾</summary><dl>${ab.map(c=>`<dt>${esc(cname(c))}</dt><dd>${pr(c)}${+c.price>0?'':' only'}. ${esc(c.days)}. ${esc(c.terms||'')}</dd>`).join('')}${+s.insurance>0?`<dt>Insurance</dt><dd>Optional, +${money(+s.insurance)} on door-to-door options</dd>`:''}<dt>Terms</dt><dd>${esc(s.terms||'')}</dd></dl></details>`:''}`;
   $('condInfo').innerHTML=Object.keys(COND).map(k=>`<dt>${k}</dt><dd>${COND[k]}</dd>`).join('');
   $('holdLi').textContent=`Your cards are held for ${D.holdDays||3} days while you pay; unpaid orders are cancelled after that.`;
   $('closed').hidden=!!D.open}
-function load(quiet){return api('shopList').then(d=>{D=d;info();render();if($('cart').open&&!done)drawCart()})
+function load(quiet){return api('shopList').then(d=>{D=d;info();saveCart();render();if($('cart').open&&!done)drawCart()})
   .catch(e=>{if(!quiet)$('grid').innerHTML=`<p class="empty">${esc(e.message)}</p>`})}
 
 saveCart();info();load();
-$('cartBtn').addEventListener('click',openCart);
+$('cartBtn').addEventListener('click',openCart);$('barB').addEventListener('click',openCart);
 $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
   if(t.dataset.zoom)zoom(t.dataset.zoom);
   else if(t.dataset.add){add(t.dataset.add);if($('zoom').open)$('zoom').close()}
   else if(t.hasAttribute('data-close'))t.closest('dialog').close();
+  else if(t.hasAttribute('data-go'))openCart();
   else if(t.dataset.q){const i=cart.find(x=>x.id===t.dataset.q);if(i){i.qty+=+t.dataset.d;if(i.qty<1)cart=cart.filter(x=>x!==i);saveCart();drawCart();render()}}
   else if(t.dataset.rm){cart=cart.filter(x=>x.id!==t.dataset.rm);saveCart();drawCart();render()}});
 $('cartIn').addEventListener('change',e=>{if(e.target.id==='fCountry'){$('c2').hidden=e.target.value!=='Other';drawTot()}

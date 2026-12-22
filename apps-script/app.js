@@ -1428,16 +1428,18 @@ const SHOP_DEFAULTS = {
       terms: 'Tracked. Import duty and tax are not included: your country may charge them on arrival. No insurance.' },
     { id: 'lion', name: 'Lion Parcel Interpack', area: 'abroad', price: 0, priceUS: 49, priceUK: 43, days: 'US 7 to 11, UK 6 to 8 business days', on: true,
       terms: 'Tracked. US and UK only. Import duty and tax are not included: your country may charge them on arrival.' }, // US Rp 815.000, UK Rp 715.000
-    { id: 'airwaygo', name: 'Airway Go (cheapest, slowest)', area: 'abroad', price: 0, priceUS: 44, priceUK: 23, days: '10 to 14 business days', on: true, insurable: true,
+    { id: 'airwaygo', name: 'Airway Go', area: 'abroad', price: 0, priceUS: 44, priceUK: 23, days: '10 to 14 business days', on: true, insurable: true,
+      note: 'UK: import tax included up to £135',
       terms: 'Door to door, tracked. Slowest option. UK: import duty and VAT are included for orders up to £135; above that you may pay the rest on arrival. US and other countries: duty and tax are not included and may be charged on arrival.' }, // US Rp 722.000, UK Rp 377.000
     { id: 'aramex', name: 'Aramex', area: 'abroad', price: 0, priceUS: 44, priceUK: 36, days: '6 to 12 business days (UK 6 to 7, US 9 to 12)', on: true, insurable: true,
       terms: 'Door to door, tracked. Import duty and tax are not included: your country may charge them on arrival.' }, // US Rp 722.000, UK Rp 596.000
     { id: 'ups', name: 'UPS Express', area: 'abroad', price: 0, priceUS: 57, priceUK: 50, days: '3 to 4 business days', on: true, insurable: true,
       terms: 'Door to door, tracked, fast. Import duty and tax are not included: your country may charge them on arrival.' }, // US Rp 942.000, UK Rp 814.160
-    { id: 'dhl', name: 'DHL Express package (fastest)', area: 'abroad', price: 120, priceUS: 70, priceUK: 85, days: '3 to 4 business days', on: true, insurable: true,
+    { id: 'dhl', name: 'DHL Express', area: 'abroad', price: 120, priceUS: 70, priceUK: 85, days: '3 to 4 business days', on: true, insurable: true,
       terms: 'Door to door, tracked, fastest. Import duty and tax are not included: your country may charge them on arrival.' }, // US Rp 1.158.000, UK Rp 1.405.000; other countries: DHL direct quote
     // DHL "Documents" rate (DHL direct quote 22 Dec 2026: Rp 859.883 incl. VAT, 0.3 kg to London).
-    { id: 'dhldoc', name: 'DHL Express envelope (paper only)', area: 'abroad', price: 55, days: '2 to 5 business days', on: true,
+    { id: 'dhldoc', name: 'DHL Express envelope (paper only)', area: 'abroad', price: 55, days: '2 to 5 business days', on: true, paper: true,
+      note: 'Flat paper items only',
       terms: 'Cheaper DHL document rate, for flat paper items. If DHL classes the contents as goods, the parcel can be delayed, re-charged or returned. Import duty and tax are not included.' },
   ],
   insurance: 16,            // optional shipping insurance, USD per order, offered for couriers marked insurable (agent: Rp 250.000)
@@ -1575,7 +1577,7 @@ function shopList() {
     shipping: { homeCountry: s.homeCountry, shipAbroad: !!s.shipAbroad, freeOver: s.freeOver, shipDays: s.shipDays,
       couriers: s.couriers.filter(c => c.on && (c.area === 'home' ? true : s.shipAbroad && (c.price > 0 || c.priceUS > 0 || c.priceUK > 0)))
         .map(c => ({ id: c.id, name: c.name, area: c.area, price: Number(c.price) || 0, priceUS: Number(c.priceUS) || 0, priceUK: Number(c.priceUK) || 0,
-          days: c.days, terms: c.terms || '', insurable: !!c.insurable })), insurance: Number(s.insurance) || 0, terms: s.shippingTerms,
+          days: c.days, terms: c.terms || '', note: c.note || '', paper: !!c.paper, insurable: !!c.insurable })), insurance: Number(s.insurance) || 0, terms: s.shippingTerms,
       quoteOther: !!(s.shipAbroad && s.quoteOther), quoteNote: s.quoteNote || '' },
     holdDays: s.holdDays,
   };
@@ -1982,7 +1984,8 @@ function adminShopSettings(key, s) {
       return { id: c.id, area: c.area, name: String(u.name || c.name).trim().slice(0, 60) || c.name, price: n(u.price, c.price),
         priceUS: c.area === 'abroad' ? n(u.priceUS, c.priceUS || 0) : 0, priceUK: c.area === 'abroad' ? n(u.priceUK, c.priceUK || 0) : 0,
         days: String(u.days == null ? c.days : u.days).trim().slice(0, 60), on: !!u.on,
-        terms: String(u.terms == null ? c.terms || '' : u.terms).trim().slice(0, 500), insurable: u.insurable == null ? !!c.insurable : !!u.insurable };
+        terms: String(u.terms == null ? c.terms || '' : u.terms).trim().slice(0, 500),
+        note: String(u.note == null ? c.note || '' : u.note).trim().slice(0, 80), paper: !!c.paper, insurable: u.insurable == null ? !!c.insurable : !!u.insurable };
     }),
     freeOver: n(s.freeOver, cur.freeOver),
     holdDays: Math.min(14, Math.max(1, parseInt(s.holdDays, 10) || cur.holdDays)),
