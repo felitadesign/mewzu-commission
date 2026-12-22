@@ -146,9 +146,9 @@ footer .ty{display:block;font:700 26px Caveat,cursive;color:var(--ink)}
   <div class="wrap">
     <div class="head">
       <div><span class="kick">fresh from my desk</span><h1>Card <em>shop</em></h1>
-        <p class="sub" style="margin-top:12px">Custom Pokémon cards I drew. Printed cards ship from Indonesia; digital cards arrive by email as soon as you pay.</p></div>
+        <p class="sub" style="margin-top:12px">Custom Pokémon cards I drew. Printed cards and mail ship from Indonesia; digital cards arrive by email as soon as you pay.</p></div>
       <div class="filters" id="filters" role="group" aria-label="Show">
-        <button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="Physical" aria-pressed="false">Physical</button><button type="button" data-f="Digital" aria-pressed="false">Digital</button>
+        <button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="Physical" aria-pressed="false">Physical</button><button type="button" data-f="Mail" aria-pressed="false">Mail</button><button type="button" data-f="Digital" aria-pressed="false">Digital</button>
       </div>
     </div>
     <p class="closed" id="closed" hidden>The shop is taking a short break, so checkout is closed. You can still look around!</p>
@@ -193,8 +193,8 @@ const saveCart=()=>{localStorage.setItem(CK,JSON.stringify(cart));$('cartN').tex
 const card=id=>D.cards.find(c=>c.id===id);
 const COUNTRIES=['Indonesia','Malaysia','Singapore','Philippines','Thailand','Vietnam','Brunei','Japan','South Korea','China','Hong Kong','Taiwan','India','Australia','New Zealand','United States','Canada','Mexico','Brazil','United Kingdom','Ireland','Germany','France','Netherlands','Belgium','Spain','Italy','Portugal','Sweden','Norway','Denmark','Finland','Poland','Switzerland','Austria','United Arab Emirates','Saudi Arabia'];
 
-function chips(c){return `<div class="chips"><span class="chip ${c.type==='Digital'?'dg':''}">${c.type==='Digital'?'💾 Digital':'📦 Physical'}</span>${c.condition?`<span class="chip cd" title="${esc(COND[c.condition]||'')}">${esc(c.condition)}</span>`:''}${c.finish&&c.finish!=='Regular'?`<span class="chip">✨ ${esc(c.finish)}</span>`:''}${c.type==='Physical'&&c.stock>0&&c.stock<=3?`<span class="chip lw">Only ${c.stock} left</span>`:''}</div>`}
-const out=c=>c.type==='Physical'&&!(c.stock>0);
+function chips(c){return `<div class="chips"><span class="chip ${c.type==='Digital'?'dg':''}">${c.type==='Digital'?'💾 Digital':c.type==='Mail'?'✉️ Mail':'📦 Physical'}</span>${c.condition?`<span class="chip cd" title="${esc(COND[c.condition]||'')}">${esc(c.condition)}</span>`:''}${c.finish&&c.finish!=='Regular'?`<span class="chip">✨ ${esc(c.finish)}</span>`:''}${c.type!=='Digital'&&c.stock>0&&c.stock<=3?`<span class="chip lw">Only ${c.stock} left</span>`:''}</div>`}
+const out=c=>c.type!=='Digital'&&!(c.stock>0);
 function render(){
   const list=D.cards.filter(c=>filter==='all'||c.type===filter);
   $('grid').innerHTML=list.length?list.map(c=>`<article class="item${out(c)?' out':''}">
@@ -220,7 +220,7 @@ function zoom(id){const c=card(id);if(!c)return;
 /* ---- cart and checkout */
 function totals(country){
   const lines=cart.map(i=>({i,c:card(i.id)})).filter(x=>x.c);
-  const sub=lines.reduce((t,x)=>t+x.c.price*x.i.qty,0),phys=lines.some(x=>x.c.type==='Physical');
+  const sub=lines.reduce((t,x)=>t+x.c.price*x.i.qty,0),phys=lines.some(x=>x.c.type!=='Digital');
   const s=D.shipping||{};let ship=0,cour=null;const opts=couriersFor(country);
   if(phys){cour=opts.find(c=>c.id===pick)||(opts.length===1?opts[0]:null);
     ship=!country||!cour?null:cour.area==='home'&&s.freeOver>0&&sub>=s.freeOver?0:+cour.price}
@@ -243,7 +243,7 @@ function drawCart(){
   const known=COUNTRIES.includes(buyer.country);
   $('cartIn').innerHTML=`<div class="dl-h"><h2 style="font-size:28px">Your cart</h2><button class="x" data-close aria-label="Close">✕</button></div>
   ${t.lines.map(({i,c})=>`<div class="line">${c.front?`<img src="${esc(c.front)}" alt="">`:'<span></span>'}<div><span class="nm">${esc(c.name)}</span><small>${c.type}${c.condition?' · '+esc(c.condition):''}${c.finish&&c.finish!=='Regular'?' · '+esc(c.finish):''}</small>
-    <div class="qty">${c.type==='Physical'?`<button type="button" data-q="${esc(c.id)}" data-d="-1" aria-label="One less">−</button><b>${i.qty}</b><button type="button" data-q="${esc(c.id)}" data-d="1" aria-label="One more"${i.qty>=c.stock?' disabled':''}>+</button>`:''}<button type="button" class="rm" data-rm="${esc(c.id)}">Remove</button></div></div><b>${money(c.price*i.qty)}</b></div>`).join('')}
+    <div class="qty">${c.type!=='Digital'?`<button type="button" data-q="${esc(c.id)}" data-d="-1" aria-label="One less">−</button><b>${i.qty}</b><button type="button" data-q="${esc(c.id)}" data-d="1" aria-label="One more"${i.qty>=c.stock?' disabled':''}>+</button>`:''}<button type="button" class="rm" data-rm="${esc(c.id)}">Remove</button></div></div><b>${money(c.price*i.qty)}</b></div>`).join('')}
   <div class="tot" id="tot"></div>
   <form id="co" novalidate>
     <fieldset><legend>Your details</legend>
