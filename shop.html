@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@500;700;800&family=Caveat:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--dot:#e7dccd;--hi:#ffd37a;--bg:#fbf6ee;--paper:#fff;--ink:#221a1b;--soft:#6f5a5f;--rose:#e0607e;--rose2:#c44b69;--blush:#fde8ec;--line:#eadde0;--ok:#2f8f57;--bd:2.5px solid var(--ink);--sh-s:3px 3px 0 var(--ink);--sh:4px 4px 0 var(--ink);--r-card:18px 26px 16px 24px}
+:root{color-scheme:light;--dot:#e2d9f3;--hi:#ffd37a;--bg:#f6f1ff;--paper:#fff;--ink:#221a1b;--soft:#6f5a5f;--rose:#e0607e;--rose2:#c44b69;--blush:#fde8ec;--line:#eadde0;--ok:#2f8f57;--bd:2.5px solid var(--ink);--sh-s:3px 3px 0 var(--ink);--sh:4px 4px 0 var(--ink);--r-card:18px 26px 16px 24px}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}
@@ -65,21 +65,29 @@ nav .cartb b{background:#fff;color:var(--ink);border-radius:999px;min-width:22px
 .filters{display:flex;flex-wrap:wrap;gap:8px}
 .filters button{min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid var(--ink);background:var(--paper);font-weight:800;font-size:15px;cursor:pointer}
 .filters button[aria-pressed=true]{background:var(--hi)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:22px}
-.item{background:var(--paper);border:var(--bd);border-radius:var(--r-card);box-shadow:var(--sh);padding:12px 12px 16px;display:flex;flex-direction:column;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(calc(50% - 8px),230px),1fr));gap:16px}
+.item{position:relative;background:var(--paper);border:2px solid var(--ink);border-radius:16px;box-shadow:var(--sh-s);padding:8px 8px 10px;display:flex;flex-direction:column;gap:4px}
 .item .ph{position:relative;display:block;width:100%;padding:0;border:0;border-radius:10px;background:var(--blush);aspect-ratio:5/7;overflow:hidden;cursor:zoom-in}
 .item .ph img{width:100%;height:100%;object-fit:contain;transition:opacity .25s}
 .item .ph img.bk{position:absolute;inset:0;opacity:0}
 .item .ph:hover img.bk{opacity:1}
+.item .ph.holo::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;opacity:.75;background:linear-gradient(115deg,transparent 20%,#ffb3eccc 35%,#9ee8ffcc 50%,#fff09acc 65%,transparent 80%) 0 0/250% 250%;animation:holo 6s ease-in-out infinite alternate}
+@keyframes holo{to{background-position:100% 100%}}
 .item .ph .so{position:absolute;inset:auto 0 12px;margin:auto;width:max-content;background:var(--ink);color:var(--bg);font-weight:800;padding:4px 14px;border-radius:999px;transform:rotate(-4deg)}
 .item.out .ph img{filter:grayscale(.7);opacity:.6}
-.item h3{margin-top:2px}
-.item .pr{font:800 26px 'Shantell Sans',sans-serif;color:var(--rose2);line-height:1}
+.item .rib{position:absolute;z-index:2;top:16px;left:4px;background:#7b5cff;color:#fff;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:5px;box-shadow:2px 2px 0 var(--ink)}
+.item h3{font-size:15px;margin:4px 2px 0;line-height:1.2}
+.item .ft{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:6px;padding:0 2px}
+.item .pr{font:800 20px 'Shantell Sans',sans-serif;line-height:1.1}
+.item .cond{display:block;font-size:11.5px;font-weight:800;color:#b8901c;letter-spacing:.5px;white-space:nowrap}
+.item .cond.t{color:var(--soft);letter-spacing:0}
+.ad{flex:none;width:42px;height:42px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:#fff;font:800 22px/1 'Shantell Sans',sans-serif;cursor:pointer;display:grid;place-items:center;transition:transform .15s}
+.ad:active{transform:scale(.9)}
+.ad.on{background:#6fcf97;color:var(--ink)}
+.ad[disabled]{opacity:.35;cursor:default}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--blush);border:0;cursor:default}
 .chip.dg{background:#e3eefc}.chip.cd{background:#dff3e6;cursor:help}.chip.lw{background:var(--hi)}
-.item .ft{margin-top:auto;display:flex;gap:8px;align-items:center}
-.item .ft .btn{flex:1}
 .empty{color:var(--soft);text-align:center;padding:40px 10px;grid-column:1/-1}
 
 .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
@@ -155,10 +163,31 @@ details.tm{font-size:13.5px;color:var(--soft);margin-top:4px}
 .ship3>div{background:var(--blush);border-radius:14px;padding:10px 12px}
 .ship3 b{display:block;font:800 20px 'Shantell Sans',sans-serif}
 .ship3 small{display:block;color:var(--soft);font-size:13.5px;line-height:1.35}
-.bar{position:fixed;left:12px;right:12px;bottom:12px;z-index:20;display:none;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:var(--bg);border-radius:18px;padding:10px 10px 10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:800}
+.bar{position:fixed;left:12px;right:12px;bottom:14px;z-index:20;display:none;align-items:center;gap:12px;background:var(--rose);color:#fff;border:var(--bd);border-radius:18px;box-shadow:var(--sh);padding:10px 12px;cursor:pointer;text-align:left;font:inherit}
 .bar.on{display:flex}
-.bar .btn{background:var(--rose);color:#fff;border-color:var(--bg)}
-@media(min-width:900px){.bar{left:auto;width:360px}}
+.bar .mb{font-size:32px;line-height:1}
+.bar b{font:800 17px 'Shantell Sans',sans-serif;display:block;line-height:1.15}.bar small{opacity:.92;font-size:13px}
+.bar .go{margin-left:auto;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:6px 12px;font:800 14px 'Shantell Sans',sans-serif;white-space:nowrap}
+.bar.pop{animation:pop .45s}
+@keyframes pop{30%{transform:translateY(-8px) rotate(-1deg)}60%{transform:translateY(2px)}}
+@media(min-width:900px){.bar{left:auto;width:400px}}
+/* boarding pass */
+.pass{background:#fff;border:var(--bd);border-radius:18px;box-shadow:var(--sh);overflow:hidden;max-width:560px}
+.pass .top{background:var(--ink);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;font:800 12.5px Nunito,sans-serif;letter-spacing:.1em}
+.route{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px 16px 6px}
+.route b{display:block;font:800 30px 'Shantell Sans',sans-serif;line-height:1.1}.route small{color:var(--soft);font-size:12px;font-weight:700;display:block}
+.route .pl{font-size:20px;color:var(--rose2);padding:0 6px;white-space:nowrap}
+.to{position:relative;text-align:right}
+.to b{display:inline-block;border-bottom:2px dashed var(--rose2)}
+.to select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;min-height:0;font-size:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 16px 14px;font-size:11.5px;color:var(--soft);font-weight:800;letter-spacing:.05em}
+.g3 b{display:block;color:var(--ink);font:800 17px 'Shantell Sans',sans-serif;letter-spacing:0;line-height:1.2}
+.tear{border-top:2px dashed var(--line);position:relative;padding:12px 16px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tear::before,.tear::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--paper);border:var(--bd)}
+.info>div .tear::before,.info>div .tear::after{background:var(--paper)}
+.tear::before{left:-13px}.tear::after{right:-13px}
+.tear span{font-size:13px;color:var(--soft);font-weight:700;line-height:1.5}
+.barc{flex:none;height:34px;width:96px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 7px,transparent 7px 9px)}
 body.hasbar footer{padding-bottom:90px}
 </style>
 </head>
@@ -186,7 +215,7 @@ body.hasbar footer{padding-bottom:90px}
 
 <section class="band" id="info" style="padding-top:0">
   <div class="wrap info">
-    <div style="grid-column:1/-1"><h3>📦 Shipping</h3><div id="shipInfo"><p class="note">Shown at checkout</p></div></div>
+    <div style="grid-column:1/-1;background:none;border:0;box-shadow:none;padding:0"><span class="kick" style="font-size:24px">your card's journey</span><div id="shipInfo"><p class="note">Shown at checkout</p></div></div>
     <div><h3>🔍 Card condition</h3><dl id="condInfo"></dl></div>
     <div><h3>💌 How buying works</h3><ul>
       <li>Add cards to your cart and check out. No account needed.</li>
@@ -204,7 +233,7 @@ body.hasbar footer{padding-bottom:90px}
 
 <dialog id="zoom" class="zoom"><div class="dl" id="zoomIn"></div></dialog>
 <dialog id="cart"><div class="dl" id="cartIn"></div></dialog>
-<div class="bar" id="bar" role="region" aria-label="Cart"><span id="barT"></span><button type="button" class="btn sm" id="barB">Checkout →</button></div>
+<button type="button" class="bar" id="bar" aria-label="Open your mailbox (cart)"><span class="mb" aria-hidden="true">📮</span><span><b id="barT"></b><small id="barS"></small></span><span class="go">Send it →</span></button>
 
 <script>
 {
@@ -220,24 +249,29 @@ let D={cards:[],open:true,shipping:{},holdDays:3},filter='all',done=null;
 let cart=[];try{cart=JSON.parse(localStorage.getItem(CK)||'[]')}catch(e){cart=[]}
 const saveCart=()=>{localStorage.setItem(CK,JSON.stringify(cart));const n=cart.reduce((t,i)=>t+i.qty,0);$('cartN').textContent=n;
   const sum=cart.reduce((t,i)=>{const c=card(i.id);return t+(c?c.price*i.qty:0)},0);const on=n>0&&sum>0;$('bar').classList.toggle('on',on);document.body.classList.toggle('hasbar',on);
-  if(on)$('barT').textContent=`🛒 ${n} ${n===1?'item':'items'} · ${money(sum)}`};
+  if(on){$('barT').textContent=`${n} ${n===1?'card':'cards'} in your mailbox`;$('barS').textContent=`${money(sum)} · ships from ${(D.shipping||{}).homeCountry||'Indonesia'}`}};
 const card=id=>D.cards.find(c=>c.id===id);
 const COUNTRIES=['Indonesia','Malaysia','Singapore','Philippines','Thailand','Vietnam','Brunei','Japan','South Korea','China','Hong Kong','Taiwan','India','Australia','New Zealand','United States','Canada','Mexico','Brazil','United Kingdom','Ireland','Germany','France','Netherlands','Belgium','Spain','Italy','Portugal','Sweden','Norway','Denmark','Finland','Poland','Switzerland','Austria','United Arab Emirates','Saudi Arabia'];
 
 function chips(c){return `<div class="chips"><span class="chip ${c.type==='Digital'?'dg':''}">${c.type==='Digital'?'💾 Digital':c.type==='Mail'?'✉️ Mail':'📦 Physical'}</span>${c.condition?`<span class="chip cd" title="${esc(COND[c.condition]||'')}">${esc(c.condition)}</span>`:''}${c.finish&&c.finish!=='Regular'?`<span class="chip">✨ ${esc(c.finish)}</span>`:''}${c.type!=='Digital'&&c.stock>0&&c.stock<=3?`<span class="chip lw">Only ${c.stock} left</span>`:''}</div>`}
 const out=c=>c.type!=='Digital'&&!(c.stock>0);
+const STARS={'Near Mint':5,'Lightly Played':4,'Moderately Played':3,'Heavily Played':2,'Damaged':1},ABBR={'Near Mint':'NM','Lightly Played':'LP','Moderately Played':'MP','Heavily Played':'HP','Damaged':'DMG'};
+function cond(c){if(c.type==='Digital')return'<span class="cond t">💾 Instant download</span>';if(c.type==='Mail')return'<span class="cond t">✉️ Mail</span>';
+  const n=STARS[c.condition];return n?`<span class="cond" title="${esc(c.condition+': '+(COND[c.condition]||''))}">${'★'.repeat(n)}${'☆'.repeat(5-n)} ${ABBR[c.condition]}</span>`:''}
 function render(){
   const list=D.cards.filter(c=>filter==='all'||c.type===filter);
-  $('grid').innerHTML=list.length?list.map(c=>`<article class="item${out(c)?' out':''}">
-    <button type="button" class="ph" data-zoom="${esc(c.id)}" aria-label="See ${esc(c.name)} bigger">${c.front?`<img src="${esc(c.front)}" alt="${esc(c.name)}" loading="lazy">`:''}${c.back?`<img class="bk" src="${esc(c.back)}" alt="" loading="lazy">`:''}${out(c)?'<span class="so">Sold out</span>':''}</button>
-    <h3>${esc(c.name)}</h3><span class="pr">${money(c.price)}</span>${chips(c)}
-    <div class="ft">${inCart(c.id)&&!out(c)?`<button type="button" class="btn sm" data-go>✓ In cart · Checkout</button>`:`<button type="button" class="btn sm rose" data-add="${esc(c.id)}"${out(c)||!D.open?' disabled':''}>${out(c)?'Sold out':'Add to cart'}</button>`}</div></article>`).join('')
+  $('grid').innerHTML=list.length?list.map(c=>{const on=inCart(c.id);return`<article class="item${out(c)?' out':''}">
+    ${!out(c)&&c.type!=='Digital'&&c.stock<=2?`<span class="rib">Only ${c.stock} left</span>`:''}
+    <button type="button" class="ph${/holo|foil/i.test(c.finish||'')?' holo':''}" data-zoom="${esc(c.id)}" aria-label="See ${esc(c.name)} bigger">${c.front?`<img src="${esc(c.front)}" alt="${esc(c.name)}" loading="lazy">`:''}${c.back?`<img class="bk" src="${esc(c.back)}" alt="" loading="lazy">`:''}${out(c)?'<span class="so">Sold out</span>':''}</button>
+    <h3>${esc(c.name)}</h3>
+    <div class="ft"><span><span class="pr">${money(c.price)}</span>${cond(c)}</span>
+    <button type="button" class="ad${on?' on':''}" ${on?'data-go':`data-add="${esc(c.id)}"`} aria-label="${on?'In your mailbox. Open it':'Add '+esc(c.name)}"${out(c)||!D.open?' disabled':''}>${on?'✓':'+'}</button></div></article>`}).join('')
     :`<p class="empty">${D.cards.length?'Nothing here yet. Try another filter!':'New cards are coming soon ✨'}</p>`;
 }
 const inCart=id=>cart.some(i=>i.id===id);
 function add(id){const c=card(id);if(!c||out(c))return;const i=cart.find(x=>x.id===id);
   if(i){if(c.type==='Digital'){openCart();return}if(i.qty>=c.stock){flash(`Only ${c.stock} in stock`);return}i.qty++}else cart.push({id,qty:1});
-  saveCart();render();flash(`Added ${c.name} 🛒`)}
+  saveCart();render();flash(`Added ${c.name} 📮`);const b=$('bar');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
 let ft;function flash(m){$('cartL').textContent=m;clearTimeout(ft);ft=setTimeout(()=>$('cartL').textContent='Cart',1600)}
 
 function zoom(id){const c=card(id);if(!c)return;
@@ -275,7 +309,7 @@ function dayRange(txt,cty){txt=String(txt||'');const k=isUS(cty)?'US':isUK(cty)?
 function addBiz(d,n){d=new Date(d);while(n>0){d.setDate(d.getDate()+1);if(d.getDay()%6)n--}return d}
 function arrives(c,cty){const r=dayRange(c.days,cty);if(!r)return'';const p=dayRange((D.shipping||{}).shipDays)||[1,3];
   const a=addBiz(new Date(),p[0]+r[0]),b=addBiz(new Date(),p[1]+r[1]);
-  const f=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});return`Arrives about ${f(a)} – ${f(b)}`}
+  const f=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});return`Arrives about ${a.getMonth()===b.getMonth()?a.getDate()+'–'+f(b):f(a)+' – '+f(b)}`}
 /* up to 3 labelled picks: cheapest, fastest, best value; the rest go under "More options" */
 function ranked(opts,cty,paperOnly){
   const days=c=>(dayRange(c.days,cty)||[99,99])[1];
@@ -375,18 +409,30 @@ function showDone(r){
   <div class="pay"><a class="btn rose" href="${esc(r.paypal)}" target="_blank" rel="noopener">Pay ${money(r.total)} with PayPal</a><a class="btn ghost" href="${esc(r.kofi)}" target="_blank" rel="noopener">Pay with Ko-fi</a></div>
   <p class="note">Your cards are held for ${D.holdDays||3} days. Didn't get the email? Check spam, or message me with your order number.</p></div>`}
 
+let passTo='';
+const CODE={'Indonesia':'IDN','United States':'USA','United Kingdom':'GBR','Malaysia':'MYS','Singapore':'SGP','Philippines':'PHL','Japan':'JPN','South Korea':'KOR','Australia':'AUS','Canada':'CAN','Germany':'DEU','France':'FRA','Netherlands':'NLD'};
 function info(){const s=D.shipping||{};
-  const cs=s.couriers||[],hm=cs.filter(c=>c.area==='home'),ab=cs.filter(c=>c.area==='abroad');
-  const low=k=>{const v=ab.map(c=>+(k==='US'?c.priceUS||c.price:c.priceUK||c.price)).filter(x=>x>0);return v.length?Math.min(...v):0};
-  const tile=(t,b,sm)=>`<div><small>${t}</small><b>${b}</b><small>${sm}</small></div>`;
+  const cs=s.couriers||[],ab=cs.filter(c=>c.area==='abroad'),hm=cs.find(c=>c.area==='home');
+  if(!passTo){try{passTo=JSON.parse(localStorage.getItem(FK)||'{}').country||''}catch(e){}if(!passTo||(!s.shipAbroad&&!isHome(passTo)))passTo=s.homeCountry||'Indonesia'}
+  const to=passTo,home=isHome(to),q=needsQuote(to),opts=couriersFor(to);
+  const dmax=c=>(dayRange(c.days,to)||[99,99])[1];
+  const cheap=opts.slice().sort((a,b)=>a.price-b.price)[0],fast=opts.slice().sort((a,b)=>dmax(a)-dmax(b)||a.price-b.price)[0];
+  const fmt=x=>x.replace('Arrives about ','');
+  const fare=home&&hm?(s.freeOver>0?money(+hm.price):money(+hm.price)):q?'by email':cheap?(opts.length>1?'from ':'')+money(cheap.price):'—';
+  const arr=q?'quote first':cheap?fmt(arrives(cheap,to)):'—';
+  const third=home?['FREE FROM',s.freeOver>0?money(s.freeOver):'—']:q?['YOU PAY','after quote']:['FASTEST',fast&&fast!==cheap?money(fast.price):cheap?money(cheap.price):'—'];
+  const lowFor=k=>{const v=couriersFor(k).map(c=>c.price);return v.length?Math.min(...v):0};
+  const list=s.shipAbroad?COUNTRIES:[s.homeCountry||'Indonesia'];
+  const others=[];if(!home&&hm)others.push(`🇮🇩 ${money(+hm.price)}`);if(s.shipAbroad){if(!isUS(to)&&lowFor('United States'))others.push(`🇺🇸 from ${money(lowFor('United States'))}`);if(!isUK(to)&&lowFor('United Kingdom'))others.push(`🇬🇧 from ${money(lowFor('United Kingdom'))}`);if(s.quoteOther&&!q)others.push('🌍 quote by email')}
+  others.push('💾 digital free');
   const pr=c=>{const a=[];if(+c.priceUS>0)a.push(money(+c.priceUS)+' US');if(+c.priceUK>0)a.push(money(+c.priceUK)+' UK');if(+c.price>0)a.push(money(+c.price)+(a.length?' elsewhere':''));return a.join(' · ')};
-  $('shipInfo').innerHTML=`<div class="ship3">${hm.map(c=>tile(esc(s.homeCountry||'Indonesia'),money(+c.price),esc(c.days)+(s.freeOver>0?` · free from ${money(s.freeOver)}`:''))).join('')}
-    ${s.shipAbroad&&ab.length?(low('US')?tile('United States','from '+money(low('US')),'pick fast or cheap at checkout'):'')+(low('UK')?tile('United Kingdom','from '+money(low('UK')),'pick fast or cheap at checkout'):'')
-      +tile('Other countries',s.quoteOther?'Quote by email':'At checkout',s.quoteOther?'you pay only after you get it':'')
-      :tile('Abroad','Digital only','physical cards ship inside '+esc(s.homeCountry||'Indonesia'))}
-    ${tile('Digital','Free','download link by email')}</div>
-    <p class="note">Ships ${esc(s.shipDays||'')} after payment, tracked, in a sleeve and top loader.${s.shipAbroad?' Import tax may be charged by your country on arrival.':''}</p>
-    ${s.shipAbroad&&ab.length?`<details class="more"><summary>See every courier and its terms ▾</summary><dl>${ab.map(c=>`<dt>${esc(cname(c))}</dt><dd>${pr(c)}${+c.price>0?'':' only'}. ${esc(c.days)}. ${esc(c.terms||'')}</dd>`).join('')}${+s.insurance>0?`<dt>Insurance</dt><dd>Optional, +${money(+s.insurance)} on door-to-door options</dd>`:''}<dt>Terms</dt><dd>${esc(s.terms||'')}</dd></dl></details>`:''}`;
+  $('shipInfo').innerHTML=`<div class="pass"><div class="top"><span>MEWZU CARD POST</span><span>✈ BOARDING PASS</span></div>
+    <div class="route"><div><small>FROM</small><b>IDN</b><small>Tangerang</small></div><span class="pl" aria-hidden="true">- - ✈ - -</span>
+    <div class="to"><small>TO</small><b>${esc(CODE[to]||to.slice(0,3).toUpperCase())} ▾</b><small>${esc(to)}</small><select id="passTo" aria-label="Ship to which country?">${list.map(c=>`<option${c===to?' selected':''}>${c}</option>`).join('')}</select></div></div>
+    <div class="g3"><div>FARE<b>${fare}</b></div><div>ARRIVES<b>${esc(arr)}</b></div><div>${third[0]}<b>${third[1]}</b></div></div>
+    <div class="tear"><span>${others.join(' · ')}</span><span class="barc" aria-hidden="true"></span></div></div>
+    <p class="note" style="margin-top:14px">Tap the country to change it. Tracked, packed in a sleeve and top loader, ships ${esc(s.shipDays||'')} after payment.${s.shipAbroad?' Import tax may apply.':''}</p>
+    ${s.shipAbroad&&ab.length?`<details class="more"><summary>All couriers and terms ▾</summary><dl>${ab.map(c=>`<dt>${esc(cname(c))}</dt><dd>${pr(c)}${+c.price>0?'':' only'}. ${esc(c.days)}. ${esc(c.terms||'')}</dd>`).join('')}${+s.insurance>0?`<dt>Insurance</dt><dd>Optional, +${money(+s.insurance)} on door-to-door options</dd>`:''}<dt>Terms</dt><dd>${esc(s.terms||'')}</dd></dl></details>`:''}`;
   $('condInfo').innerHTML=Object.keys(COND).map(k=>`<dt>${k}</dt><dd>${COND[k]}</dd>`).join('');
   $('holdLi').textContent=`Your cards are held for ${D.holdDays||3} days while you pay; unpaid orders are cancelled after that.`;
   $('closed').hidden=!!D.open}
@@ -394,7 +440,7 @@ function load(quiet){return api('shopList').then(d=>{D=d;info();saveCart();rende
   .catch(e=>{if(!quiet)$('grid').innerHTML=`<p class="empty">${esc(e.message)}</p>`})}
 
 saveCart();info();load();
-$('cartBtn').addEventListener('click',openCart);$('barB').addEventListener('click',openCart);
+$('cartBtn').addEventListener('click',openCart);$('bar').addEventListener('click',openCart);
 $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
   if(t.dataset.zoom)zoom(t.dataset.zoom);
@@ -408,6 +454,7 @@ $('cartIn').addEventListener('change',e=>{if(e.target.id==='fCountry'){$('c2').h
   else if(e.target.id==='fIns'){insure=e.target.checked;drawTot()}});
 $('cartIn').addEventListener('input',e=>{if(e.target.id==='fCountry2')drawTot()});
 $('cartIn').addEventListener('submit',checkout);
+$('shipInfo').addEventListener('change',e=>{if(e.target.id!=='passTo')return;passTo=e.target.value;const b=JSON.parse(localStorage.getItem(FK)||'{}');b.country=passTo;localStorage.setItem(FK,JSON.stringify(b));info()});
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 }
 </script>
