@@ -308,10 +308,17 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const CATS=[['all','All'],['card','Custom cards'],['pfp','Profile pictures'],['key','Keychains'],['poko','Pokopia']];
 const KIND={card:'custom Pokémon card',pfp:'Pokémon profile picture',key:'Pokémon keychain art',poko:'Pokopia character'};
 const WORKS=[{"c": "card", "t": "Lexie's picnic card", "f": "work/card-lexie.jpg", "s": "work/card-lexie-s.jpg"}, {"c": "pfp", "t": "Profile picture with Spheal", "f": "work/pfp-j.jpg", "s": "work/pfp-j-s.jpg"}, {"c": "card", "t": "Odd.ish Little Things card", "f": "work/card-oddish.jpg", "s": "work/card-oddish-s.jpg"}, {"c": "key", "t": "Keychain art in a red shirt", "f": "work/key-tu.jpg", "s": "work/key-tu-s.jpg"}, {"c": "pfp", "t": "Profile picture with Espurr, Psyduck and Mimikyu", "f": "work/pfp-k.jpg", "s": "work/pfp-k-s.jpg"}, {"c": "card", "t": "Ron & Gabby card", "f": "work/card-gabby.jpg", "s": "work/card-gabby-s.jpg"}, {"c": "card", "t": "Gothita's tea party card", "f": "work/card-gothita.jpg", "s": "work/card-gothita-s.jpg"}, {"c": "key", "t": "Kimono keychain", "f": "work/key-samantha.jpg", "s": "work/key-samantha-s.jpg"}, {"c": "card", "t": "Maire's Mimikyu card", "f": "work/card-mimikyu.jpg", "s": "work/card-mimikyu-s.jpg"}, {"c": "poko", "t": "Pokopia character with Sylveon", "f": "work/poko-lexie.jpg", "s": "work/poko-lexie-s.jpg"}, {"c": "pfp", "t": "Gothic profile picture with Gothita", "f": "work/pfp-joel.jpg", "s": "work/pfp-joel-s.jpg"}, {"c": "card", "t": "Marco & Samantha card", "f": "work/card-samantha.jpg", "s": "work/card-samantha-s.jpg"}, {"c": "card", "t": "Verde team card", "f": "work/card-verde.jpg", "s": "work/card-verde-s.jpg"}, {"c": "key", "t": "Gothita keychain", "f": "work/key-gothita.jpg", "s": "work/key-gothita-s.jpg"}, {"c": "card", "t": "Kelsea's Espurr card", "f": "work/card-espurr.jpg", "s": "work/card-espurr-s.jpg"}, {"c": "pfp", "t": "Profile picture with Sylveon and Espurr", "f": "work/pfp-sylveon.jpg", "s": "work/pfp-sylveon-s.jpg"}, {"c": "card", "t": "Birthday card", "f": "work/card-birthday.jpg", "s": "work/card-birthday-s.jpg"}, {"c": "key", "t": "Hakama keychain", "f": "work/key-marco.jpg", "s": "work/key-marco-s.jpg"}];
+/* added and hidden pictures come from the manager > Website; the last answer is kept so a new visit starts right */
+const API_URL="https://script.google.com/macros/s/AKfycbxvuD3KWeF_6x0Mrqy7A8OEIN1Z-yZS0SNwzoZvgJBRwjX1qw-B-BXqeBV7dZf55k0w/exec",SITE_KEY='mewzu-site';
+let SITE=null;try{SITE=JSON.parse(localStorage.getItem(SITE_KEY)||'null')}catch(e){}
+const drive=(id,w)=>`https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`;
+const works=()=>{const x=SITE||{},hide=x.hide||[];
+  return (x.works||[]).filter(w=>KIND[w.c]).map(w=>({c:w.c,t:w.t,f:drive(w.img,1400),s:drive(w.img,700)}))
+    .concat(WORKS.filter(w=>!hide.includes(w.f.replace(/^work\/|\.jpg$/g,''))).map(w=>({c:w.c,t:w.t,f:ASSET+w.f,s:ASSET+w.s})))};
 let cat='all';
-const draw=()=>{const list=WORKS.filter(w=>cat==='all'||w.c===cat);
-  $('grid').innerHTML=list.map(w=>`<button type="button" data-full="${ASSET+esc(w.f)}" aria-label="View larger: ${esc(KIND[w.c])}"><img loading="lazy" draggable="false" src="${ASSET+esc(w.s)}" alt="${esc(w.t)}, ${esc(KIND[w.c])} commission by MEWZU"></button>`).join('');
-  $('filters').innerHTML=CATS.filter(c=>c[0]==='all'||WORKS.some(w=>w.c===c[0])).map(c=>`<button type="button" data-c="${c[0]}" aria-pressed="${c[0]===cat}">${c[1]}</button>`).join('')};
+const draw=()=>{const all=works(),list=all.filter(w=>cat==='all'||w.c===cat);
+  $('grid').innerHTML=list.map(w=>`<button type="button" data-full="${esc(w.f)}" aria-label="View larger: ${esc(KIND[w.c])}"><img loading="lazy" draggable="false" src="${esc(w.s)}" alt="${esc(w.t)}, ${esc(KIND[w.c])} commission by MEWZU"></button>`).join('');
+  $('filters').innerHTML=CATS.filter(c=>c[0]==='all'||all.some(w=>w.c===c[0])).map(c=>`<button type="button" data-c="${c[0]}" aria-pressed="${c[0]===cat}">${c[1]}</button>`).join('')};
 $('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cat=b.dataset.c;draw()}});
 const lb=$('lb');
 $('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=b.querySelector('img');$('lbImg').src=b.dataset.full;$('lbImg').alt=i.alt;
@@ -321,6 +328,9 @@ lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
 // view only: no right-click save, no drag, no long-press save on the artwork
 for(const ev of ['contextmenu','dragstart'])document.addEventListener(ev,e=>{if(e.target.closest('.grid,#lb'))e.preventDefault()});
 draw();
+fetch(API_URL,{method:'POST',body:JSON.stringify({action:'site',args:[]})}).then(r=>r.json()).then(r=>{if(!r.ok||!r.data)return;
+  const same=JSON.stringify([(SITE||{}).works||[],(SITE||{}).hide||[]])===JSON.stringify([r.data.works||[],r.data.hide||[]]);
+  SITE=r.data;try{localStorage.setItem(SITE_KEY,JSON.stringify(SITE))}catch(e){}if(!same)draw()}).catch(()=>{});
 }
 </script>
 </body>

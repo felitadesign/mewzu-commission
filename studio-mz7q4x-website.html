@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>MEWZU website</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="studio.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MEWZU orders">
+<meta name="theme-color" content="#fbf6ee">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@650;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="studio.css?v=4">
+<style>
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px}
+.pt{position:relative;display:block;width:100%;padding:0;border:0;background:none;text-align:left}
+.pt img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border:2px solid var(--line);border-radius:var(--r);background:var(--blush)}
+.pt span{display:block;font-size:13px;font-weight:700;line-height:1.3;margin-top:4px;overflow-wrap:anywhere}
+.pt.off img{opacity:.35}.pt .tag{position:absolute;top:6px;left:6px;margin:0}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.big{display:block;max-width:100%;max-height:44dvh;margin:0 auto 12px;border-radius:var(--r);border:2px solid var(--line)}
+.group .btn{margin-left:auto}
+</style>
+</head>
+<body>
+<script src="studio.js?v=5"></script>
+<script>
+{
+/* Everything a visitor sees that changes often: open or closed, prices, sale, bundles, pictures. */
+let W=null,OWN=[],hero=[],dirty=false,pickAt=-1,cur=null;
+const NAMES={card:'Custom card',pfp:'Profile picture',key:'Keychain art',poko:'Pokopia character',bduo:'Matching set',btrio:'Merry trio',bgift:'Gift duo'};
+const SETS={bduo:['card','pfp'],btrio:['card','pfp','key'],bgift:['card','card']};
+const HERO0=['card-lexie','pfp-j','key-tu'];
+const ends=d=>new Date(d+'T23:59:59+07:00'),runs=x=>x.on&&x.ends&&new Date()<=ends(x.ends);
+const nice=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+
+$('head').innerHTML=`<div class="top"><h1>Website</h1><a class="ib" href="./" target="_blank" rel="noopener" aria-label="Open my website">${icon('globe')}</a><button type="button" class="ib" id="reload" aria-label="Refresh">${icon('refresh')}</button></div>
+<p class="sum" id="sum"></p>`;
+$('app').insertAdjacentHTML('beforeend',`<div class="save" id="save" hidden><span>Not saved yet</span><button type="submit" form="wf" class="btn main">Save</button></div>`);
+
+/* pictures: your added ones first, then the ones built into the website (listed in assets/works.json) */
+const pics=()=>W.works.map(w=>({k:w.id,c:w.c,t:w.t,img:`https://drive.google.com/thumbnail?id=${encodeURIComponent(w.img)}&sz=w`,own:true}))
+  .concat(OWN.map(w=>({k:w.f.replace(/^work\/|\.jpg$/g,''),c:w.c,t:w.t,file:'assets/'+w.s,big:'assets/'+w.f})));
+const src=(p,big)=>p.own?p.img+(big?1000:400):big?p.big:p.file;
+const pic=k=>pics().find(p=>p.k===k);
+const tile=(p,attr,extra)=>`<button type="button" class="pt${W.hide.includes(p.k)?' off':''}" ${attr}><img src="${esc(src(p))}" alt="" loading="lazy">${extra||''}<span>${esc(p.t)}</span></button>`;
+
+function drawHero(){$('hero').innerHTML=hero.map((k,i)=>{const p=pic(k)||pic(HERO0[i]);return p?tile(p,`data-hero="${i}" aria-label="Change picture ${i+1}: ${esc(p.t)}"`):''}).join('')}
+function drawPics(){const l=pics(),n=l.filter(p=>!W.hide.includes(p.k)).length;$('pn').textContent=`${n} shown${l.length>n?`, ${l.length-n} hidden`:''}`;
+  $('pics').innerHTML=l.map(p=>tile(p,`data-pic="${esc(p.k)}"`,W.hide.includes(p.k)?'<b class="tag gray">Hidden</b>':'')).join('')}
+const summary=()=>{$('sum').innerHTML=(W.open?'Commissions are <b>open</b>':'Commissions are <b class="late">closed</b>')+(runs(W.sale)?` · ${W.sale.pct}% sale on`:'')+(runs(W.bundles)?' · bundles on':'')};
+
+function render(){
+  const v=esc,num='inputmode="decimal"',f=(l,n,x,o='')=>`<label class="f">${l}<input name="${n}" value="${v(x)}" ${o}></label>`;
+  const sw=(l,n,on)=>`<label class="sw"><span>${l}</span><input class="tgl" type="checkbox" name="${n}"${on?' checked':''}></label>`;
+  const usual=k=>SETS[k].reduce((a,c)=>a+W.prices[c],0),open=[...document.querySelectorAll('#wf details')].map(d=>d.open);
+  const state=(x,on)=>runs(x)?on+', until '+nice(x.ends):x.on&&x.ends?'Ended on '+nice(x.ends):'Off';
+  summary();
+  $('list').innerHTML=`<form id="wf" class="set" novalidate>
+  <div class="sec">${sw('Commissions are open','open',W.open)}<label class="f" style="margin:8px 0 0">Note while closed <small>(optional, clients read this)</small><input name="note" maxlength="200" value="${v(W.note)}" placeholder="I'm on holiday. Open again on January 10."></label></div>
+  ${fold('Prices and spots',`Card ${money(W.prices.card)} · ${plural(W.slots,'spot')} a month`,`<div class="grid2">${['card','pfp','key','poko'].map(k=>f(NAMES[k]+' (USD)','p_'+k,W.prices[k],num)).join('')}</div>${f('Spots a month','slots',W.slots,'inputmode="numeric"')}<p class="hint" style="margin-top:0">These are the starting prices. Extra people, extra Pokémon and other add-ons stay the same.</p>`)}
+  ${fold('Sale',state(W.sale,W.sale.pct+'% off'),`${sw('Sale is on','saleOn',W.sale.on)}${f('Name clients see','saleName',W.sale.name,'maxlength="40"')}<div class="grid2">${f('Percent off','salePct',W.sale.pct||'','inputmode="numeric" placeholder="15"')}${f('Last day','saleEnds',W.sale.ends,'type="date"')}</div><p class="hint" style="margin-top:0">It takes the percent off every commission, bundles too, and stops by itself after the last day. Shop cards and shipping keep their price.</p>`)}
+  ${fold('Christmas bundles',state(W.bundles,'On'),`${sw('Bundles are on','bunOn',W.bundles.on)}${f('Last day','bunEnds',W.bundles.ends,'type="date"')}${Object.keys(SETS).map(k=>f(`${NAMES[k]} (USD) <small>separately ${money(usual(k))}</small>`,'p_'+k,W.prices[k],num)).join('')}`)}
+  ${fold('Homepage pictures','The three at the top',`<div class="three" id="hero"></div><p class="hint">Tap a picture to change it.</p>`)}
+  </form>
+  <div class="set"><div class="group"><h2>Portfolio</h2><span id="pn"></span><button type="button" class="btn main" id="add">${icon('plus')}Add picture</button></div><div class="pg" id="pics"></div></div>`;
+  document.querySelectorAll('#wf details').forEach((d,i)=>d.open=!!open[i]);drawHero();drawPics()}
+
+const mark=on=>{dirty=on;$('save').hidden=!on};
+function save(e){e.preventDefault();const F=e.target.elements,g=n=>F[n].value.trim(),b=$('save').querySelector('button');if(b.disabled)return;
+  const x={open:F.open.checked,note:g('note'),slots:g('slots'),prices:{},sale:{on:F.saleOn.checked,name:g('saleName'),pct:g('salePct'),ends:g('saleEnds')},bundles:{on:F.bunOn.checked,ends:g('bunEnds')},
+    hero:hero.join()===HERO0.join()?[]:hero};
+  for(const k in NAMES)x.prices[k]=g('p_'+k);
+  if(x.sale.on&&x.sale.ends&&new Date()>ends(x.sale.ends))return toast('The last day of the sale is in the past.',true);
+  if(x.bundles.on&&x.bundles.ends&&new Date()>ends(x.bundles.ends)&&x.bundles.ends!==W.bundles.ends)return toast('The last day of the bundles is in the past.',true);
+  b.disabled=true;toast('Saving…');
+  send('adminSiteSave',[x]).then(d=>{mark(false);use(d);toast('Saved. Your website is updated')}).catch(er=>toast(er.message,true)).finally(()=>b.disabled=false)}
+
+/* choose one of the three homepage pictures */
+function choose(i){pickAt=i;cur=null;showSheet(sheetHead(`Homepage picture ${i+1}`,'Tap the one you want')+`<div class="pg">${pics().filter(p=>!W.hide.includes(p.k)).map(p=>tile(p,`data-use="${esc(p.k)}"`)).join('')}</div>`)}
+
+/* add or change one portfolio picture */
+let blob=null;
+function edit(p){pickAt=-1;blob=null;cur=p||{};const mine=!p||p.own,shown=!p||!W.hide.includes(p.k);
+  showSheet(sheetHead(p?p.t:'Add a picture',mine?'':'This picture is part of the website, so you can hide it but not rename it.')+`<form id="pf">
+  <img class="big" id="big" alt=""${p?` src="${esc(src(p,true))}"`:' hidden'}>
+  ${p?'':`<label class="btn up" style="margin-bottom:12px">${icon('photo')}<span id="upT">Choose the picture</span><input type="file" id="file" accept="image/*" aria-label="Choose the picture"></label>
+  <label class="sw"><span>Add my watermark</span><input class="tgl" type="checkbox" id="wm" checked></label>`}
+  ${mine?`<label class="f">Name<input name="t" maxlength="60" required value="${esc(p?p.t:'')}" placeholder="Mia's beach card" autocomplete="off"></label>
+  <label class="f">Type<select name="c">${['card','pfp','key','poko'].map(k=>`<option value="${k}"${p&&p.c===k?' selected':''}>${NAMES[k]}</option>`).join('')}</select></label>`:''}
+  ${p?`<label class="sw"><span>Show on my website</span><input class="tgl" type="checkbox" name="show"${shown?' checked':''}></label>`:'<p class="hint">Ask your client first if you may show their art.</p>'}
+  ${p&&p.own?'<p><button type="button" class="btn plain" data-del>Delete this picture</button></p>':''}
+  <div class="stick"><button class="btn main wide">${p?'Save':'Add to my portfolio'}</button></div></form>`);
+  $('pf').addEventListener('submit',savePic)}
+
+/* small copy for the web, with the name across it. The original file never leaves this device. */
+let raw=null;
+async function prepare(){if(!raw)return;const k=Math.min(1,1400/Math.max(raw.width,raw.height)),c=document.createElement('canvas');c.width=Math.round(raw.width*k);c.height=Math.round(raw.height*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(raw,0,0,c.width,c.height);
+  if($('wm').checked){const s=Math.max(c.width,c.height)/26,gap=s*8;x.font=`800 ${s}px Nunito,sans-serif`;x.textAlign='center';x.lineWidth=s/14;x.translate(c.width/2,c.height/2);x.rotate(-.5);
+    for(let r=-6;r<=6;r++)for(let q=-6;q<=6;q++){const X=q*gap+(r%2?gap/2:0),Y=r*gap*.62;x.strokeStyle='rgba(0,0,0,.10)';x.strokeText('MEWZU',X,Y);x.fillStyle='rgba(255,255,255,.34)';x.fillText('MEWZU',X,Y)}}
+  blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));const b=$('big');if(!b)return;b.src=c.toDataURL('image/jpeg',.8);b.hidden=false;$('upT').textContent='Choose another picture'}
+function read(file){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(u);raw=im;prepare()};im.onerror=()=>{URL.revokeObjectURL(u);toast('This picture could not be read. Save it as JPG or PNG first.',true)};im.src=u}
+async function savePic(e){e.preventDefault();const F=e.target.elements,p=cur,w=p.k?{id:p.k,show:F.show.checked}:{};
+  if(F.t){w.t=F.t.value.trim();w.c=F.c.value;if(!w.t)return toast('Please give the picture a name',true)}
+  if(!p.k&&!blob)return toast('Please choose a picture',true);
+  const file=blob;busy(true,p.k?'Saving…':'Uploading…');
+  try{if(!p.k)w.img=(await send('adminSiteUpload',[w.t+'.jpg',await b64(file)])).img;await change(w);toast(p.k?'Saved':'Added to your portfolio')}
+  catch(er){toast(er.message,true);busy(false)}}
+/* portfolio changes are saved at once and leave unsaved prices above alone */
+async function change(w){const d=await send('adminSiteWork',[w]);W.works=d.works;W.hide=d.hide;W.hero=d.hero;keep('adminSite',Object.assign({},kept('adminSite'),{works:d.works,hide:d.hide,hero:d.hero}));
+  hero=hero.map((k,i)=>pic(k)&&!W.hide.includes(k)?k:HERO0[i]);drawHero();drawPics();closeSheet(true)}
+
+function use(d){if(dirty)return;W=d;hero=d.hero&&d.hero.length===3?d.hero.slice():HERO0.slice();keep('adminSite',d);
+  const go=()=>render();if(OWN.length)return go();fetch('assets/works.json').then(r=>r.json()).then(l=>{OWN=l;go()}).catch(()=>{go();toast('The built-in pictures did not load',true)})}
+const load=quiet=>fetchPage('adminSite',use,quiet);
+sheetDirty=()=>false;onSheetClose=()=>{cur=null;raw=blob=null;$('sheet').innerHTML=''};
+addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
+
+if(start(load)){
+  drawMenu('website');
+  $('reload').addEventListener('click',async()=>{if(dirty&&!await ask('Leave without saving?','Your changes on this page will be lost.','Leave','Keep editing'))return;mark(false);load()});
+  $('list').addEventListener('submit',e=>{if(e.target.id==='wf')save(e)});
+  $('list').addEventListener('input',e=>{if(e.target.closest('#wf'))mark(true)});
+  $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.id==='add')edit();else if('hero' in b.dataset)choose(+b.dataset.hero);else if('pic' in b.dataset)edit(pic(b.dataset.pic))});
+  $('sheet').addEventListener('change',e=>{if(e.target.id==='file'&&e.target.files[0])read(e.target.files[0]);if(e.target.id==='wm')prepare()});
+  $('sheet').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+    if('use' in b.dataset){hero[pickAt]=b.dataset.use;drawHero();mark(true);closeSheet(true)}
+    else if('del' in b.dataset){const p=cur;if(!await ask('Delete this picture?','It disappears from your website. The file stays in your Google Drive.','Delete'))return;
+      busy(true);try{await change({id:p.k,del:true});toast('Deleted')}catch(er){toast(er.message,true);busy(false)}}});
+}
+}
+</script>
+</body>
+</html>
