@@ -158,7 +158,7 @@ footer .ty{display:block;font:700 26px Caveat,cursive;color:var(--ink)}
 
 <section class="band" id="info" style="padding-top:0">
   <div class="wrap info">
-    <div><h3>📦 Shipping</h3><dl id="shipInfo"><dt>Rates</dt><dd>Shown at checkout</dd></dl></div>
+    <div style="grid-column:1/-1"><h3>📦 Shipping options and terms</h3><dl id="shipInfo"><dt>Rates</dt><dd>Shown at checkout</dd></dl></div>
     <div><h3>🔍 Card condition</h3><dl id="condInfo"></dl></div>
     <div><h3>💌 How buying works</h3><ul>
       <li>Add cards to your cart and check out. No account needed.</li>
@@ -224,11 +224,14 @@ function totals(country){
   const s=D.shipping||{};let ship=0,cour=null;const opts=couriersFor(country);
   if(phys){cour=opts.find(c=>c.id===pick)||(opts.length===1?opts[0]:null);
     ship=!country||!cour?null:cour.area==='home'&&s.freeOver>0&&sub>=s.freeOver?0:+cour.price}
-  return{lines,sub,phys,ship,cour,opts,tot:sub+(ship||0)}}
+  const ins=phys&&cour&&cour.insurable&&insure&&+s.insurance>0?+s.insurance:0;
+  return{lines,sub,phys,ship,cour,opts,ins,tot:sub+(ship||0)+ins}}
+let insure=false;
 const isHome=c=>String(c||'').trim().toLowerCase()===String((D.shipping||{}).homeCountry||'').toLowerCase();
 function couriersFor(country){if(!country)return[];const s=D.shipping||{},home=isHome(country);
-  const us=/^(united states|usa|us)$/i.test(String(country).trim());
-  return(s.couriers||[]).filter(c=>c.area===(home?'home':'abroad')).map(c=>Object.assign({},c,{price:us&&+c.priceUS>0?+c.priceUS:+c.price}))}
+  return(s.couriers||[]).filter(c=>c.area===(home?'home':'abroad')).map(c=>Object.assign({},c,{price:priceFor(c,country)})).filter(c=>c.price>0||c.area==='home')}
+const isUS=c=>/^(united states|usa|us)$/i.test(String(c||'').trim()),isUK=c=>/^(united kingdom|uk|great britain|england|scotland|wales|northern ireland)$/i.test(String(c||'').trim());
+function priceFor(c,country){const own=isUS(country)?+c.priceUS:isUK(country)?+c.priceUK:0;return own>0?own:+c.price||0}
 let pick=localStorage.getItem('mewzu-shop-courier')||'';
 function openCart(){done=null;drawCart();if(!$('cart').open)$('cart').showModal()}
 function keepForm(){if(!$('co'))return;const b=JSON.parse(localStorage.getItem(FK)||'{}');
@@ -263,7 +266,7 @@ function drawCart(){
     <div class="f"><label for="fPhone">Phone <small>(for the courier)</small></label><input type="tel" id="fPhone" autocomplete="tel" value="${esc(buyer.phone||'')}"></div></div>
     </fieldset>`:''}
     <div class="f"><label for="fNote">Note <small>(optional)</small></label><textarea id="fNote" placeholder="Anything I should know?">${esc(buyer.note||'')}</textarea></div>
-    <label class="toggle"><input type="checkbox" id="fAgree"><span>I'll pay within ${D.holdDays||3} days. ${t.lines.some(x=>x.c.type==='Digital')?'Digital cards are for personal use and can\'t be refunded.':'I\'ve checked my address.'}</span></label>
+    <label class="toggle"><input type="checkbox" id="fAgree"><span>I'll pay within ${D.holdDays||3} days. ${t.lines.some(x=>x.c.type==='Digital')?'Digital cards are for personal use and can\'t be refunded. ':''}${t.phys?'I\'ve checked my address and read the shipping terms for my option.':''}</span></label>
     <p class="err" id="coErr" role="alert"></p>
     <button class="btn rose" style="width:100%" id="coBtn"${D.open?'':' disabled'}>${D.open?'Place order':'Checkout is closed right now'}</button>
     <p class="note" style="text-align:center;margin-top:10px">No payment yet: you get an email with the total and the PayPal / Ko-fi buttons.</p>
@@ -271,11 +274,15 @@ function drawCart(){
   drawTot()}
 function country(){const s=$('fCountry');if(!s)return'';return s.value==='Other'?$('fCountry2').value.trim():s.value}
 function drawCour(){const box=$('cour');if(!box)return;const t=totals(country());
-  box.innerHTML=t.opts.length?`<label>Shipping</label>${t.opts.map(c=>`<label class="toggle" style="margin:2px 0"><input type="radio" name="cour" value="${esc(c.id)}"${t.cour&&t.cour.id===c.id?' checked':''}><span><b>${esc(c.name)}</b> · ${money(c.price)}<small style="display:block">${esc(c.days)}</small></span></label>`).join('')}${isHome(country())?'':'<small>Import duty or VAT from your country is not included and is paid on arrival.</small>'}`
+  const s=D.shipping||{};
+  box.innerHTML=t.opts.length?`<label>Shipping</label>${t.opts.map(c=>`<label class="toggle opt" style="margin:2px 0"><input type="radio" name="cour" value="${esc(c.id)}"${t.cour&&t.cour.id===c.id?' checked':''}><span><b>${esc(c.name)}</b> · ${money(c.price)}<small style="display:block">${esc(c.days)}</small>${c.terms?`<small style="display:block">${esc(c.terms)}</small>`:''}</span></label>`).join('')}
+    ${t.cour&&t.cour.insurable&&+s.insurance>0?`<label class="toggle" style="margin:8px 0 2px"><input type="checkbox" id="fIns"${insure?' checked':''}><span>Add shipping insurance (+${money(+s.insurance)}) <small style="display:block">Optional. Insurance through the courier agent against loss or damage in transit.</small></span></label>`:''}
+    ${isHome(country())?'':`<small>${esc(s.terms||'')}</small>`}`
     :country()?`<p class="err" style="margin:0">Physical cards can't ship to ${esc(country())} yet. Digital cards are available everywhere.</p>`:''}
 function drawTot(){drawCour();const t=totals(country()),s=D.shipping||{};
   $('tot').innerHTML=`<div><span>Cards</span><b>${money(t.sub)}</b></div>${t.phys?`<div><span>Shipping${t.ship===0?'':country()?' to '+esc(country()):''}</span><b>${t.ship===0?'Free':t.ship==null?(country()?'Choose below':'Pick a country'):money(t.ship)}</b></div>`:''}
   ${t.phys&&s.freeOver>0&&t.sub<s.freeOver?`<div class="note"><span>Free shipping from ${money(s.freeOver)} in cards</span></div>`:''}
+  ${t.ins?`<div><span>Insurance</span><b>${money(t.ins)}</b></div>`:''}
   <div class="big"><span>Total</span><span>${money(t.tot)}</span></div>`}
 
 function checkout(e){e.preventDefault();const err=$('coErr');err.textContent='';
@@ -290,7 +297,7 @@ function checkout(e){e.preventDefault();const err=$('coErr');err.textContent='';
   if(!$('fAgree').checked)return err.textContent='Please tick the box to confirm.';
   keepForm();
   const btn=$('coBtn');btn.disabled=true;btn.innerHTML='<span class="spin"></span> Placing your order…';
-  api('shopCheckout',[{items:cart,name:b.name,email:b.email,phone:b.phone,note:v('fNote'),courier:t.cour?t.cour.id:'',address:{line1:b.line1,line2:b.line2,city:b.city,region:b.region,postal:b.postal,country:b.country}}])
+  api('shopCheckout',[{items:cart,name:b.name,email:b.email,phone:b.phone,note:v('fNote'),courier:t.cour?t.cour.id:'',insure:!!t.ins,address:{line1:b.line1,line2:b.line2,city:b.city,region:b.region,postal:b.postal,country:b.country}}])
     .then(r=>{done=r;cart=[];saveCart();const k=JSON.parse(localStorage.getItem(FK)||'{}');delete k.note;localStorage.setItem(FK,JSON.stringify(k));showDone(r);load(true)})
     .catch(er=>{err.textContent=er.message;btn.disabled=false;btn.textContent='Place order';load(true)})}
 function showDone(r){
@@ -303,7 +310,8 @@ function showDone(r){
 
 function info(){const s=D.shipping||{};
   const cs=s.couriers||[],hm=cs.filter(c=>c.area==='home'),ab=cs.filter(c=>c.area==='abroad');
-  $('shipInfo').innerHTML=`${hm.map(c=>`<dt>${esc(s.homeCountry||'Indonesia')}</dt><dd>${esc(c.name)}: ${money(+c.price)}, ${esc(c.days)}</dd>`).join('')}${ab.length?ab.map(c=>`<dt>Abroad</dt><dd>${esc(c.name)}: ${+c.priceUS>0&&+c.priceUS!==+c.price?money(+c.priceUS)+' to the US, '+money(+c.price)+' elsewhere':money(+c.price)}, ${esc(c.days)}</dd>`).join('')+'<dt>Customs</dt><dd>Import duty or VAT is paid by you on arrival</dd>':`<dt>Abroad</dt><dd>Physical cards ship inside ${esc(s.homeCountry||'Indonesia')} only for now; digital cards are available everywhere</dd>`}${s.freeOver>0?`<dt>Free</dt><dd>Inside ${esc(s.homeCountry||'Indonesia')} when your cards add up to ${money(s.freeOver)}</dd>`:''}<dt>Ships in</dt><dd>${esc(s.shipDays||'')} after payment, with tracking</dd><dt>Digital</dt><dd>No shipping: download link by email</dd>`;
+  const pr=c=>{const a=[];if(+c.priceUS>0)a.push(money(+c.priceUS)+' US');if(+c.priceUK>0)a.push(money(+c.priceUK)+' UK');if(+c.price>0)a.push(money(+c.price)+(a.length?' elsewhere':''));return a.join(' · ')};
+  $('shipInfo').innerHTML=`${hm.map(c=>`<dt>${esc(s.homeCountry||'Indonesia')}</dt><dd><b>${esc(c.name)}</b>: ${money(+c.price)}, ${esc(c.days)}. ${esc(c.terms||'')}</dd>`).join('')}${ab.length?ab.map(c=>`<dt>Abroad</dt><dd><b>${esc(c.name)}</b>: ${pr(c)}${+c.price>0?'':' only'}. ${esc(c.days)}. ${esc(c.terms||'')}</dd>`).join('')+(+s.insurance>0?`<dt>Insurance</dt><dd>Optional, +${money(+s.insurance)} on door-to-door options</dd>`:'')+`<dt>Terms</dt><dd>${esc(s.terms||'')}</dd>`:`<dt>Abroad</dt><dd>Physical cards ship inside ${esc(s.homeCountry||'Indonesia')} only for now; digital cards are available everywhere</dd>`}${s.freeOver>0?`<dt>Free</dt><dd>Inside ${esc(s.homeCountry||'Indonesia')} when your cards add up to ${money(s.freeOver)}</dd>`:''}<dt>Ships in</dt><dd>${esc(s.shipDays||'')} after payment, with tracking</dd><dt>Digital</dt><dd>No shipping: download link by email</dd>`;
   $('condInfo').innerHTML=Object.keys(COND).map(k=>`<dt>${k}</dt><dd>${COND[k]}</dd>`).join('');
   $('holdLi').textContent=`Your cards are held for ${D.holdDays||3} days while you pay; unpaid orders are cancelled after that.`;
   $('closed').hidden=!!D.open}
@@ -320,7 +328,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t
   else if(t.dataset.q){const i=cart.find(x=>x.id===t.dataset.q);if(i){i.qty+=+t.dataset.d;if(i.qty<1)cart=cart.filter(x=>x!==i);saveCart();drawCart();render()}}
   else if(t.dataset.rm){cart=cart.filter(x=>x.id!==t.dataset.rm);saveCart();drawCart();render()}});
 $('cartIn').addEventListener('change',e=>{if(e.target.id==='fCountry'){$('c2').hidden=e.target.value!=='Other';drawTot()}
-  else if(e.target.name==='cour'){pick=e.target.value;localStorage.setItem('mewzu-shop-courier',pick);drawTot()}});
+  else if(e.target.name==='cour'){pick=e.target.value;localStorage.setItem('mewzu-shop-courier',pick);drawTot()}
+  else if(e.target.id==='fIns'){insure=e.target.checked;drawTot()}});
 $('cartIn').addEventListener('input',e=>{if(e.target.id==='fCountry2')drawTot()});
 $('cartIn').addEventListener('submit',checkout);
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
