@@ -479,8 +479,10 @@ nav a.xm-l{color:#b8322f;font-weight:800}
 
 .shipbox{border:2px dashed var(--ink);border-radius:16px;padding:14px 16px 4px;margin:4px 0 18px;background:var(--blush)}
 .shipbox h4{margin:0 0 10px;font:800 18px var(--f-hand)}
-.shipopts{display:grid;gap:8px}.ship{display:flex;gap:10px;align-items:flex-start;background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer}
-.ship input{margin-top:4px;width:18px;height:18px;flex:none}.ship span{display:flex;flex-direction:column;gap:2px}.ship small{color:var(--soft);font-size:13px}.ship small.terms{font-style:italic}
+.shipopts{display:grid;gap:8px}.ship{display:grid;grid-template-columns:20px 1fr auto;gap:2px 10px;align-items:start;background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer}
+.ship input{margin-top:3px;width:18px;height:18px;accent-color:var(--rose)}.ship .nm{font-weight:800;line-height:1.35}.ship small{grid-column:2/-1;color:var(--soft);font-size:14px;line-height:1.35}
+.ship .tg{display:inline-block;font:800 11.5px Nunito,sans-serif;padding:2px 7px;border-radius:999px;background:#ffe3a3;margin-left:6px;vertical-align:1px;white-space:nowrap}.ship .tg.b{background:#e3eefc}.ship .tg.g{background:#dff3e6}
+.shmore summary,.shterms summary{cursor:pointer;font-weight:800;font-size:15px;color:var(--rose2);padding:10px 0}.shterms p{margin:0 0 8px;font-size:14px;color:var(--soft)}
 .ship:has(input:checked){background:var(--hi)}
 .shutb{border:2.5px solid var(--ink);border-radius:18px;background:var(--paper);padding:28px 22px;box-shadow:4px 4px 0 var(--ink)}.shutb p{margin:10px 0 18px}
 /* short order form */
@@ -900,9 +902,32 @@ const drawShip=()=>{const b=$('shipOpts');if(!b)return;
   if(SHIP.loading){b.innerHTML='<p class="note">Checking shipping to '+esc(SHIP.c)+'…</p>';return}
   if(SHIP.quote){b.innerHTML='<p class="note">I\'ll email you the shipping price for '+esc(SHIP.c)+' before you pay. '+esc(SHIP.quoteNote||'')+'</p>';return}
   if(!SHIP.list.length){b.innerHTML='<p class="note">Sorry, printed cards can\'t ship to '+esc(SHIP.c)+' yet. Untick the printed card to order digital only.</p>';return}
-  const pick=shipPick();
-  b.innerHTML=SHIP.list.map(c=>`<label class="ship"><input type="radio" name="courier" value="${esc(c.id)}"${pick&&pick.id===c.id?' checked':''}><span><b>${esc(c.name)} · ${money(c.price)}</b>${c.days?`<small>${esc(c.days)}</small>`:''}${c.note?`<small>${esc(c.note)}</small>`:''}${c.terms?`<small class="terms">${esc(c.terms)}</small>`:''}</span></label>`).join('')+
-    (pick&&pick.ins?`<label class="toggle" for="ins"><input type="checkbox" id="ins" name="ins"${S.ins?' checked':''}><span>Add shipping insurance (+${money(pick.ins)})<small>Covers loss or damage in the post.</small></span></label>`:'')};
+  const pick=shipPick(),cty=SHIP.c,k=shipRank(SHIP.list,cty),old=b.querySelector('.shmore'),kb=b.contains(document.activeElement)&&document.activeElement.name;
+  const open=!!(old&&old.open)||k.more.some(c=>pick&&c.id===pick.id);
+  const one=c=>`<label class="ship"><input type="radio" name="courier" value="${esc(c.id)}"${pick&&pick.id===c.id?' checked':''}><span class="nm">${esc(shipName(c))}${(k.tags[c.id]||[]).map(x=>`<i class="tg${x==='Fastest'?' b':x==='Best value'?' g':''}">${x}</i>`).join('')}</span><b>${money(c.price)}</b><small>${esc(shipDays(c,cty)||'Delivery time not confirmed yet')}${/tax included/i.test(shipNote(c,cty))?' · '+esc(shipNote(c,cty)):''}</small></label>`;
+  b.innerHTML=k.top.map(one).join('')+(k.more.length?`<details class="shmore"${open?' open':''}><summary>More options (${k.more.length})</summary><div class="shipopts">${k.more.map(one).join('')}</div></details>`:'')+(pick?shipInfo(pick,cty):'');
+  if(kb){const f=b.querySelector(kb==='ins'?'#ins':'[name=courier]:checked');if(f)f.focus({preventScroll:true})}};
+/* short courier list, same idea as the card shop: up to 3 labelled picks, the rest behind one tap.
+   Courier texts can hold several countries ("US 7 to 11, UK 6 to 8", "UK: ..."), so only the client's own part is shown. */
+const shipName=c=>String(c.name||'').replace(/\s*\((?:cheapest|fastest|slowest)[^)]*\)/i,'');
+const shortCty=c=>c==='United States'?'US':c==='United Kingdom'?'UK':c;
+const shipRange=(c,cty)=>{const t=String(c.days||''),m=t.match(new RegExp('\\b'+shortCty(cty).replace(/[^\w ]/g,'.')+'\\s+(\\d+)\\s*(?:to|-|–)\\s*(\\d+)'));if(m)return[+m[1],+m[2]];
+  const n=(t.replace(/\([^)]*\)/g,'').match(/\d+/g)||[]).map(Number);return n.length?[n[0],n[n.length-1]]:null};
+const shipDays=(c,cty)=>{const n=shipRange(c,cty);return!n?'':n[0]===n[1]?`About ${n[0]} business days`:/business/.test(c.days)?`${n[0]} to ${n[1]} business days`:c.days};
+const shipLabel=t=>{const m=String(t).match(/^([A-Z][A-Za-z ,]{1,40}): (.+)$/);return m&&!/duty|tax|included/i.test(m[1])?[m[1].split(/, | and /),m[2][0].toUpperCase()+m[2].slice(1)]:null};
+const shipNote=(c,cty)=>{const l=shipLabel(c.note);return!l?c.note||'':l[0].includes(shortCty(cty))||l[0].includes(cty)?l[1]:''};
+const shipTerms=(c,cty)=>{const a=String(c.terms||'').split(/(?<=\.)\s+/).filter(x=>x&&!/^US and UK only/.test(x)),me=l=>l[0].includes(shortCty(cty))||l[0].includes(cty),own=a.some(x=>{const l=shipLabel(x);return l&&me(l)});
+  return a.map(x=>{const l=shipLabel(x);return!l?x:me(l)||!own&&l[0].some(n=>/^other countries$/i.test(n))?l[1]:''}).filter(Boolean)};
+const shipRank=(list,cty)=>{const last=c=>(shipRange(c,cty)||[99,99])[1],pool=list.filter(c=>!/paper only/i.test(c.name)),base=pool.length?pool:list,top=[],tags={};
+  if(list.length===1)return{top:list,tags,more:[]};
+  const put=(f,t)=>{const c=base.filter(c=>t!=='Best value'||!tags[c.id]&&last(c)<99).sort((a,b)=>f(a)-f(b)||a.price-b.price||last(a)-last(b))[0];if(!c)return;if(!tags[c.id]){top.push(c);tags[c.id]=[]}tags[c.id].push(t)};
+  put(c=>c.price,'Cheapest');put(last,'Fastest');put(c=>c.price+3*last(c),'Best value');
+  top.sort((a,b)=>a.price-b.price);return{top,tags,more:list.filter(c=>!tags[c.id]).sort((a,b)=>a.price-b.price)}};
+const shipInfo=(c,cty)=>{const home=cty==='Indonesia',terms=shipTerms(c,cty),duty=terms.find(x=>/duty|tax|VAT/.test(x))||'',note=shipNote(c,cty);
+  return(c.ins?`<label class="toggle" for="ins"><input type="checkbox" id="ins" name="ins"${S.ins?' checked':''}><span>Add insurance (+${money(c.ins)})<small>Covers loss or damage in the post.</small></span></label>`:'')+
+    (home?'':`<p class="xn"><b>Import tax:</b> ${duty&&!/not included/.test(duty)?esc(duty):'your country may charge duty and tax on arrival, paid by you.'}</p>`)+
+    (home||c.ins&&S.ins?'':`<p class="xn"><b>${c.ins?'Without insurance':'No insurance with this courier'}:</b> it ships at your own risk.</p>`)+
+    `<details class="shterms"><summary>Full courier terms</summary><p>${esc([...terms,note&&!/tax included/i.test(note)?note+'.':''].filter(Boolean).join(' '))}</p></details>`};
 const val=n=>{const els=wiz.elements[n];if(!els)return'';
   if(els instanceof RadioNodeList||els.length>1&&els[0]&&els[0].type){const a=[...els].filter(e=>e.checked).map(e=>e.value);return els[0].type==='checkbox'?a:(a[0]||'')}
   return els.type==='checkbox'?els.checked:els.value};
@@ -995,7 +1020,7 @@ $('types').addEventListener('click',e=>{const b=e.target.closest('.type');if(!b)
   save();render()});
 wiz.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c,d=+b.dataset.d;
   S[c]=Math.min(c==='h'?10:15,Math.max(c==='h'?1:0,S[c]+d));save();render()});
-wiz.addEventListener('input',e=>{collect();save();$('err').textContent='';if(e.target.name==='courier')drawShip();render()});
+wiz.addEventListener('input',e=>{collect();save();$('err').textContent='';if(e.target.name==='courier'||e.target.name==='ins')drawShip();render()});
 
 // photos
 const addFiles=list=>{for(const f of [...list]){if(files.length>=6){$('err').textContent='Up to 6 images, please.';break}
