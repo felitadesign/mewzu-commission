@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>MEWZU orders</title>
+<title>MEWZU commissions</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="manifest" href="studio.webmanifest">
@@ -16,228 +16,151 @@
 <meta name="theme-color" content="#fbf6ee">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@650;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#fbf6ee;--paper:#fff;--ink:#221a1b;--soft:#6f5a5f;--rose:#e0607e;--rose2:#c44b69;--blush:#fde8ec;--line:#eadde0;--hi:#ffd37a;--ok:#2f8f57;--bd:2.5px solid var(--ink);--sh:3px 3px 0 var(--ink);--f-hand:'Shantell Sans',system-ui,sans-serif}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-h1,h2,h3{font-family:var(--f-hand);margin:0;line-height:1.1}
-button,input,select,textarea{font:inherit;color:inherit}
-header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);padding:calc(10px + env(safe-area-inset-top)) 16px 8px;border-bottom:1px solid var(--line)}
-.top{display:flex;align-items:center;gap:10px}
-.top img{height:34px}
-.top h1{font-size:22px;flex:1}
-.ib{border:0;background:none;font-size:22px;width:44px;height:44px;border-radius:12px;cursor:pointer}
-.slots{font-size:13.5px;color:var(--soft);margin:2px 0 8px}
-.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;min-height:38px;padding:6px 14px;border-radius:999px;border:2px solid var(--ink);background:var(--paper);font-weight:700;font-size:14px;cursor:pointer}
-.tabs button[aria-pressed=true]{background:var(--hi)}
-.tabs b{display:inline-block;min-width:20px;margin-left:4px;padding:0 6px;border-radius:999px;background:var(--blush);font-size:12px}
-main{padding:14px 16px;max-width:640px;margin:0 auto}
-.card{display:block;width:100%;text-align:left;background:var(--paper);border:var(--bd);border-radius:16px;box-shadow:var(--sh);padding:12px 14px;margin:0 0 12px;cursor:pointer}
-.card .r1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.card .id{font:800 15px var(--f-hand)}
-.card .pos{font-size:13px;font-weight:800;color:var(--rose2)}
-.card .nm{font-weight:800;font-size:17px;margin:2px 0}
-.card .sub{font-size:14px;color:var(--soft)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip{font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--blush)}
-.chip.paid{background:#dff3e6;color:#1f6b3f}.chip.unpaid{background:#ffe0e0;color:#a12d2d}.chip.rush{background:var(--hi)}
-.chip.st{background:var(--ink);color:var(--bg)}
-.empty{color:var(--soft);text-align:center;padding:40px 10px}
-.fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:20;min-height:54px;padding:0 22px;border-radius:18px;border:var(--bd);box-shadow:var(--sh);background:var(--rose);color:#fff;font-weight:800;font-size:16px;cursor:pointer}
-dialog{border:0;padding:0;width:100%;max-width:640px;max-height:92vh;margin:auto auto 0;border-radius:22px 22px 0 0;background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:rgba(25,15,18,.55)}
-.sheet{padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
-.sh-h{display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:6px}
-.sh-h h2{font-size:24px}
-.meta{font-size:14px;color:var(--soft);margin:0 0 12px}
-.meta a{color:var(--rose2)}
-.sec{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:12px;margin:0 0 12px}
-.sec h3{font-size:16px;margin-bottom:8px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:8px 14px;border-radius:14px;border:var(--bd);box-shadow:var(--sh);background:var(--paper);font-weight:800;font-size:15px;cursor:pointer;text-decoration:none;color:var(--ink);text-align:center}
-.btn.rose{background:var(--rose);color:#fff}.btn.ok{background:#dff3e6}
-.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
-.btn[disabled]{opacity:.5}
-.st-opts{display:flex;flex-wrap:wrap;gap:6px}
-.st-opts button{min-height:40px;padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:14px;cursor:pointer}
-.st-opts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.up{position:relative;overflow:hidden}
-.up input{position:absolute;inset:0;opacity:0;cursor:pointer}
-pre{white-space:pre-wrap;font:14px/1.5 Nunito,sans-serif;margin:0;color:var(--soft);max-height:220px;overflow:auto}
-label.f{display:block;font-weight:700;font-size:14px;margin:0 0 10px}
-label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:4px;min-height:46px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--paper);font-weight:400}
-textarea{min-height:80px;resize:vertical}
-.toast{position:fixed;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:50;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;font-weight:700;transform:translateY(20px);opacity:0;pointer-events:none;transition:transform .25s,opacity .25s;max-width:600px;margin:0 auto}
-.toast.on{transform:none;opacity:1}.toast.err{background:#a12d2d;color:#fff}
-.lock{max-width:420px;margin:12vh auto;padding:0 20px;text-align:center}
-.lock img{height:70px;margin:0 auto 14px;display:block}
-.hint{font-size:13px;color:var(--soft);margin:6px 0 0}
-.spin{display:inline-block;width:16px;height:16px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite}
-@keyframes s{to{transform:rotate(360deg)}}
-</style>
+<link rel="stylesheet" href="studio.css?v=1">
 </head>
 <body>
-
-<div class="lock" id="lock" hidden>
-  <img src="assets/logo-full.png" alt="MEWZU">
-  <h1>Order manager</h1>
-  <p class="meta">Open the private link from the email "your private order manager link". It logs you in on this phone.</p>
-</div>
-
-<div class="lock" id="pinBox" hidden>
-  <img src="assets/logo-full.png" alt="MEWZU">
-  <h1 id="pinTitle">Enter your PIN</h1>
-  <p class="meta" id="pinNote">Only you know this PIN.</p>
-  <form id="pinForm"><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" pattern="[0-9]*" maxlength="8" aria-label="PIN" style="width:100%;min-height:56px;font-size:28px;text-align:center;letter-spacing:.4em;border:2.5px solid var(--ink);border-radius:14px;background:var(--paper)">
-  <input id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" aria-label="Repeat PIN" placeholder="repeat PIN" hidden style="width:100%;min-height:56px;font-size:28px;text-align:center;letter-spacing:.4em;border:2.5px solid var(--ink);border-radius:14px;background:var(--paper);margin-top:10px">
-  <button class="btn rose" style="width:100%;margin-top:14px">Unlock</button></form>
-  <p class="meta" id="pinErr" style="color:#a12d2d;margin-top:10px"></p>
-</div>
-
-<div id="app" hidden>
-<header>
-  <div class="top"><img src="assets/logo-full.png" alt=""><h1>Orders</h1><a class="ib" href="studio-mz7q4x-shop.html" aria-label="Card shop" title="Card shop" style="display:grid;place-items:center;text-decoration:none">🛍</a><button class="ib" id="reload" aria-label="Refresh">↻</button></div>
-  <p class="slots" id="slots"></p>
-  <div class="tabs" id="tabs" role="tablist"></div>
-</header>
-<main id="list"><p class="empty"><span class="spin"></span></p></main>
-<button class="fab" id="add">+ Add order</button>
-</div>
-
-<dialog id="dlg"><div class="sheet" id="sheet"></div></dialog>
-<div class="toast" id="toast" role="status"></div>
-
+<script src="studio.js?v=1"></script>
 <script>
 {
-const API_URL="https://script.google.com/macros/s/AKfycbxvuD3KWeF_6x0Mrqy7A8OEIN1Z-yZS0SNwzoZvgJBRwjX1qw-B-BXqeBV7dZf55k0w/exec";
-const $=id=>document.getElementById(id);
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const safeUrl=u=>/^https:\/\/(drive|docs)\.google\.com\//.test(String(u))?u:'';
-const KK='mewzu-admin-key',PK='mewzu-admin-pin';
-const m=location.hash.match(/k=([\w-]+)/);
-if(m){localStorage.setItem(KK,m[1]);history.replaceState(null,'',location.pathname)}
-const KEY=localStorage.getItem(KK);
-let D={orders:[],statuses:[],payments:[]},tab='active',cur=null;
-
-let PIN=localStorage.getItem(PK)||'';
-const api=(action,args)=>fetch(API_URL,{method:'POST',body:JSON.stringify({action,args:[KEY+'|'+PIN,...args]})})
-  .then(r=>r.text()).then(t=>{let j;try{j=JSON.parse(t)}catch(e){throw new Error('The order system is updating. Try again in a minute.')}
-  if(!j.ok)throw new Error(j.error||'Something went wrong');return j.data});
-let tt;const toast=(msg,err)=>{const t=$('toast');t.textContent=msg;t.className='toast on'+(err?' err':'');clearTimeout(tt);tt=setTimeout(()=>t.className='toast',err?5000:3000)};
-
-const DONE=['Done','Delivered','Cancelled','Tip / donation'];
-const TABS=[
-  ['active','In progress',o=>!DONE.includes(o.status)&&!['New','Waiting for payment'].includes(o.status)],
-  ['pay','Waiting to pay',o=>['New','Waiting for payment'].includes(o.status)||(!DONE.includes(o.status)&&o.payment!=='Paid'&&o.status!=='Paid')],
-  ['all','All open',o=>!DONE.includes(o.status)],
-  ['done','Finished',o=>DONE.includes(o.status)],
-];
-const NEXT={'New':['Paid','Mark as paid'],'Waiting for payment':['Paid','Mark as paid'],'Paid':['Sketching','Start sketching'],'Sketch sent':['Coloring','Sketch approved, start coloring'],'Coloring':['Delivered','Mark delivered']};
+let D={orders:[],statuses:[],payments:[]},view='todo',q='',cur=null,staged=null;
 const EMAILS=['Paid','Sketching','Sketch sent','Delivered'];
+const safeUrl=u=>/^https:\/\/(drive|docs)\.google\.com\//.test(String(u))?u:'';
+const get=id=>D.orders.find(o=>o.id===id);
 
-function chips(o){return `<div class="chips"><span class="chip st">${esc(o.status||'No status')}</span><span class="chip ${o.payment==='Paid'?'paid':'unpaid'}">${esc(o.payment||'Payment ?')}</span>${o.rush?'<span class="chip rush">Rush</span>':''}${o.price!==''&&o.price!=null?`<span class="chip">$${esc(o.price)}</span>`:''}</div>`}
+$('head').innerHTML=`<div class="top"><h1>Commissions</h1><button type="button" class="ib" id="reload" aria-label="Refresh">${icon('refresh')}</button></div>
+<p class="sum" id="sum"></p>
+<div class="find"><label class="search">${icon('search')}<input id="q" type="search" placeholder="Name or number" aria-label="Search commissions" autocomplete="off"></label>
+<div class="seg" id="views"><button type="button" data-view="todo">Open</button><button type="button" data-view="done">Finished</button></div></div>`;
+$('app').insertAdjacentHTML('beforeend',`<button type="button" class="btn main fab" id="add">${icon('plus')}Add order</button>`);
+
+function row(o){const t=turn(o,D.slots),quiet=t.who!=='me';
+  return `<button type="button" class="row${quiet?' quiet':''}${o.id===cur?' sel':''}" data-id="${esc(o.id)}">
+  <div class="r1"><span class="nm">${esc(o.client||'(no name)')}</span>${t.who==='me'?dueTag(t.due):o.status==='Cancelled'?'<span class="tag gray">Cancelled</span>':''}</div>
+  <div class="sub">${esc(o.commission)} · ${esc(o.id)}${o.price!==''&&o.price!=null?` · ${money(o.price)}`:''}${o.position?` · #${o.position} in line`:''}</div>
+  <div class="do">${icon(t.who==='me'?'pen':t.who==='done'?'check':'wait')}<span>${esc(t.text)}</span></div>
+  ${o.rush||wantsChanges(o)||(t.who!=='done'&&!UNPAID.includes(o.status)&&o.payment!=='Paid')?`<div class="tags" style="margin-top:8px">${o.rush?'<span class="tag hi">Rush</span>':''}${wantsChanges(o)?'<span class="tag">Client asked for changes</span>':''}${t.who!=='done'&&!UNPAID.includes(o.status)&&o.payment!=='Paid'?`<span class="tag bad">${esc(o.payment||'Payment not set')}</span>`:''}</div>`:''}</button>`}
+const group=(title,note,list)=>list.length?`<div class="group"><h2>${title}</h2><span>${note||list.length}</span></div><div class="rows">${list.map(row).join('')}</div>`:'';
 function render(){
-  const tb=TABS.map(([k,l,f])=>`<button type="button" data-tab="${k}" aria-pressed="${k===tab}">${l}<b>${D.orders.filter(f).length}</b></button>`).join('');
-  $('tabs').innerHTML=tb;
-  const f=TABS.find(t=>t[0]===tab)[2];
-  let list=D.orders.filter(f);
-  list.sort(tab==='done'?(a,b)=>b.id.localeCompare(a.id):(a,b)=>(a.position||999)-(b.position||999)||a.id.localeCompare(b.id));
-  $('list').innerHTML=list.length?list.map(o=>`<button type="button" class="card" data-id="${esc(o.id)}"><div class="r1"><span class="id">${esc(o.id)}</span>${o.position?`<span class="pos">#${o.position} in line</span>`:''}</div><div class="nm">${esc(o.client||'(no name)')}${o.status==='Sketching'&&/Changes asked[^\n]*$/.test(o.feedback||'')?' <span class="chip" style="background:var(--rose);color:#fff">💬 changes asked</span>':''}</div><div class="sub">${esc(o.commission)}${o.finalDue?` · final due ${esc(o.finalDue)}`:''}</div>${chips(o)}</button>`).join(''):'<p class="empty">Nothing here right now ✨</p>';
-  const s=D.slots;$('slots').textContent=s?(s.left>0?`${s.slots-s.left} of ${s.slots} spots taken for ${s.month}`:`${s.month} is full · new orders go to ${s.openMonth}`):'';
+  const all=D.orders.map(o=>({o,t:turn(o,D.slots)}));
+  const pick=w=>all.filter(x=>x.t.who===w);
+  const far=x=>{const d=dayDiff(x.t.due);return d==null?999:d};
+  const line=(a,b)=>(a.o.position||999)-(b.o.position||999)||a.o.id.localeCompare(b.o.id);
+  const me=pick('me').sort((a,b)=>far(a)-far(b)||line(a,b)),cl=pick('client').sort(line),later=pick('later').sort(line);
+  const done=pick('done').sort((a,b)=>b.o.id.localeCompare(a.o.id,undefined,{numeric:true})),lates=me.filter(x=>far(x)<0).length,s=D.slots;
+  $('sum').innerHTML=(me.length?`<b>${plural(me.length,'thing')} to do</b>`:'<b>Nothing to do right now</b>')+(lates?` · <b class="late">${lates} late</b>`:'')+
+    (s?` · ${s.left>0?`${s.left} of ${s.slots} spots free in ${esc(String(s.month).split(' ')[0])}`:`${esc(s.month)} is full, new orders go to ${esc(s.openMonth)}`}`:'');
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',!q&&b.dataset.view===view));
+  const os=l=>l.map(x=>x.o);let h;
+  if(q){const w=q.toLowerCase(),hit=all.filter(({o})=>[o.id,o.client,o.email,o.contact,o.commission,o.notes].join(' ').toLowerCase().includes(w));
+    h=group('Search results','',os(hit))||`<p class="empty"><b>No match for "${esc(q)}"</b>Try a name, email, username or order number.</p>`}
+  else if(view==='done')h=group('Finished','',os(done))||'<p class="empty"><b>No finished orders yet</b></p>';
+  else h=group('Your turn','',os(me))+group('Waiting for the client','',os(cl))+group('Booked for later','',os(later))||'<p class="empty"><b>All clear</b>New orders show up here by themselves.</p>';
+  $('list').innerHTML=h;drawMenu('commissions');
 }
-function load(quiet){if(!quiet)$('list').innerHTML='<p class="empty"><span class="spin"></span></p>';
-  return api('adminList',[]).then(d=>{D=d;$('pinBox').hidden=true;$('app').hidden=false;render();if(cur)openOrder(cur,true)}).catch(e=>{
-    if(e.message==='SET_PIN')return askPin(true);
-    if(e.message==='NEED_PIN')return askPin(false,'');
-    if(/PIN/.test(e.message)){localStorage.removeItem(PK);PIN='';return askPin(false,e.message)}
-    $('list').innerHTML=`<p class="empty">${esc(e.message)}</p>`;if(/not valid/.test(e.message)){localStorage.removeItem(KK);localStorage.removeItem(PK)}})}
-let setting=false;
-function askPin(isNew,err){setting=isNew;$('app').hidden=true;$('pinBox').hidden=false;$('pin2').hidden=!isNew;
-  $('pinTitle').textContent=isNew?'Choose your PIN':'Enter your PIN';
-  $('pinNote').textContent=isNew?'Pick 6 to 8 digits that only you know. You will need it on any new phone or browser.':'Only you know this PIN.';
-  $('pinErr').textContent=err||'';$('pin').value='';$('pin2').value='';$('pin').focus()}
-$('pinForm').addEventListener('submit',e=>{e.preventDefault();const a=$('pin').value.trim(),b=$('pin2').value.trim();$('pinErr').textContent='';
-  if(!/^\d{6,8}$/.test(a))return $('pinErr').textContent='Use 6 to 8 digits.';
-  if(setting&&a!==b)return $('pinErr').textContent='The two PINs are different.';
-  const go=()=>{PIN=a;localStorage.setItem(PK,a);load()};
-  if(setting)api('adminSetPin',[a]).then(go).catch(er=>$('pinErr').textContent=er.message);else go()});
+const load=quiet=>fetchPage('adminList',d=>{D=d;render();if(cur&&!staged&&get(cur))openOrder(cur,true)},quiet).then(d=>{if(d)warm('adminShop','commissions')});
 
-function openOrder(id,keep){const o=D.orders.find(x=>x.id===id);if(!o)return;cur=id;
-  const nx=NEXT[o.status];
-  const fold=safeUrl(o.folder),sk=safeUrl(o.sketchLink),fi=safeUrl(o.finalLink),refs=safeUrl(o.refs);
-  $('sheet').innerHTML=`<div class="sh-h"><div><h2>${esc(o.client||o.id)}</h2></div><button class="ib" data-close aria-label="Close">✕</button></div>
-  <p class="meta"><b>${esc(o.id)}</b> · ${esc(o.commission)}${o.position?` · #${o.position} in line`:''}${o.month?` · ${esc(o.month)}`:''}<br>
-  ${o.email?`<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`:'No email'}${o.contact?` · ${esc(o.contact)}`:''}<br>
-  ${o.received?`Received ${esc(o.received)}`:''}${o.sketchDue?` · sketch due ${esc(o.sketchDue)}`:''}${o.finalDue?` · final due ${esc(o.finalDue)}`:''}</p>
-  ${chips(o)}<div style="height:12px"></div>
-  ${nx?`<button class="btn rose" style="width:100%;margin-bottom:12px" data-set-status="${nx[0]}">${nx[1]}${EMAILS.includes(nx[0])?' · emails client':''}</button>`:''}
-  <div class="sec"><h3>Send files to the client</h3><div class="grid2">
-    <label class="btn up">📤 Upload sketch<input type="file" accept="image/*" multiple data-up="Sketch"></label>
-    <label class="btn up">🎁 Upload final<input type="file" accept="image/*,.png,.jpg,.jpeg,.zip,.pdf" multiple data-up="Final"></label></div>
-    <p class="hint">Sketch upload: status becomes "Sketch sent" and the client gets a View sketch email. Final upload: "Delivered" plus a download link.</p>
-    <div class="grid2" style="margin-top:10px">${fold?`<a class="btn" href="${esc(fold)}" target="_blank" rel="noopener">📁 Drive folder</a>`:''}${refs?`<a class="btn" href="${esc(refs)}" target="_blank" rel="noopener">🖼 References</a>`:''}${sk?`<a class="btn" href="${esc(sk)}" target="_blank" rel="noopener">Sketch link</a>`:''}${fi?`<a class="btn" href="${esc(fi)}" target="_blank" rel="noopener">Final link</a>`:''}</div></div>
-  <div class="sec"><h3>Status</h3><div class="st-opts">${D.statuses.map(s=>`<button type="button" data-set-status="${esc(s)}" aria-pressed="${s===o.status}">${esc(s)}</button>`).join('')}</div>
-    <p class="hint">Paid, Sketching, Sketch sent and Delivered email the client. Other statuses don't.</p></div>
-  <div class="sec"><h3>Payment</h3><div class="st-opts">${D.payments.map(s=>`<button type="button" data-set-pay="${esc(s)}" aria-pressed="${s===o.payment}">${esc(s)}</button>`).join('')}</div></div>
-  ${o.feedback?`<div class="sec" style="border-color:var(--rose)"><h3>💬 Client feedback on the sketch</h3><pre style="color:var(--ink)">${esc(o.feedback)}</pre></div>`:''}
-  <div class="sec"><h3>Order details</h3><pre>${esc(o.details||'No details')}</pre></div>
-  <div class="sec"><h3>My notes</h3><textarea id="notes" placeholder="Only you see this">${esc(o.notes)}</textarea><button class="btn" style="width:100%;margin-top:8px" data-save-notes>Save notes</button></div>`;
-  if(!keep||!$('dlg').open)$('dlg').showModal();
-}
+/* ---- one order */
+function steps(o){const sk=!!o.sketchDue||o.status==='Sketch sent'||o.sketchLink;
+  const list=sk?[['Paid','Paid'],['Sketching','Sketch'],['Sketch sent','Approval'],['Coloring','Coloring'],['Delivered','Delivered']]:[['Paid','Paid'],['Sketching','Drawing'],['Delivered','Delivered']];
+  if(['Cancelled','Tip / donation'].includes(o.status))return '';
+  let at=list.findIndex(s=>s[0]===(o.status==='Done'?'Delivered':!sk&&o.status==='Coloring'?'Sketching':o.status));
+  return `<ol class="track">${list.map(([k,l],i)=>`<li class="${i<at||at===list.length-1?'ok':i===at?'now':''}"${i===at?' aria-current="step"':''}>${l}</li>`).join('')}</ol>`}
+const upBtn=(kind,text,cls)=>`<label class="btn up ${cls}">${icon('up')}${text}<input type="file" accept="${kind==='Sketch'?'image/*':'image/*,.zip,.pdf'}" multiple data-up="${kind}" aria-label="${text}"></label>`;
+function nextBox(o){const t=turn(o,D.slots),who=first(o.client),has=!!o.email;
+  if(staged){const n=staged.files.length;return `<div class="sec next"><div class="r1"><h3>Send ${staged.kind==='Sketch'?(n>1?'these sketches':'this sketch'):'the final art'}?</h3></div>
+    <div class="thumbs">${staged.files.map((f,i)=>staged.urls[i]?`<img src="${staged.urls[i]}" alt="${esc(f.name)}">`:`<span>${esc(f.name)}</span>`).join('')}</div>
+    <button type="button" class="btn main wide" data-send>Send ${plural(n,'file')} to ${esc(who)}</button><button type="button" class="btn wide" data-unstage>Choose again</button>${mailLine(has,who)}</div>`}
+  if(t.who==='done')return '';
+  const st=(s,text)=>`<button type="button" class="btn main wide" data-set-status="${s}">${text}</button>`;let b,mail;
+  if(UNPAID.includes(o.status)){b=st('Paid','Mark as paid');mail=true}
+  else if(o.status==='Paid'){b=st('Sketching',t.text);mail=true}
+  else if(o.status==='Sketch sent'){b=st('Coloring',`${esc(who)} approved, start coloring`)+upBtn('Sketch','Send a new sketch','wide');mail=false}
+  else if(o.status==='Sketching'&&o.sketchDue){b=upBtn('Sketch',wantsChanges(o)?'Choose the new sketch':'Choose the sketch','main wide');mail=true}
+  else{b=upBtn('Final','Choose the final files','main wide');mail=true}
+  return `<div class="sec next"><div class="r1"><h3>${esc(t.text)}</h3>${t.who==='me'?dueTag(t.due):''}</div>${b}${mailLine(mail&&has,who)}</div>`}
+function details(t){t=String(t||'').trim();if(!t)return '<p class="quote">No details</p>';
+  const out=[];t.split('\n').forEach(l=>{const m=l.match(/^([A-Z][^:\n]{1,28}): (.*)$/);if(m)out.push([m[1],m[2]]);else if(out.length)out[out.length-1][1]+='\n'+l;else out.push(['Note',l])});
+  return `<dl>${out.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`}
+function openOrder(id,same){const o=get(id);if(!o)return;
+  const typed=same&&$('notes')&&cur===id?$('notes').value:null;if(cur!==id){saveNotes();unstage()}cur=id;
+  const links=[[safeUrl(o.refs),'References','photo'],[safeUrl(o.sketchLink),'Sketch','photo'],[safeUrl(o.finalLink),'Final art','photo'],[safeUrl(o.folder),'Drive folder','folder']].filter(l=>l[0]);
+  const dates=[['Received',o.received],['Sketch due',o.sketchDue],['Final due',o.finalDue],['Booked for',o.month]].filter(d=>d[1]);
+  const mailIc=s=>EMAILS.includes(s)&&o.email?icon('mail'):'';
+  showSheet(sheetHead(o.client||o.id,`${esc(o.id)} · ${esc(o.commission)}${o.price!==''&&o.price!=null?` · ${money(o.price)}`:''}`)+
+  `${o.rush||o.payment!=='Paid'?`<div class="tags" style="margin-bottom:10px">${o.rush?'<span class="tag hi">Rush</span>':''}${o.payment!=='Paid'?`<span class="tag bad">${esc(o.payment||'Payment not set')}</span>`:''}</div>`:''}
+  ${steps(o)}
+  ${wantsChanges(o)?`<div class="sec" style="border-color:var(--rose)"><h3>What ${esc(first(o.client))} said</h3><p class="quote">${esc(o.feedback)}</p></div>`:''}
+  ${nextBox(o)}
+  ${links.length?`<div class="sec"><h3>Files</h3><div class="links">${links.map(([u,t,i])=>`<a class="btn plain" href="${esc(u)}" target="_blank" rel="noopener">${icon(i)}${t}</a>`).join('')}</div></div>`:''}
+  <div class="sec"><h3>What they ordered</h3>${details(o.details)}</div>
+  ${o.feedback&&!wantsChanges(o)?`<div class="sec"><h3>Sketch feedback</h3><p class="quote">${esc(o.feedback)}</p></div>`:''}
+  ${notesHtml(typed!=null?typed:o.notes)}
+  <div class="sec"><h3>Client</h3><dl>${o.email?`<div><dt>Email</dt><dd><a href="mailto:${esc(o.email)}">${esc(o.email)}</a><button type="button" class="copy" data-copy="${esc(o.email)}">Copy</button></dd></div>`:'<div><dt>Email</dt><dd>None, so no updates are sent</dd></div>'}
+    ${o.contact?`<div><dt>Chat</dt><dd>${esc(o.contact)}<button type="button" class="copy" data-copy="${esc(o.contact.replace(/^[^:]+: /,''))}">Copy</button></dd></div>`:''}
+    ${dates.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>
+  ${fold('Fix something by hand','Status, payment, extra files',`<p class="lb">Status</p><div class="opts">${D.statuses.map(s=>`<button type="button" data-set-status="${esc(s)}" aria-pressed="${s===o.status}">${esc(s)}${s!==o.status?mailIc(s):''}</button>`).join('')}</div>
+    <p class="lb">Payment</p><div class="opts">${D.payments.map(s=>`<button type="button" data-set-pay="${esc(s)}" aria-pressed="${s===o.payment}">${esc(s)}</button>`).join('')}</div>
+    <p class="hint">Statuses with an envelope email the client.</p>
+    <div class="grid2" style="margin-top:12px">${upBtn('Sketch','Send sketch','')}${upBtn('Final','Send final','')}</div>`,`id="manual"${same&&$('manual')&&$('manual').open?' open':''}`)}`,same);
+  document.querySelectorAll('.row').forEach(r=>r.classList.toggle('sel',r.dataset.id===id))}
 
-function busy(on,msg){document.querySelectorAll('#sheet button,#sheet input').forEach(b=>b.disabled=on);if(on)toast(msg||'Saving…')}
-function apply(r,label){const i=D.orders.findIndex(o=>o.id===r.order.id);if(i>-1)D.orders[i]=r.order;else D.orders.push(r.order);render();openOrder(r.order.id,true);
-  toast(label+(r.emailed&&r.order.email?' · client emailed ✉️':''))}
-function update(ch,label){busy(true);api('adminUpdate',[cur,ch]).then(r=>apply(r,label)).catch(e=>toast(e.message,true)).finally(()=>busy(false))}
+function put(o){const i=D.orders.findIndex(x=>x.id===o.id);if(i>-1)D.orders[i]=o;else D.orders.push(o);keep('adminList',D);render();if(cur===o.id&&$('dlg').open)openOrder(o.id,true)}
+function change(ch,label){const old=get(cur),next={...old,...ch};
+  if(Object.keys(ch).every(k=>old[k]===ch[k]))return;
+  if(ch.payment==='Paid'&&UNPAID.includes(old.status))next.status='Paid';
+  const mails=!!old.email&&next.status!==old.status&&EMAILS.includes(next.status);
+  undoable(label+(mails?`. ${first(old.client)} gets the email in a few seconds`:''),
+    ()=>api('adminUpdate',[old.id,ch]).then(r=>{put(r.order);if(mails&&r.emailed)toast(`Saved. ${first(old.client)} was emailed`)}),()=>put({...old,notes:(get(old.id)||old).notes}));
+  put(next)}
+async function saveNotes(){const n=$('notes'),o=cur&&get(cur);if(!n||!o||n.value===o.notes)return;
+  const v=n.value,was=o.notes,say=t=>{if($('noteState')&&cur===o.id)$('noteState').textContent=t};o.notes=v;say('Saving…');
+  try{await send('adminUpdate',[o.id,{notes:v}]);keep('adminList',D);say('Saved')}catch(e){const c=get(o.id);if(c)c.notes=was;say('Not saved');toast('Notes not saved: '+e.message,true)}}
 
-const shrink=(file,max)=>new Promise((res,rej)=>{if(!/^image\/(jpeg|png|webp)/.test(file.type))return res(null);
-  const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));if(k===1&&file.size<6e6){URL.revokeObjectURL(img.src);return res(null)}
-    const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    URL.revokeObjectURL(img.src);c.toBlob(b=>res(b),'image/jpeg',.9)};img.onerror=rej;img.src=URL.createObjectURL(file)});
-const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
-async function upload(kind,files){
-  for(const [n,file] of [...files].entries()){
-    let blob=file,name=file.name,type=file.type||'application/octet-stream';
-    if(kind==='Sketch'){const s=await shrink(file,2400);if(s){blob=s;type='image/jpeg';name=name.replace(/\.\w+$/,'')+'.jpg'}}
-    if(blob.size>34e6){toast(`${file.name} is over 34 MB. Please put it in the Drive folder from the Drive app instead.`,true);continue}
+/* Files are shown first and sent only after you tap Send. */
+function unstage(){if(staged)staged.urls.forEach(u=>u&&URL.revokeObjectURL(u));staged=null}
+async function sendFiles(){const {kind,files}=staged,id=cur;let ok=0;
+  for(const [n,file] of files.entries()){
     busy(true,`Uploading ${n+1} of ${files.length}…`);
-    try{const r=await api('adminUpload',[cur,kind,name,type,await b64(blob)]);apply(r,kind==='Sketch'?'Sketch uploaded':'Final files uploaded')}
-    catch(e){toast(e.message,true)}finally{busy(false)}
+    try{let blob=file,name=file.name,type=file.type||'application/octet-stream';
+      if(kind==='Sketch'){const s=await shrink(file,2400,.9);if(s){blob=s;type='image/jpeg';name=name.replace(/\.\w+$/,'')+'.jpg'}}
+      if(blob.size>34e6)throw new Error(`${file.name} is over 34 MB. Put it in the Drive folder from the Drive app instead.`);
+      const r=await send('adminUpload',[id,kind,name,type,await b64(blob)]),i=D.orders.findIndex(o=>o.id===id);D.orders[i]=r.order;ok++}
+    catch(e){busy(false);if(ok){unstage();put(get(id))}toast(`${ok?ok+' sent, then it stopped. ':''}${e.message}`,true);return}
   }
-}
+  busy(false);unstage();put(get(id));const o=get(id);toast((kind==='Sketch'?'Sketch sent':'Final art sent')+(o.email?`. ${first(o.client)} was emailed`:''))}
 
-function addForm(){cur=null;
-  $('sheet').innerHTML=`<div class="sh-h"><h2>Add an order</h2><button class="ib" data-close aria-label="Close">✕</button></div>
-  <p class="meta">For orders from chat or DM. It gets an order number, and if you add an email the client gets the number and the Track my order link.</p>
-  <form id="addf"><label class="f">Client name<input name="client" required></label>
-  <label class="f">Client email <small>(optional, needed for updates)</small><input name="email" type="email" inputmode="email"></label>
-  <label class="f">Where you chat with them<input name="contact" placeholder="Instagram: @name"></label>
-  <label class="f">Commission<select name="commission"><option>Custom card</option><option>Profile picture</option><option>Keychain art</option><option>Pokopia custom character</option><option>Christmas bundle</option><option>Other</option></select></label>
-  <div class="grid2"><label class="f">Price (USD)<input name="price" inputmode="decimal"></label>
-  <label class="f">Status<select name="status">${D.statuses.filter(s=>!['Cancelled','Tip / donation'].includes(s)).map(s=>`<option${s==='Paid'?' selected':''}>${esc(s)}</option>`).join('')}</select></label></div>
+function addForm(){saveNotes();unstage();cur=null;
+  showSheet(sheetHead('Add an order','For orders from chat or DM')+`<form id="addf">
+  <label class="f">Client name<input name="client" required autocomplete="off"></label>
+  <label class="f">Email <small>(optional, for updates by email)</small><input name="email" type="email" inputmode="email" autocomplete="off"></label>
+  <label class="f">Where you chat <small>(optional)</small><input name="contact" placeholder="Instagram: @name"></label>
+  <div class="grid2"><label class="f">Commission<select name="commission"><option>Custom card</option><option>Profile picture</option><option>Keychain art</option><option>Pokopia custom character</option><option>Christmas bundle</option><option>Other</option></select></label>
+  <label class="f">Price (USD)<input name="price" inputmode="decimal"></label></div>
+  <label class="f">Where is it now?<select name="status">${D.statuses.filter(s=>!['Cancelled','Tip / donation'].includes(s)).map(s=>`<option${s==='Paid'?' selected':''}>${esc(s)}</option>`).join('')}</select></label>
   <label class="f">Details<textarea name="details" placeholder="People, Pokémon, idea…"></textarea></label>
-  <button class="btn rose" style="width:100%">Add order</button></form>`;
-  $('dlg').showModal();
+  <div class="stick"><button class="btn main wide">Add order</button></div></form>`);
+  render();
   $('addf').addEventListener('submit',e=>{e.preventDefault();const o=Object.fromEntries(new FormData(e.target));busy(true);
-    api('adminAdd',[o]).then(r=>{apply(r,`Added ${r.order.id}`)}).catch(er=>toast(er.message,true)).finally(()=>busy(false))});
-}
+    send('adminAdd',[o]).then(r=>{cur=r.order.id;put(r.order);toast(`Added ${r.order.id}${r.emailed?`. ${first(o.client)} was emailed`:''}`)}).catch(er=>toast(er.message,true)).finally(()=>busy(false))})}
+sheetDirty=()=>!!$('addf')&&[...$('addf').querySelectorAll('input,textarea')].some(i=>i.value.trim());
+onSheetClose=()=>{saveNotes();unstage();cur=null;$('sheet').innerHTML='';document.querySelectorAll('.row.sel').forEach(r=>r.classList.remove('sel'))};
 
-if(!KEY){$('lock').hidden=false}else{
-  load();
+if(start(load)){
+  drawMenu('commissions');
   $('reload').addEventListener('click',()=>load());
   $('add').addEventListener('click',addForm);
-  $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}});
-  $('list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)openOrder(b.dataset.id)});
-  $('sheet').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
-    if(t.hasAttribute('data-close')){$('dlg').close();return}
-    if(t.dataset.setStatus){const st=t.dataset.setStatus,ch={status:st};if(st==='Paid')ch.payment='Paid';update(ch,`Status: ${st}`)}
-    else if(t.dataset.setPay){update({payment:t.dataset.setPay},`Payment: ${t.dataset.setPay}`)}
-    else if(t.hasAttribute('data-save-notes')){update({notes:$('notes').value},'Notes saved')}});
-  $('sheet').addEventListener('change',e=>{const i=e.target.closest('[data-up]');if(i&&i.files.length){upload(i.dataset.up,i.files);i.value=''}});
-  $('dlg').addEventListener('close',()=>{cur=null});
-  $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+  $('q').addEventListener('input',e=>{q=e.target.value.trim();render()});
+  $('views').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b){view=b.dataset.view;q=$('q').value='';render()}});
+  $('list').addEventListener('click',async e=>{const b=e.target.closest('[data-id]');if(b&&(!sheetDirty()||await canLeave()))openOrder(b.dataset.id)});
+  $('sheet').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const s=t.dataset;
+    if(s.setStatus){const st=s.setStatus,o=get(cur);if(st==='Cancelled'&&o.status!==st&&!await ask('Cancel this order?',`${o.client||o.id} leaves your line. No email is sent, so tell them yourself.`,'Cancel order'))return;
+      change(st==='Paid'?{status:st,payment:'Paid'}:{status:st},st==='Paid'?'Marked as paid':`Now: ${st}`)}
+    else if(s.setPay)change({payment:s.setPay},`Payment: ${s.setPay}`);
+    else if(s.copy)copyText(s.copy,'Text');
+    else if('send' in s)sendFiles();
+    else if('unstage' in s){unstage();openOrder(cur,true)}});
+  $('sheet').addEventListener('change',e=>{if(e.target.id==='notes')return saveNotes();const i=e.target.closest('[data-up]');
+    if(i&&i.files.length){unstage();const files=[...i.files];staged={kind:i.dataset.up,files,urls:files.map(f=>/^image\/(?!hei)/.test(f.type)?URL.createObjectURL(f):'')};openOrder(cur)}});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('dlg').open)load(true)});
 }
 }

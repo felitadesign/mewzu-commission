@@ -16,306 +16,208 @@
 <meta name="theme-color" content="#fbf6ee">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@650;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#fbf6ee;--paper:#fff;--ink:#221a1b;--soft:#6f5a5f;--rose:#e0607e;--rose2:#c44b69;--blush:#fde8ec;--line:#eadde0;--hi:#ffd37a;--ok:#2f8f57;--bd:2.5px solid var(--ink);--sh:3px 3px 0 var(--ink);--f-hand:'Shantell Sans',system-ui,sans-serif}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-h1,h2,h3{font-family:var(--f-hand);margin:0;line-height:1.1}
-button,input,select,textarea{font:inherit;color:inherit}
-header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);padding:calc(10px + env(safe-area-inset-top)) 16px 8px;border-bottom:1px solid var(--line)}
-.top{display:flex;align-items:center;gap:10px}
-.top img{height:34px}
-.top h1{font-size:22px;flex:1}
-.ib{border:0;background:none;font-size:22px;width:44px;height:44px;border-radius:12px;cursor:pointer}
-.slots{font-size:13.5px;color:var(--soft);margin:2px 0 8px}
-.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;min-height:38px;padding:6px 14px;border-radius:999px;border:2px solid var(--ink);background:var(--paper);font-weight:700;font-size:14px;cursor:pointer}
-.tabs button[aria-pressed=true]{background:var(--hi)}
-.tabs b{display:inline-block;min-width:20px;margin-left:4px;padding:0 6px;border-radius:999px;background:var(--blush);font-size:12px}
-main{padding:14px 16px;max-width:640px;margin:0 auto}
-.card{display:block;width:100%;text-align:left;background:var(--paper);border:var(--bd);border-radius:16px;box-shadow:var(--sh);padding:12px 14px;margin:0 0 12px;cursor:pointer}
-.card .r1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.card .id{font:800 15px var(--f-hand)}
-.card .pos{font-size:13px;font-weight:800;color:var(--rose2)}
-.card .nm{font-weight:800;font-size:17px;margin:2px 0}
-.card .sub{font-size:14px;color:var(--soft)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip{font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--blush)}
-.chip.paid{background:#dff3e6;color:#1f6b3f}.chip.unpaid{background:#ffe0e0;color:#a12d2d}.chip.rush{background:var(--hi)}
-.chip.st{background:var(--ink);color:var(--bg)}
-.empty{color:var(--soft);text-align:center;padding:40px 10px}
-.fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:20;min-height:54px;padding:0 22px;border-radius:18px;border:var(--bd);box-shadow:var(--sh);background:var(--rose);color:#fff;font-weight:800;font-size:16px;cursor:pointer}
-dialog{border:0;padding:0;width:100%;max-width:640px;max-height:92vh;margin:auto auto 0;border-radius:22px 22px 0 0;background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:rgba(25,15,18,.55)}
-.sheet{padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
-.sh-h{display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:6px}
-.sh-h h2{font-size:24px}
-.meta{font-size:14px;color:var(--soft);margin:0 0 12px}
-.meta a{color:var(--rose2)}
-.sec{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:12px;margin:0 0 12px}
-.sec h3{font-size:16px;margin-bottom:8px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:8px 14px;border-radius:14px;border:var(--bd);box-shadow:var(--sh);background:var(--paper);font-weight:800;font-size:15px;cursor:pointer;text-decoration:none;color:var(--ink);text-align:center}
-.btn.rose{background:var(--rose);color:#fff}.btn.ok{background:#dff3e6}
-.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
-.btn[disabled]{opacity:.5}
-.st-opts{display:flex;flex-wrap:wrap;gap:6px}
-.st-opts button{min-height:40px;padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:14px;cursor:pointer}
-.st-opts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.up{position:relative;overflow:hidden}
-.up input{position:absolute;inset:0;opacity:0;cursor:pointer}
-pre{white-space:pre-wrap;font:14px/1.5 Nunito,sans-serif;margin:0;color:var(--soft);max-height:220px;overflow:auto}
-label.f{display:block;font-weight:700;font-size:14px;margin:0 0 10px}
-label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:4px;min-height:46px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--paper);font-weight:400}
-textarea{min-height:80px;resize:vertical}
-.toast{position:fixed;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:50;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;font-weight:700;transform:translateY(20px);opacity:0;pointer-events:none;transition:transform .25s,opacity .25s;max-width:600px;margin:0 auto}
-.toast.on{transform:none;opacity:1}.toast.err{background:#a12d2d;color:#fff}
-.lock{max-width:420px;margin:12vh auto;padding:0 20px;text-align:center}
-.lock img{height:70px;margin:0 auto 14px;display:block}
-.hint{font-size:13px;color:var(--soft);margin:6px 0 0}
-.spin{display:inline-block;width:16px;height:16px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite}
-@keyframes s{to{transform:rotate(360deg)}}
-</style>
+<link rel="stylesheet" href="studio.css?v=1">
 </head>
 <body>
-<style>
-[hidden]{display:none!important}
-.thumb{width:54px;aspect-ratio:5/7;object-fit:cover;border-radius:8px;background:var(--blush);flex:none}
-.crow{display:flex;gap:12px;align-items:center}
-.crow>div{flex:1}
-.seg{display:flex;gap:6px}
-.seg button{flex:1;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--paper);font-weight:800;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.pics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pic{border:2px dashed var(--line);border-radius:14px;padding:8px;text-align:center;background:var(--paper)}
-.pic img{width:100%;aspect-ratio:5/7;object-fit:contain;border-radius:8px;background:var(--blush);margin-bottom:6px}
-.pic .ph0{aspect-ratio:5/7;display:grid;place-items:center;color:var(--soft);font-size:13px;background:var(--bg);border-radius:8px;margin-bottom:6px}
-.pic input[type=url]{width:100%;min-height:38px;border:2px solid var(--line);border-radius:10px;padding:6px 8px;font-size:13px;margin-top:6px}
-.sw{display:flex;align-items:center;gap:10px;font-weight:800;margin:6px 0 12px}
-.sw input{width:24px;height:24px;accent-color:var(--rose)}
-.chip.dg{background:#e3eefc}.chip.off{background:#eee;color:#666}
-.copy{border:0;background:none;color:var(--rose2);font-weight:800;cursor:pointer;padding:0}
-.ci{font-size:13px;color:var(--soft);margin:-4px 0 10px}
-#notes{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--paper)}
-</style>
-<div class="lock" id="lock" hidden>
-  <img src="assets/logo-full.png" alt="MEWZU">
-  <h1>Shop manager</h1>
-  <p class="meta">Open your private order manager link from your email first. It logs you in on this phone, then come back here.</p>
-</div>
-<div class="lock" id="pinBox" hidden>
-  <img src="assets/logo-full.png" alt="MEWZU">
-  <h1>Enter your PIN</h1>
-  <p class="meta">The same PIN as your order manager.</p>
-  <form id="pinForm"><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" pattern="[0-9]*" maxlength="8" aria-label="PIN" style="width:100%;min-height:56px;font-size:28px;text-align:center;letter-spacing:.4em;border:2.5px solid var(--ink);border-radius:14px;background:var(--paper)">
-  <button class="btn rose" style="width:100%;margin-top:14px">Unlock</button></form>
-  <p class="meta" id="pinErr" style="color:#a12d2d;margin-top:10px"></p>
-</div>
-
-<div id="app" hidden>
-<header>
-  <div class="top"><img src="assets/logo-full.png" alt=""><h1>Shop</h1><a class="ib" href="studio-mz7q4x.html" aria-label="Commission orders" title="Commission orders" style="display:grid;place-items:center;text-decoration:none">🎨</a><button class="ib" id="reload" aria-label="Refresh">↻</button></div>
-  <p class="slots" id="sum"></p>
-  <div class="tabs" id="tabs"></div>
-</header>
-<main id="list"><p class="empty"><span class="spin"></span></p></main>
-<button class="fab" id="add" hidden>+ Add card</button>
-</div>
-
-<dialog id="dlg"><div class="sheet" id="sheet"></div></dialog>
-<div class="toast" id="toast" role="status"></div>
-
+<script src="studio.js?v=1"></script>
 <script>
 {
-const API_URL="https://script.google.com/macros/s/AKfycbxvuD3KWeF_6x0Mrqy7A8OEIN1Z-yZS0SNwzoZvgJBRwjX1qw-B-BXqeBV7dZf55k0w/exec";
-const $=id=>document.getElementById(id);
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money=n=>'$'+(Math.round((+n||0)*100)%100?(Math.round((+n||0)*100)/100).toFixed(2):Math.round(+n||0));
-const KK='mewzu-admin-key',PK='mewzu-admin-pin';
-const KEY=localStorage.getItem(KK);let PIN=localStorage.getItem(PK)||'';
-const api=(action,args)=>fetch(API_URL,{method:'POST',body:JSON.stringify({action,args:[KEY+'|'+PIN,...args]})})
-  .then(r=>r.text()).then(t=>{let j;try{j=JSON.parse(t)}catch(e){throw new Error('The system is updating. Try again in a minute.')}
-  if(!j.ok)throw new Error(j.error||'Something went wrong');return j.data});
-let tt;const toast=(msg,err)=>{const t=$('toast');t.textContent=msg;t.className='toast on'+(err?' err':'');clearTimeout(tt);tt=setTimeout(()=>t.className='toast',err?5000:3000)};
 const COND={'Near Mint':'Like new, crisp corners. Your new prints.','Lightly Played':'Tiny edge wear or light scratches.','Moderately Played':'Visible wear or a small crease.','Heavily Played':'Lots of wear or creases, still whole.','Damaged':'Tears, bends or stains.'};
+let D={cards:[],orders:[],settings:{couriers:[]},statuses:[],conditions:[],finishes:[],types:[]},page='',view='todo',q='',kind='all',cur=null,form=null,dirty=false,setDirty=false;
+const VIEWS={'#cards':'cards','#shop-settings':'settings'};
+const order=id=>D.orders.find(o=>o.id===id);
+const abroad=c=>c&&c.trim().toLowerCase()!==String(D.settings.homeCountry||'').trim().toLowerCase();
 
-let D={cards:[],orders:[],settings:{},statuses:[],conditions:[],finishes:[]},tab='cards',cur=null,form=null;
-const TABS=[
-  ['cards','Cards',()=>D.cards.length],
-  ['pay','To pay',()=>D.orders.filter(o=>o.status==='Waiting for payment'||o.status==='Waiting for shipping quote').length],
-  ['ship','To ship',()=>D.orders.filter(o=>o.status==='Paid').length],
-  ['done','Done',()=>D.orders.filter(o=>['Shipped','Delivered','Cancelled'].includes(o.status)).length],
-  ['set','Settings',()=>''],
-];
-const ORD={pay:o=>o.status==='Waiting for payment'||o.status==='Waiting for shipping quote',ship:o=>o.status==='Paid',done:o=>['Shipped','Delivered','Cancelled'].includes(o.status)};
+$('app').insertAdjacentHTML('beforeend',`<button type="button" class="btn main fab" id="add" hidden>${icon('plus')}Add card</button><div class="save" id="save" hidden><span>Not saved yet</span><button type="submit" form="sf" class="btn main">Save settings</button></div>`);
 
-function render(){
-  $('tabs').innerHTML=TABS.map(([k,l,n])=>{const c=n();return `<button type="button" data-tab="${k}" aria-pressed="${k===tab}">${l}${c!==''?`<b>${c}</b>`:''}</button>`}).join('');
-  $('add').hidden=tab!=='cards';
-  const live=D.cards.filter(c=>c.show),stock=live.filter(c=>c.type!=='Digital').reduce((t,c)=>t+(c.stock||0),0);
-  const paid=D.orders.filter(o=>o.payment==='Paid'&&o.status!=='Cancelled').reduce((t,o)=>t+(+o.total||0),0);
-  $('sum').textContent=`${live.length} cards in the shop · ${stock} physical in stock · ${money(paid)} paid so far${D.settings.open?'':' · checkout closed'}`;
-  if(tab==='cards'){
-    $('list').innerHTML=D.cards.length?D.cards.map(c=>`<button type="button" class="card" data-card="${esc(c.id)}"><div class="crow">${c.front?`<img class="thumb" src="${esc(c.front)}" alt="">`:'<span class="thumb"></span>'}<div>
-      <div class="r1"><span class="nm">${esc(c.name)}</span><span class="pos">${money(c.price)}</span></div>
-      <div class="chips"><span class="chip ${c.type==='Digital'?'dg':''}">${c.official?'✅ Official':c.type==='Physical'?'🎨 Custom':c.type}</span>${c.type!=='Digital'?`<span class="chip ${c.stock>0?'paid':'unpaid'}">${c.stock>0?c.stock+' in stock':'Sold out'}</span>${c.condition?`<span class="chip">${esc(c.condition)}</span>`:''}`:''}${c.finish&&c.finish!=='Regular'?`<span class="chip">${esc(c.finish)}</span>`:''}${c.show?'':'<span class="chip off">Hidden</span>'}${c.sold?`<span class="chip">${c.sold} sold</span>`:''}</div></div></div></button>`).join('')
-      :'<p class="empty">No cards yet. Tap "+ Add card" to list your first one ✨</p>';
-  }else if(tab==='set')settings();
-  else{const list=D.orders.filter(ORD[tab]);
-    $('list').innerHTML=list.length?list.map(o=>`<button type="button" class="card" data-order="${esc(o.id)}"><div class="r1"><span class="id">${esc(o.id)}</span><span class="pos">${money(o.total)}</span></div>
-      <div class="nm">${esc(o.buyer)}</div><div class="sub">${esc(o.items.split('\n').length)} item${o.items.split('\n').length>1?'s':''}${o.country?' · '+esc(o.country):' · digital'} · ${esc(o.received)}</div>
-      <div class="chips"><span class="chip st">${esc(o.status)}</span><span class="chip ${o.payment==='Paid'?'paid':'unpaid'}">${esc(o.payment)}</span>${o.tracking?`<span class="chip">${esc(o.courier)} ${esc(o.tracking)}</span>`:''}</div></button>`).join('')
-      :`<p class="empty">${tab==='ship'?'Nothing to ship right now 📦':tab==='pay'?'No orders waiting for payment':'No finished orders yet'}</p>`}
-}
+/* ---- header of each view */
+function head(){const t={orders:'Shop orders',cards:'Cards',settings:'Shop settings'}[page];document.title='MEWZU '+t.toLowerCase();
+  $('head').innerHTML=`<div class="top"><h1>${t}</h1><button type="button" class="ib" id="reload" aria-label="Refresh">${icon('refresh')}</button></div>
+  <p class="sum" id="sum"${page==='settings'?' style="margin:0"':''}></p>${page==='settings'?'':`<div class="find"><label class="search">${icon('search')}<input id="q" type="search" placeholder="${page==='cards'?'Card name':'Name or number'}" aria-label="Search ${t.toLowerCase()}" autocomplete="off"></label>
+  ${page==='orders'?'<div class="seg" id="views"><button type="button" data-view="todo">Open</button><button type="button" data-view="done">Finished</button></div>':''}</div>${page==='cards'?'<div class="filters" id="filters"></div>':''}`}`;
+  $('add').hidden=page!=='cards'}
+function go(){const p=VIEWS[location.hash]||'orders';if(p===page)return;page=p;q='';kind='all';view='todo';setDirty=false;$('save').hidden=true;head();render();scrollTo(0,0)}
 
-function load(quiet){if(!quiet)$('list').innerHTML='<p class="empty"><span class="spin"></span></p>';
-  return api('adminShop',[]).then(d=>{D=d;$('pinBox').hidden=true;$('app').hidden=false;render()}).catch(e=>{
-    if(e.message==='NEED_PIN'||/PIN/.test(e.message)){localStorage.removeItem(PK);PIN='';$('app').hidden=true;$('pinBox').hidden=false;$('pinErr').textContent=e.message==='NEED_PIN'?'':e.message;return}
-    if(e.message==='SET_PIN'){location.href='studio-mz7q4x.html';return}
-    $('list').innerHTML=`<p class="empty">${esc(e.message)}</p>`})}
-$('pinForm').addEventListener('submit',e=>{e.preventDefault();const a=$('pin').value.trim();if(!/^\d{6,8}$/.test(a))return $('pinErr').textContent='Use 6 to 8 digits.';PIN=a;localStorage.setItem(PK,a);load()});
+const ORD={'Waiting for shipping quote':['Send a shipping price','truck'],'Paid':['Pack and ship','box'],'Waiting for payment':['Waiting for payment','wait'],'Shipped':['On its way','truck'],'Delivered':['Delivered','check'],'Cancelled':['Cancelled','close']};
+function holdLeft(o){const d=dayDiff(o.received);if(o.status!=='Waiting for payment'||d==null)return '';const n=(+D.settings.holdDays||3)+d;return n>0?`Cancels by itself in ${plural(n,'day')}`:'Cancels by itself today'}
+function row(o){const [t,i]=ORD[o.status]||[o.status,'box'],me=shopTodo(o),n=o.items.split('\n').filter(Boolean).length;
+  return `<button type="button" class="row${me?'':' quiet'}${o.id===cur?' sel':''}" data-order="${esc(o.id)}"><div class="r1"><span class="nm">${esc(o.buyer)}</span><b>${money(o.status==='Waiting for shipping quote'?o.subtotal:o.total)}</b></div>
+  <div class="sub">${esc(o.id)} · ${plural(n,'item')} · ${o.country?esc(o.country):'digital'}</div>
+  <div class="do">${icon(i)}<span>${esc(t)}${o.status==='Shipped'&&o.tracking?` · ${esc(o.courier)} ${esc(o.tracking)}`:''}</span></div>
+  ${holdLeft(o)?`<div class="sub">${holdLeft(o)}</div>`:me?`<div class="sub">Ordered ${esc(o.received)}</div>`:''}</button>`}
+const group=(title,list)=>list.length?`<div class="group"><h2>${title}</h2><span>${list.length}</span></div><div class="rows">${list.map(row).join('')}</div>`:'';
+
+const KINDS=[['all','All',()=>true],['custom','Custom',c=>c.type==='Physical'&&!c.official],['official','Official',c=>c.official],['mail','Mail',c=>c.type==='Mail'],['digital','Digital',c=>c.type==='Digital'],['out','Sold out',c=>c.type!=='Digital'&&!(c.stock>0)],['hidden','Hidden',c=>!c.show]];
+function item(c){const out=c.type!=='Digital'&&!(c.stock>0);
+  return `<button type="button" class="item${c.show?'':' off'}${c.id===cur?' sel':''}" data-card="${esc(c.id)}"><span class="ph">${c.front?`<img src="${esc(c.front)}" alt="" loading="lazy">`:'No photo'}</span><span class="nm">${esc(c.name)}</span>
+  <span class="r1"><b>${money(c.price)}</b><span>${c.type==='Digital'?'Digital':out?'':`${c.stock} left`}</span></span>
+  <span class="tags">${out?'<span class="tag bad">Sold out</span>':''}${c.show?'':'<span class="tag gray">Hidden</span>'}${c.official?'<span class="tag ok">Official</span>':c.type==='Mail'?'<span class="tag">Mail</span>':''}${c.sold?`<span class="tag gray">${c.sold} sold</span>`:''}</span></button>`}
+
+function render(){drawMenu(page);const w=q.toLowerCase();
+  if(page==='orders'){
+    const L=s=>D.orders.filter(o=>s.includes(o.status)),n=D.orders.filter(shopTodo).length,paid=D.orders.filter(o=>o.payment==='Paid'&&o.status!=='Cancelled').reduce((t,o)=>t+(+o.total||0),0);
+    $('sum').innerHTML=`<b>${n?plural(n,'order')+' to do':'Nothing to do right now'}</b> · ${money(paid)} paid so far${D.settings.open===false?' · <b class="late">checkout is closed</b>':''}`;
+    document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',!q&&b.dataset.view===view));
+    const rest=o=>!ORD[o.status];
+    $('list').innerHTML=q?group('Search results',D.orders.filter(o=>[o.id,o.buyer,o.email,o.items,o.tracking,o.country,o.notes].join(' ').toLowerCase().includes(w)))||`<p class="empty"><b>No match for "${esc(q)}"</b>Try a name, email, card or order number.</p>`
+      :view==='done'?group('On the way',L(['Shipped']))+group('Finished',L(['Delivered','Cancelled']))||'<p class="empty"><b>No finished orders yet</b></p>'
+      :group('Your turn',L(['Paid','Waiting for shipping quote']).reverse())+group('Waiting for the buyer',L(['Waiting for payment']))+group('Check these',D.orders.filter(rest))||'<p class="empty"><b>All clear</b>New shop orders show up here by themselves.</p>';
+  }else if(page==='cards'){
+    const live=D.cards.filter(c=>c.show);$('sum').innerHTML=`<b>${plural(live.length,'card')} in the shop</b> · ${live.filter(c=>c.type!=='Digital').reduce((t,c)=>t+(c.stock||0),0)} physical in stock`;
+    const ks=KINDS.map(k=>[...k,D.cards.filter(k[2]).length]).filter(k=>k[3]||k[0]==='all');if(!ks.some(k=>k[0]===kind))kind='all';
+    $('filters').innerHTML=ks.length>2?ks.map(([k,l,,n])=>`<button type="button" data-kind="${k}" aria-pressed="${k===kind}">${l} ${n}</button>`).join(''):'';
+    const f=KINDS.find(k=>k[0]===kind)[2],list=D.cards.filter(c=>f(c)&&(!q||[c.name,c.set,c.number,c.rarity,c.id].join(' ').toLowerCase().includes(w)));
+    $('list').innerHTML=list.length?`<div class="cards">${list.map(item).join('')}</div>`:D.cards.length?'<p class="empty"><b>No cards match</b>Try another word or filter.</p>':'<p class="empty"><b>No cards yet</b>Tap "Add card" to list your first one.</p>';
+  }else if(!setDirty)settings()}
+const load=quiet=>fetchPage('adminShop',d=>{D=d;render()},quiet).then(d=>{if(d)warm('adminList',page)});
 
 /* ---- card form */
-function cardForm(id){const c=id?D.cards.find(x=>x.id===id):null;cur=id||null;
+function cardForm(id){const c=id?D.cards.find(x=>x.id===id):null;saveNotes();cur=id||null;dirty=false;
   form={type:c?c.type:'Physical',official:!!(c&&c.official),front:c?c.frontRaw:'',back:c?c.backRaw:'',file:c?c.file:''};
   const opt=(list,v)=>list.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
-  $('sheet').innerHTML=`<div class="sh-h"><h2>${c?'Edit card':'Add a card'}</h2><button class="ib" data-close aria-label="Close">✕</button></div>
-  ${c?`<p class="meta">${esc(c.id)} · ${c.sold||0} sold</p>`:'<p class="meta">Only the name, price and a front photo are needed. Everything else is optional.</p>'}
-  <form id="cf">
-  <div class="sec"><h3>Photos</h3><div class="pics">${['front','back'].map(s=>`<div class="pic" data-side="${s}">${thumbHtml(form[s])}<label class="btn up" style="min-height:42px;font-size:14px">📷 ${s==='front'?'Front':'Back'}<input type="file" accept="image/*" data-photo="${s}"></label><input type="url" placeholder="or paste a link" value="${esc(form[s])}" data-link="${s}"></div>`).join('')}</div>
-    <p class="hint">Plain background, no flash, soft light, like eBay and TCGplayer ask. Show any flaw up close.</p></div>
-  <label class="f">Card name<input name="name" required value="${esc(c?c.name:'')}" placeholder="Sylveon holiday card"></label>
-  <div class="f" style="margin-bottom:12px"><b style="font-size:14px">Type</b><div class="seg" style="margin-top:4px">${D.types.map(t=>`<button type="button" data-type="${t}" aria-pressed="${t===form.type}">${t==='Physical'?'📦 Card':t==='Mail'?'✉️ Mail':'💾 Digital'}</button>`).join('')}</div></div>
-  <div class="f" data-card style="margin-bottom:12px"><b style="font-size:14px">Art</b><div class="seg" style="margin-top:4px"><button type="button" data-art="custom" aria-pressed="${!form.official}">🎨 My custom card</button><button type="button" data-art="official" aria-pressed="${!!form.official}">✅ Official card</button></div></div>
-  <div class="sec" data-off><h3>Official card details <small style="font-weight:600">(all optional)</small></h3>
-    <div class="grid2"><label class="f">Set<input name="set" value="${esc(c&&c.set||'')}" placeholder="Scarlet &amp; Violet 151"></label><label class="f">Card number<input name="number" value="${esc(c&&c.number||'')}" placeholder="199/165"></label></div>
-    <div class="grid2"><label class="f">Language<select name="language">${['','ID','JP','EN'].map(l=>`<option value="${l}"${(c&&c.language||'')===l?' selected':''}>${l?{ID:'🇮🇩 ID · Indonesian',JP:'🇯🇵 JP · Japanese',EN:'🇬🇧 EN · English'}[l]:'Not set'}</option>`).join('')}</select></label><label class="f">Rarity<input name="rarity" value="${esc(c&&c.rarity||'')}" placeholder="Special Illustration Rare"></label></div>
-    <p class="hint" style="margin:0">Photograph the real card you're selling, front and back.</p></div>
+  showSheet(sheetHead(c?'Edit card':'Add a card',c?`${esc(c.id)} · ${c.sold||0} sold`:'Only name, price and a front photo are needed')+`<form id="cf">
+  <div class="sec"><div class="pics">${['front','back'].map(s=>`<div class="pic" data-side="${s}">${thumb(form[s])}<label class="btn up">${icon('photo')}${s==='front'?'Front':'Back'}<input type="file" accept="image/*" data-photo="${s}" aria-label="${s} photo"></label></div>`).join('')}</div>
+    <p class="hint">Plain background, soft light, no flash.</p></div>
+  <label class="f">Card name<input name="name" required value="${esc(c?c.name:'')}" placeholder="Sylveon holiday card" autocomplete="off"></label>
   <div class="grid2"><label class="f">Price (USD)<input name="price" inputmode="decimal" required value="${c?esc(c.price):''}"></label>
   <label class="f" data-phys>Stock<input name="stock" inputmode="numeric" value="${c&&c.stock!=null?esc(c.stock):'1'}"></label></div>
-  <label class="f" data-card>Condition<select name="condition">${opt(D.conditions,c&&c.condition||'Near Mint')}</select></label><p class="ci" data-card id="ci"></p>
-  <label class="f">Finish<select name="finish">${opt(D.finishes,c&&c.finish||'Regular')}</select></label>
-  <label class="f">Description <small>(optional)</small><textarea name="description" placeholder="Size, paper, what's on it, any flaws">${esc(c?c.description:'')}</textarea></label>
-  <div class="sec" data-dig><h3>Digital file</h3><p class="hint" style="margin:0 0 8px">Sent to the buyer only after they pay.</p>
-    <label class="btn up" style="min-height:42px">⬆️ Upload file<input type="file" data-dfile></label><label class="f" style="margin-top:8px">or paste a Drive link<input type="url" name="file" value="${esc(form.file)}"></label></div>
-  <label class="sw"><input type="checkbox" name="show"${!c||c.show?' checked':''}> Show in the shop</label>
-  <button class="btn rose" style="width:100%">${c?'Save changes':'Add to shop'}</button>
-  ${c?'<button type="button" class="btn" style="width:100%;margin-top:10px" data-del>🗑 Delete card</button>':''}
-  </form>`;
-  typeUi();$('dlg').showModal()}
-function thumbHtml(raw){const m=String(raw||'').match(/(?:\/d\/|id=)([\w-]{20,})/);const src=m?`https://drive.google.com/thumbnail?id=${m[1]}&sz=w600`:/^https:\/\//.test(raw||'')?raw:'';
+  <div class="f">What is it?<div class="seg">${D.types.map(t=>`<button type="button" data-type="${esc(t)}">${t==='Physical'?'Card':esc(t)}</button>`).join('')}</div></div>
+  <div class="f" data-card-only>Whose art?<div class="seg"><button type="button" data-art="custom">My custom card</button><button type="button" data-art="official">Official card</button></div></div>
+  <div class="sec" data-dig><h3>Digital file</h3><label class="btn up">${icon('up')}<span id="fileState">${form.file?'Replace the file':'Choose the file'}</span><input type="file" data-dfile aria-label="Digital file"></label><p class="hint">The buyer gets it only after paying.</p>
+    <label class="f" style="margin:12px 0 0">or paste a Drive link<input type="url" name="file" value="${esc(form.file)}"></label></div>
+  <label class="f" data-card-only>Condition<select name="condition">${opt(D.conditions,c&&c.condition||'Near Mint')}</select><small id="ci"></small></label>
+  <div class="sec" data-off><h3>Official card details</h3>
+    <div class="grid2"><label class="f">Set<input name="set" value="${esc(c&&c.set||'')}" placeholder="Scarlet &amp; Violet 151"></label><label class="f">Card number<input name="number" value="${esc(c&&c.number||'')}" placeholder="199/165"></label></div>
+    <div class="grid2"><label class="f">Language<select name="language">${['','ID','JP','EN'].map(l=>`<option value="${l}"${(c&&c.language||'')===l?' selected':''}>${l?{ID:'Indonesian (ID)',JP:'Japanese (JP)',EN:'English (EN)'}[l]:'Not set'}</option>`).join('')}</select></label><label class="f">Rarity<input name="rarity" value="${esc(c&&c.rarity||'')}" placeholder="Illustration Rare"></label></div></div>
+  ${fold('More details','Finish, description, photo links',`<label class="f">Finish<select name="finish">${opt(D.finishes,c&&c.finish||'Regular')}</select></label>
+    <label class="f">Description<textarea name="description" placeholder="Size, paper, what's on it, any flaws">${esc(c?c.description:'')}</textarea></label>
+    <label class="f">Front photo link<input type="url" data-link="front" value="${esc(form.front)}"></label><label class="f" style="margin:0">Back photo link<input type="url" data-link="back" value="${esc(form.back)}"></label>`,c&&c.description?'open':'')}
+  <label class="sw"><span>Show in the shop</span><input class="tgl" type="checkbox" name="show"${!c||c.show?' checked':''}></label>
+  ${c?'<button type="button" class="btn plain wide" style="margin:8px 0 16px;color:var(--bad)" data-del>Delete card</button>':''}
+  <div class="stick"><button class="btn main wide">${c?'Save changes':'Add to shop'}</button></div></form>`);
+  typeUi();mark()}
+const mark=()=>{document.querySelectorAll('[data-card],[data-order]').forEach(r=>r.classList.toggle('sel',!!cur&&(r.dataset.card||r.dataset.order)===cur))};
+function thumb(raw){const m=String(raw||'').match(/(?:\/d\/|id=)([\w-]{20,})/);const src=m?`https://drive.google.com/thumbnail?id=${m[1]}&sz=w600`:/^https:\/\//.test(raw||'')?raw:'';
   return src?`<img src="${esc(src)}" alt="">`:'<div class="ph0">No photo</div>'}
-function typeUi(){const d=form.type==='Digital';document.querySelectorAll('[data-phys]').forEach(e=>e.hidden=d);document.querySelectorAll('[data-dig]').forEach(e=>e.hidden=!d);document.querySelectorAll('[data-card]').forEach(e=>e.hidden=form.type!=='Physical');document.querySelectorAll('[data-off]').forEach(e=>e.hidden=form.type!=='Physical'||!form.official);document.querySelectorAll('[data-art]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.art==='official')===!!form.official));
-  document.querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===form.type));
-  const s=document.querySelector('#cf [name=condition]');if(s)$('ci').textContent=COND[s.value]||''}
-
-const shrink=(file,max)=>new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));
-  const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  URL.revokeObjectURL(img.src);c.toBlob(b=>res(b),'image/jpeg',.88)};img.onerror=rej;img.src=URL.createObjectURL(file)});
-const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
-function busy(on,msg){document.querySelectorAll('#sheet button,#sheet input,#sheet select,#sheet textarea').forEach(b=>b.disabled=on);if(on)toast(msg||'Saving…')}
+function typeUi(){const all=(s,f)=>$('sheet').querySelectorAll(s).forEach(f),phys=form.type==='Physical';
+  all('[data-phys]',e=>e.hidden=form.type==='Digital');all('[data-dig]',e=>e.hidden=form.type!=='Digital');all('[data-card-only]',e=>e.hidden=!phys);all('[data-off]',e=>e.hidden=!phys||!form.official);
+  all('[data-art]',b=>b.setAttribute('aria-pressed',(b.dataset.art==='official')===form.official));all('[data-type]',b=>b.setAttribute('aria-pressed',b.dataset.type===form.type));
+  $('ci').textContent=COND[$('cf').elements.condition.value]||''}
 async function uploadPhoto(side,file){busy(true,'Uploading photo…');
-  try{const blob=await shrink(file,1600);const r=await api('adminShopUpload',['photo',file.name.replace(/\.\w+$/,'')+'.jpg','image/jpeg',await b64(blob)]);
-    form[side]=r.url;const box=document.querySelector(`.pic[data-side=${side}]`);box.querySelector('img,.ph0').outerHTML=`<img src="${esc(r.thumb)}" alt="">`;box.querySelector('[data-link]').value=r.url;toast('Photo added')}
+  try{const blob=await shrink(file,1600,.88,true);const r=await send('adminShopUpload',['photo',file.name.replace(/\.\w+$/,'')+'.jpg','image/jpeg',await b64(blob)]);
+    form[side]=r.url;const box=document.querySelector(`.pic[data-side=${side}]`);box.querySelector('img,.ph0').outerHTML=`<img src="${esc(r.thumb)}" alt="">`;document.querySelector(`[data-link=${side}]`).value=r.url;dirty=true;toast('Photo added')}
   catch(e){toast(e.message,true)}finally{busy(false)}}
 async function uploadFile(file){if(file.size>34e6)return toast('Over 34 MB: put it in Google Drive and paste the link instead.',true);busy(true,'Uploading file…');
-  try{const r=await api('adminShopUpload',['file',file.name,file.type||'application/octet-stream',await b64(file)]);form.file=r.url;document.querySelector('#cf [name=file]').value=r.url;toast('File uploaded')}
+  try{const r=await send('adminShopUpload',['file',file.name,file.type||'application/octet-stream',await b64(file)]);form.file=r.url;$('cf').elements.file.value=r.url;$('fileState').textContent='Replace the file';dirty=true;toast('File uploaded')}
   catch(e){toast(e.message,true)}finally{busy(false)}}
-function saveCard(e){e.preventDefault();const f=new FormData(e.target);
+function saveCard(e){e.preventDefault();const f=new FormData(e.target),link=s=>document.querySelector(`[data-link=${s}]`).value.trim();
   const c={id:cur,name:f.get('name'),type:form.type,price:f.get('price'),stock:f.get('stock'),condition:f.get('condition'),finish:f.get('finish'),description:f.get('description'),
-    front:document.querySelector('[data-link=front]').value.trim(),back:document.querySelector('[data-link=back]').value.trim(),file:f.get('file')||'',show:!!f.get('show'),official:form.type==='Physical'&&!!form.official,set:f.get('set')||'',number:f.get('number')||'',language:f.get('language')||'',rarity:f.get('rarity')||''};
+    front:link('front'),back:link('back'),file:f.get('file')||'',show:!!f.get('show'),official:form.type==='Physical'&&form.official,set:f.get('set')||'',number:f.get('number')||'',language:f.get('language')||'',rarity:f.get('rarity')||''};
   if(!c.name.trim())return toast('Please add a name',true);if(!(parseFloat(c.price)>=0))return toast('Please add a price',true);
-  busy(true);api('adminShopSave',[c]).then(r=>{const i=D.cards.findIndex(x=>x.id===r.id);if(i>-1)D.cards[i]=r;else D.cards.push(r);render();$('dlg').close();toast(cur?'Card saved':'Card added to the shop 🎉')})
+  busy(true);send('adminShopSave',[c]).then(r=>{const i=D.cards.findIndex(x=>x.id===r.id),isNew=i<0;if(isNew)D.cards.push(r);else D.cards[i]=r;keep('adminShop',D);dirty=false;closeSheet(true);render();toast(isNew?'Card added to the shop':'Card saved')})
     .catch(er=>toast(er.message,true)).finally(()=>busy(false))}
 
-/* ---- orders */
-const NEXT={'Waiting for payment':['Paid','Mark as paid · emails buyer'],'Paid':['Shipped','Mark as shipped · emails tracking'],'Shipped':['Delivered','Mark as delivered']};
-function openOrder(id){const o=D.orders.find(x=>x.id===id);if(!o)return;cur=id;const nx=NEXT[o.status];const digOnly=!o.shipTo;
-  $('sheet').innerHTML=`<div class="sh-h"><div><h2>${esc(o.buyer)}</h2></div><button class="ib" data-close aria-label="Close">✕</button></div>
-  <p class="meta"><b>${esc(o.id)}</b> · ${esc(o.received)}<br><a href="mailto:${esc(o.email)}">${esc(o.email)}</a>${o.phone?` · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a>`:''}</p>
-  <div class="chips"><span class="chip st">${esc(o.status)}</span><span class="chip ${o.payment==='Paid'?'paid':'unpaid'}">${esc(o.payment)}</span>${o.paidVia?`<span class="chip">${esc(o.paidVia)}</span>`:''}</div><div style="height:12px"></div>
-  ${o.status==='Waiting for shipping quote'?`<div class="sec"><h3>Send shipping quote · ${esc(o.country)}</h3><div class="grid2"><label class="f">Shipping (USD)<input id="quote" inputmode="decimal" placeholder="40"></label><label class="f">Courier<input id="qcourier" list="couriers" placeholder="DHL Express"></label></div>
-    <datalist id="couriers"><option>Pos Indonesia</option><option>Lion Parcel</option><option>Airway Go</option><option>Aramex</option><option>UPS</option><option>DHL Express</option></datalist>
-    <button class="btn rose" style="width:100%" data-quote>Send quote · emails payment buttons</button></div>`
-  :o.status==='Paid'&&!digOnly?`<div class="sec"><h3>Ship it</h3><div class="grid2"><label class="f">Courier<input id="courier" list="couriers" value="${esc(o.courier)}" placeholder="JNE"></label><label class="f">Tracking number<input id="tracking" value="${esc(o.tracking)}"></label></div>
-    <datalist id="couriers"><option>JNE</option><option>J&amp;T</option><option>SiCepat</option><option>AnterAja</option><option>Pos Indonesia</option><option>EMS</option><option>DHL</option></datalist>
-    <button class="btn rose" style="width:100%" data-ship>Mark as shipped · emails tracking</button></div>`
-  :nx?`<button class="btn rose" style="width:100%;margin-bottom:12px" data-set="${nx[0]}">${digOnly&&nx[0]==='Paid'?'Mark as paid · emails download link':nx[1]}</button>`:''}
-  <div class="sec"><h3>Items</h3><pre style="color:var(--ink)">${esc(o.items)}</pre>
-    <div style="margin-top:8px;font-size:15px">Cards ${money(o.subtotal)}${o.status==='Waiting for shipping quote'?' · shipping to quote':`${o.shipTo?` · shipping ${money(o.shipping)}`:''} · <b>total ${money(o.total)}</b>`}</div></div>
-  ${o.shipTo?`<div class="sec"><h3>Ship to <button class="copy" data-copy>Copy</button></h3><pre style="color:var(--ink)" id="addr">${esc(o.shipTo)}${o.phone?'\n'+esc(o.phone):''}</pre></div>`:''}
-  ${o.note?`<div class="sec"><h3>Buyer's note</h3><pre style="color:var(--ink)">${esc(o.note)}</pre></div>`:''}
-  <div class="sec"><h3>My notes</h3><textarea id="notes" placeholder="Only you see this">${esc(o.notes)}</textarea><button class="btn" style="width:100%;margin-top:8px" data-notes>Save notes</button></div>
-  ${o.status!=='Cancelled'?`<button class="btn" style="width:100%" data-cancel>Cancel order · cards go back in stock</button>`:''}`;
-  $('dlg').showModal()}
-function change(ch,label){busy(true);api('adminShopOrder',[cur,ch]).then(r=>{const i=D.orders.findIndex(o=>o.id===r.order.id);if(i>-1)D.orders[i]=r.order;
-  if(ch.status==='Cancelled')return load(true).then(()=>{$('dlg').close();toast(label)});render();openOrder(r.order.id);toast(label+(r.emailed?' · buyer emailed ✉️':''))})
-  .catch(e=>toast(e.message,true)).finally(()=>busy(false))}
+/* ---- one order */
+function nextBox(o){const who=first(o.buyer),dig=!o.shipTo;
+  const list=(id,a)=>`<datalist id="${id}">${a.map(x=>`<option>${esc(x)}</option>`).join('')}</datalist>`;
+  const names=[...new Set([...D.settings.couriers.filter(c=>(c.area==='abroad')===!!abroad(o.country)).map(c=>c.name),...(abroad(o.country)?[]:['J&T','SiCepat','AnterAja'])])];
+  if(o.status==='Waiting for shipping quote')return `<div class="sec next"><h3 style="margin-bottom:10px">Send a shipping price to ${esc(o.country)}</h3><div class="grid2"><label class="f">Shipping (USD)<input id="quote" inputmode="decimal" placeholder="40"></label><label class="f">Courier<input id="qcourier" list="couriers"></label></div>${list('couriers',names)}
+    <button type="button" class="btn main wide" data-quote>Send the total to ${esc(who)}</button>${mailLine(true,who,'the total and payment buttons by email')}</div>`;
+  if(o.status==='Paid'&&!dig)return `<div class="sec next"><h3 style="margin-bottom:10px">Pack and ship</h3><div class="grid2"><label class="f">Courier<input id="courier" list="couriers" value="${esc(o.courier)}"></label><label class="f">Tracking number<input id="tracking" value="${esc(o.tracking)}" autocomplete="off"></label></div>${list('couriers',names)}
+    <button type="button" class="btn main wide" data-ship>Mark as shipped</button>${mailLine(true,who)}</div>`;
+  if(o.status==='Waiting for payment')return `<div class="sec next"><h3>Waiting for payment</h3><p class="sub" style="margin:2px 0 10px">${holdLeft(o)}. Ko-fi payments with the order number are marked paid by themselves.</p><button type="button" class="btn main wide" data-set="Paid">Mark as paid</button>${mailLine(true,who,dig?'the download link by email':'')}</div>`;
+  if(o.status==='Shipped')return `<div class="sec next"><h3 style="margin-bottom:10px">On its way${o.tracking?`: ${esc(o.courier)} ${esc(o.tracking)}`:''}</h3><button type="button" class="btn main wide" data-set="Delivered">Mark as delivered</button>${mailLine(true,who)}</div>`;
+  return ''}
+function openOrder(id,same){const o=order(id);if(!o)return;
+  const typed=same&&cur===id&&$('notes')?$('notes').value:null;if(cur!==id)saveNotes();cur=id;dirty=false;form=null;
+  const quote=o.status==='Waiting for shipping quote';
+  showSheet(sheetHead(o.buyer||o.id,`${esc(o.id)} · ${esc(o.received)}`)+`${nextBox(o)}
+  <div class="sec"><h3>Items</h3><p class="quote">${esc(o.items)}</p><dl style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><div><dt>Cards</dt><dd>${money(o.subtotal)}</dd></div>${o.shipTo?`<div><dt>Shipping</dt><dd>${quote?'Not set yet':money(o.shipping)+(o.courier?' · '+esc(o.courier):'')}</dd></div>`:''}${quote?'':`<div><dt>Total</dt><dd><b>${money(o.total)}</b> · ${esc(o.payment)}${o.paidVia?` with ${esc(o.paidVia)}`:''}</dd></div>`}</dl></div>
+  ${o.shipTo?`<div class="sec"><h3>Ship to <button type="button" class="copy" data-addr>Copy address</button></h3><p class="quote" id="addr">${esc(o.shipTo)}${o.phone?'\n'+esc(o.phone):''}</p></div>`:''}
+  ${o.note?`<div class="sec"><h3>Buyer's note</h3><p class="quote">${esc(o.note)}</p></div>`:''}
+  ${notesHtml(typed!=null?typed:o.notes)}
+  <div class="sec"><h3>Buyer</h3><dl><div><dt>Email</dt><dd><a href="mailto:${esc(o.email)}">${esc(o.email)}</a></dd></div>${o.phone?`<div><dt>Phone</dt><dd><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></dd></div>`:''}</dl></div>
+  ${o.status!=='Cancelled'?'<button type="button" class="btn plain wide" style="color:var(--bad)" data-cancel>Cancel this order</button>':''}`,same);mark()}
+function put(o){const i=D.orders.findIndex(x=>x.id===o.id);if(i>-1)D.orders[i]=o;keep('adminShop',D);render();if(cur===o.id&&$('dlg').open)openOrder(o.id,true)}
+function change(ch,label,shown,mails){const old=order(cur);
+  undoable(label+(mails?`. ${first(old.buyer)} gets the email in a few seconds`:''),
+    ()=>api('adminShopOrder',[old.id,ch]).then(r=>{put(r.order);if(r.emailed)toast(`Saved. ${first(old.buyer)} was emailed`)}),()=>put({...old,notes:(order(old.id)||old).notes}));
+  put({...old,...shown})}
+async function saveNotes(){const n=$('notes'),o=cur&&order(cur);if(!n||!o||n.value===o.notes)return;
+  const v=n.value,was=o.notes,say=t=>{if($('noteState')&&cur===o.id)$('noteState').textContent=t};o.notes=v;say('Saving…');
+  try{await send('adminShopOrder',[o.id,{notes:v}]);keep('adminShop',D);say('Saved')}catch(e){const c=order(o.id);if(c)c.notes=was;say('Not saved');toast('Notes not saved: '+e.message,true)}}
+async function cancel(){const o=order(cur);if(!await ask('Cancel this order?',`${o.buyer} gets an email, and the cards go back in stock.`,'Cancel order','Keep it'))return;
+  busy(true);send('adminShopOrder',[o.id,{status:'Cancelled'}]).then(()=>load(true)).then(()=>{closeSheet(true);toast('Order cancelled')}).catch(e=>toast(e.message,true)).finally(()=>busy(false))}
 
-/* ---- settings */
-function settings(){const s=D.settings;
-  $('list').innerHTML=`<form id="sf">
-  <label class="sw"><input type="checkbox" name="open"${s.open?' checked':''}> Checkout open</label>
-  <div class="sec"><h3>Shipping (Rupiah per order)</h3>
-  <p class="hint">Buyers see these in US dollars at today's exchange rate${D.fx&&D.fx.rate?`: <b>Rp ${Math.round(D.fx.rate).toLocaleString('id-ID')} per $1</b>${D.fx.date?' ('+esc(D.fx.date)+')':''}${D.fx.live?'':' · last known rate'}`:''}, rounded up to whole dollars.</p>
-  <label class="f">Add to the dollar price (%) <small>(0 = exact rate; e.g. 3 for PayPal fees)</small><input name="fxMarkup" inputmode="decimal" value="${esc(s.fxMarkup==null?3:s.fxMarkup)}"></label>
-  <label class="f">Your country<input name="homeCountry" value="${esc(s.homeCountry)}"></label>
-  ${s.couriers.map(c=>`<div class="sec" style="background:var(--bg);margin-bottom:8px" data-cour="${esc(c.id)}">
-    <label class="sw" style="margin:0 0 8px"><input type="checkbox" data-k="on"${c.on?' checked':''}> ${esc(c.name)} · ${c.area==='home'?'inside '+esc(s.homeCountry):'abroad'}</label>
-    <label class="f">Name buyers see<input data-k="name" value="${esc(c.name)}"></label>
-    <div class="grid2"><label class="f">${c.area==='abroad'?'Price, other countries (Rp, 0 = not offered)':'Price (Rp)'}<input data-k="price" inputmode="decimal" value="${esc(c.price)}"></label><label class="f">Delivery time<input data-k="days" value="${esc(c.days)}"></label></div>
-    ${c.area==='abroad'?`<div class="grid2"><label class="f">To the US <small>(0 = as above)</small><input data-k="priceUS" inputmode="decimal" value="${esc(c.priceUS||0)}"></label><label class="f">To the UK <small>(0 = as above)</small><input data-k="priceUK" inputmode="decimal" value="${esc(c.priceUK||0)}"></label></div>
-    <label class="f">More countries <small>(one per line, e.g. Japan: 30)</small><textarea data-k="rates" style="min-height:64px" placeholder="Japan: 30
-Australia: 35">${esc(Object.entries(c.rates||{}).map(([k,v])=>k+': '+v).join('\n'))}</textarea></label>
-    <label class="sw" style="margin:0 0 8px;font-weight:600"><input type="checkbox" data-k="insurable"${c.insurable?' checked':''}> Buyer can add insurance</label>`:''}
-    <label class="f">Short note at checkout <small>(one line, optional)</small><input data-k="note" value="${esc(c.note||'')}" placeholder="UK: import tax included"></label>
-    <label class="f">Full terms <small>(behind a tap)</small><textarea data-k="terms" style="min-height:64px">${esc(c.terms||'')}</textarea></label></div>`).join('')}
-  <div class="sec"><h3>Digital bundle</h3><div class="grid2"><label class="f">Any … digital cards <small>(0 = off)</small><input name="bundleQty" inputmode="numeric" value="${esc(s.bundleQty==null?3:s.bundleQty)}"></label><label class="f">for (USD)<input name="bundlePrice" inputmode="decimal" value="${esc(s.bundlePrice==null?10:s.bundlePrice)}"></label></div></div>
-  <div class="grid2"><label class="f">Insurance price (Rp)<input name="insurance" inputmode="decimal" value="${esc(s.insurance)}"></label><label class="f">Insurance required from (USD of cards) <small>(0 = always optional)</small><input name="insureOver" inputmode="decimal" value="${esc(s.insureOver==null?100:s.insureOver)}"></label></div>
-  <label class="f">Shipping terms for every order abroad<textarea name="shippingTerms" style="min-height:90px">${esc(s.shippingTerms||'')}</textarea></label>
-  <p class="hint">Buyers only see couriers that are ticked and have a price for their country. Airway Express quote (22 Dec 2026, 0.5 kg, excl. duty and tax): DHL Rp 1.158.000 US / 1.405.000 UK, UPS 942.000 / 814.160, Aramex 722.000 / 596.000, Airway Go 722.000 / 377.000, insurance Rp 250.000. Lion Parcel Rp 815.000. DHL envelope: DHL direct, Rp 859.883 to London.</p>
-  <label class="sw"><input type="checkbox" name="shipAbroad"${s.shipAbroad?' checked':''}> Ship physical cards abroad</label>
-  <label class="sw"><input type="checkbox" name="quoteOther"${s.quoteOther!==false?' checked':''}> Other countries (not US/UK): I email a shipping quote first</label>
-  <label class="f">Message buyers see about the quote<textarea name="quoteNote" style="min-height:64px">${esc(s.quoteNote||'')}</textarea></label>
-  <p class="hint" style="margin-top:-6px">Off: physical cards ship inside ${esc(s.homeCountry)} only, digital cards sell everywhere.</p>
-  <label class="f">Free shipping from (cards total, 0 = never)<input name="freeOver" inputmode="decimal" value="${esc(s.freeOver)}"></label>
-  <label class="f">I ship within<input name="shipDays" value="${esc(s.shipDays)}"></label>
-  <p class="hint">Digital-only orders never pay shipping.</p></div>
-  <div class="sec"><h3>Payment</h3>
-  <label class="f">Hold unpaid orders for (days)<input name="holdDays" inputmode="numeric" value="${esc(s.holdDays)}"></label>
-  <label class="f">Extra payment info in the email <small>(optional)</small><textarea name="payNote" placeholder="Local buyers can also pay by bank transfer: BCA 1234567 a/n ...">${esc(s.payNote)}</textarea></label>
-  <p class="hint">The email always has the PayPal button with the exact total, and Ko-fi. Ko-fi payments with the order number in the note are marked paid by themselves.</p></div>
-  <button class="btn rose" style="width:100%">Save settings</button></form>`}
+/* ---- settings: one line per topic, open only what you need */
+function settings(){const s=D.settings,v=x=>esc(x==null?'':x);if(!s.couriers.length&&!s.homeCountry){$('list').innerHTML='';return}
+  const f=(label,name,val,o='')=>`<label class="f">${label}<input name="${name}" value="${v(val)}" ${o}></label>`,num='inputmode="decimal"';
+  const sw=(label,name,on)=>`<label class="sw"><span>${label}</span><input class="tgl" type="checkbox" name="${name}"${on?' checked':''}></label>`;
+  const price=c=>{if(c.area==='home')return +c.price?money(c.price):'Free';const r=Object.keys(c.rates||{}).length;
+    return [+c.priceUS&&`US ${money(c.priceUS)}`,+c.priceUK&&`UK ${money(c.priceUK)}`,r&&`${r} more ${r===1?'country':'countries'}`,+c.price&&`others ${money(c.price)}`].filter(Boolean).join(' · ')||'No price yet'};
+  const cour=c=>`<details class="fold" data-cour="${esc(c.id)}"><summary><div><b>${esc(c.name)}</b><div class="sub">${price(c)}</div></div><input class="tgl" type="checkbox" data-k="on"${c.on?' checked':''} aria-label="Offer ${esc(c.name)}"><span class="chev">${icon('chev')}</span></summary><div class="in">
+    <label class="f">Name buyers see<input data-k="name" value="${v(c.name)}"></label>
+    ${c.area==='abroad'?`<div class="grid2"><label class="f">To the US (USD)<input data-k="priceUS" ${num} value="${v(c.priceUS||0)}"></label><label class="f">To the UK (USD)<input data-k="priceUK" ${num} value="${v(c.priceUK||0)}"></label></div>
+    <label class="f">More countries <small>(one per line)</small><textarea data-k="rates" placeholder="Japan: 30&#10;Australia: 35">${esc(Object.entries(c.rates||{}).map(([k,x])=>k+': '+x).join('\n'))}</textarea></label>`:''}
+    <div class="grid2"><label class="f">${c.area==='abroad'?'All other countries (USD)':'Price (USD)'}<input data-k="price" ${num} value="${v(c.price)}"></label><label class="f">Delivery time<input data-k="days" value="${v(c.days)}"></label></div>
+    ${c.area==='abroad'?`<p class="hint" style="margin:-4px 0 10px">0 means no price for that place.</p><label class="sw"><span>Buyer can add insurance</span><input class="tgl" type="checkbox" data-k="insurable"${c.insurable?' checked':''}></label>`:''}
+    <label class="f">Short note at checkout<input data-k="note" value="${v(c.note)}" placeholder="UK: import tax included"></label>
+    <label class="f" style="margin:0">Full terms<textarea data-k="terms">${v(c.terms)}</textarea></label></div></details>`;
+  const home=s.couriers.filter(c=>c.area==='home'),out=s.couriers.filter(c=>c.area==='abroad'),on=l=>`${l.filter(c=>c.on).length} of ${l.length} couriers on`;
+  $('sum').innerHTML='Tap a topic to change it';
+  $('list').innerHTML=`<form id="sf" class="set">
+  <div class="sec">${sw('Checkout is open','open',s.open)}</div>
+  ${fold('Shipping inside '+esc(s.homeCountry),on(home),f('Your country','homeCountry',s.homeCountry)+home.map(cour).join(''))}
+  ${fold('Shipping abroad',s.shipAbroad?on(out):'Off',sw('Ship physical cards abroad','shipAbroad',s.shipAbroad)+`<p class="lb" style="margin-top:8px">Couriers</p>`+out.map(cour).join('')+
+    sw('Other countries: I email a price first','quoteOther',s.quoteOther!==false)+`<label class="f">What buyers read about that<textarea name="quoteNote">${v(s.quoteNote)}</textarea></label>
+    <label class="f" style="margin:0">Terms for every order abroad<textarea name="shippingTerms" style="min-height:130px">${v(s.shippingTerms)}</textarea></label>
+    <p class="hint">Where the prices come from (22 Dec 2026, 0.5 kg, without duty and tax): Airway Express quoted DHL Rp 1.158.000 US / 1.405.000 UK, UPS 942.000 / 814.160, Aramex 722.000 / 596.000, Airway Go 722.000 / 377.000, insurance Rp 250.000. Lion Parcel Rp 815.000. DHL envelope Rp 859.883 to London.</p>`)}
+  ${fold('Insurance',`${money(s.insurance)} per order${s.insureOver!=null?+s.insureOver?`, added from ${money(s.insureOver)} of cards`:', always optional':''}`,`<div class="grid2">${f('Price (USD)','insurance',s.insurance,num)}${f('Add by itself from (USD)','insureOver',s.insureOver==null?100:s.insureOver,num)}</div><p class="hint" style="margin-top:0">The second number is the value of the cards. 0 means buyers always choose.</p>`)}
+  ${fold('Offers',[+s.bundleQty&&`Any ${s.bundleQty} digital for ${money(s.bundlePrice)}`,+s.freeOver?`free shipping from ${money(s.freeOver)}`:''].filter(Boolean).join(' · ')||'None',`<div class="grid2">${f('Digital cards in a bundle','bundleQty',s.bundleQty==null?3:s.bundleQty,'inputmode="numeric"')}${f('Bundle price (USD)','bundlePrice',s.bundlePrice==null?10:s.bundlePrice,num)}</div>${f('Free shipping when cards cost (USD)','freeOver',s.freeOver,num)}<p class="hint" style="margin-top:0">0 turns an offer off.</p>`)}
+  ${fold('Payment and packing',`Unpaid orders are held ${plural(+s.holdDays,'day')}`,`<div class="grid2">${f('Hold unpaid orders (days)','holdDays',s.holdDays,'inputmode="numeric"')}${f('I ship within','shipDays',s.shipDays)}</div>
+    <label class="f" style="margin:0">Extra payment info in the email<textarea name="payNote" placeholder="Local buyers can also pay by bank transfer: BCA 1234567 a/n ...">${v(s.payNote)}</textarea></label><p class="hint">PayPal and Ko-fi buttons are always in the email.</p>`)}
+  </form>`}
+function saveSettings(e){e.preventDefault();const F=e.target,s=Object.fromEntries(new FormData(F));['open','shipAbroad','quoteOther'].forEach(k=>s[k]=F.elements[k].checked);
+  s.couriers=[...F.querySelectorAll('[data-cour]')].map(b=>{const o={id:b.dataset.cour};b.querySelectorAll('[data-k]').forEach(i=>o[i.dataset.k]=i.type==='checkbox'?i.checked:i.value);return o});
+  const b=$('save').querySelector('button');b.disabled=true;toast('Saving…');
+  send('adminShopSettings',[s]).then(r=>{D.settings=r;keep('adminShop',D);setDirty=false;$('save').hidden=true;const open=[...F.querySelectorAll('details')].map(d=>d.open);render();document.querySelectorAll('#sf details').forEach((d,i)=>d.open=open[i]);toast('Settings saved')}).catch(er=>toast(er.message,true)).finally(()=>b.disabled=false)}
 
-if(!KEY){$('lock').hidden=false}else{
-  load();
-  $('reload').addEventListener('click',()=>load());
-  $('add').addEventListener('click',()=>cardForm(null));
-  $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}});
-  $('list').addEventListener('click',e=>{const b=e.target.closest('[data-card],[data-order]');if(!b)return;b.dataset.card?cardForm(b.dataset.card):openOrder(b.dataset.order)});
-  $('list').addEventListener('submit',e=>{if(e.target.id!=='sf')return;e.preventDefault();const f=new FormData(e.target);const s=Object.fromEntries(f);s.open=!!f.get('open');s.shipAbroad=!!f.get('shipAbroad');s.quoteOther=!!f.get('quoteOther');
-    s.couriers=[...e.target.querySelectorAll('[data-cour]')].map(b=>{const o={id:b.dataset.cour};b.querySelectorAll('[data-k]').forEach(i=>o[i.dataset.k]=i.type==='checkbox'?i.checked:i.value);return o});
-    toast('Saving…');api('adminShopSettings',[s]).then(r=>{D.settings=r;render();toast('Settings saved')}).catch(er=>toast(er.message,true))});
+sheetDirty=()=>!!$('cf')&&dirty;
+onSheetClose=()=>{saveNotes();cur=null;form=null;dirty=false;$('sheet').innerHTML='';mark()};
+const leaveSettings=async()=>!setDirty||ask('Leave without saving?','Your changed settings will be lost.','Leave','Keep editing');
+
+page=VIEWS[location.hash]||'orders';head();
+if(start(load)){
+  addEventListener('hashchange',go);
+  $('menu').addEventListener('click',async e=>{const a=e.target.closest('a');if(!a||!setDirty&&!$('dlg').open)return;e.preventDefault();const h=a.getAttribute('href');
+    if(!await leaveSettings()||!await closeSheet())return;setDirty=false;h.startsWith(PAGE_SHOP)?location.hash=h.split('#')[1]:location.href=h});
+  addEventListener('beforeunload',e=>{if(setDirty||sheetDirty())e.preventDefault()});
+  $('head').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.id==='reload'){if(await leaveSettings()){setDirty=false;$('save').hidden=true;load()}}
+    else if(b.dataset.view){view=b.dataset.view;q=$('q').value='';render()}
+    else if(b.dataset.kind){kind=b.dataset.kind;render()}});
+  $('head').addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value.trim();render()}});
+  $('add').addEventListener('click',async()=>{if(await canLeave())cardForm(null)});
+  $('list').addEventListener('click',async e=>{const b=e.target.closest('[data-card],[data-order]');if(!b||!await canLeave())return;b.dataset.card?cardForm(b.dataset.card):openOrder(b.dataset.order)});
+  $('list').addEventListener('submit',e=>{if(e.target.id==='sf')saveSettings(e)});
+  $('list').addEventListener('input',e=>{if(e.target.closest('#sf')){setDirty=true;$('save').hidden=false}});
   $('sheet').addEventListener('submit',e=>{if(e.target.id==='cf')saveCard(e)});
-  $('sheet').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
-    if(t.hasAttribute('data-close'))$('dlg').close();
-    else if(t.dataset.type){form.type=t.dataset.type;typeUi()}
-    else if(t.dataset.art){form.official=t.dataset.art==='official';typeUi()}
-    else if(t.hasAttribute('data-del')){if(confirm('Delete this card? Past orders keep their details.'))api('adminShopDelete',[cur]).then(()=>{D.cards=D.cards.filter(c=>c.id!==cur);render();$('dlg').close();toast('Card deleted')}).catch(er=>toast(er.message,true))}
-    else if(t.dataset.set)change({status:t.dataset.set},`Status: ${t.dataset.set}`);
-    else if(t.hasAttribute('data-quote')){const q=$('quote').value.trim();if(!(parseFloat(q)>=0))return toast('Enter the shipping price in USD',true);change({quote:q,courier:$('qcourier').value.trim()},'Quote sent')}
-    else if(t.hasAttribute('data-ship')){const tr=$('tracking').value.trim();if(!tr&&!confirm('Ship without a tracking number?'))return;change({status:'Shipped',courier:$('courier').value.trim(),tracking:tr},'Marked as shipped')}
-    else if(t.hasAttribute('data-cancel')){if(confirm('Cancel this order? Its cards go back in stock and the buyer gets an email.'))change({status:'Cancelled'},'Order cancelled')}
-    else if(t.hasAttribute('data-notes'))change({notes:$('notes').value},'Notes saved');
-    else if(t.hasAttribute('data-copy')){navigator.clipboard.writeText($('addr').textContent).then(()=>toast('Address copied'))}});
+  $('sheet').addEventListener('input',e=>{if(e.target.closest('#cf'))dirty=true});
+  $('sheet').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const s=t.dataset;
+    if(s.type){form.type=s.type;dirty=true;typeUi()}
+    else if(s.art){form.official=s.art==='official';dirty=true;typeUi()}
+    else if('del' in s){const id=cur;if(await ask('Delete this card?','It leaves the shop for good. Past orders keep their details.','Delete','Keep it')){busy(true);send('adminShopDelete',[id]).then(()=>{D.cards=D.cards.filter(c=>c.id!==id);keep('adminShop',D);closeSheet(true);render();toast('Card deleted')}).catch(er=>toast(er.message,true)).finally(()=>busy(false))}}
+    else if(s.set){const o=order(cur),paid=s.set==='Paid';change({status:s.set},paid?'Marked as paid':'Marked as delivered',{status:paid&&!o.shipTo?'Delivered':s.set,payment:paid?'Paid':o.payment},true)}
+    else if('quote' in s){const v=$('quote').value.trim(),n=parseFloat(v),c=$('qcourier').value.trim();if(!(n>=0))return toast('Enter the shipping price in USD',true);change({quote:v,courier:c},'Shipping price set',{status:'Waiting for payment',shipping:n,total:+order(cur).subtotal+n,courier:c},true)}
+    else if('ship' in s){const tr=$('tracking').value.trim(),c=$('courier').value.trim();if(!tr&&!await ask('No tracking number?','PayPal only protects you on a lost parcel if you have tracking.','Ship anyway'))return;change({status:'Shipped',courier:c,tracking:tr},'Marked as shipped',{status:'Shipped',courier:c,tracking:tr},true)}
+    else if('cancel' in s)cancel();
+    else if('addr' in s)copyText($('addr').textContent,'Address')});
   $('sheet').addEventListener('change',e=>{const t=e.target;
-    if(t.dataset.photo&&t.files[0]){uploadPhoto(t.dataset.photo,t.files[0]);t.value=''}
-    else if(t.hasAttribute('data-dfile')&&t.files[0]){uploadFile(t.files[0]);t.value=''}
-    else if(t.dataset.link){const box=t.closest('.pic');box.querySelector('img,.ph0').outerHTML=thumbHtml(t.value.trim())}
+    if(t.id==='notes')saveNotes();
+    else if(t.dataset.photo&&t.files[0]){uploadPhoto(t.dataset.photo,t.files[0]);t.value=''}
+    else if('dfile' in t.dataset&&t.files[0]){uploadFile(t.files[0]);t.value=''}
+    else if(t.dataset.link)document.querySelector(`.pic[data-side=${t.dataset.link}]`).querySelector('img,.ph0').outerHTML=thumb(t.value.trim());
     else if(t.name==='condition')typeUi()});
-  $('dlg').addEventListener('close',()=>{cur=null});
-  $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 }
 }
 </script>
