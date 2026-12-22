@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="studio.css?v=2">
 </head>
 <body>
-<script src="studio.js?v=2"></script>
+<script src="studio.js?v=3"></script>
 <script>
 {
 const COND={'Near Mint':'Like new, crisp corners. Your new prints.','Lightly Played':'Tiny edge wear or light scratches.','Moderately Played':'Visible wear or a small crease.','Heavily Played':'Lots of wear or creases, still whole.','Damaged':'Tears, bends or stains.'};
@@ -36,7 +36,7 @@ function head(){const t={orders:'Shop orders',cards:'Cards',settings:'Shop setti
   $('head').innerHTML=`<div class="top"><h1>${t}</h1><button type="button" class="ib" id="reload" aria-label="Refresh">${icon('refresh')}</button></div>
   <p class="sum" id="sum"${form?' style="margin:0"':''}></p>${form?'':`<div class="find"><label class="search">${icon('search')}<input id="q" type="search" placeholder="${page==='cards'?'Card name':'Name or number'}" aria-label="Search ${t.toLowerCase()}" autocomplete="off"></label>
   ${page==='orders'?'<div class="seg" id="views"><button type="button" data-view="todo">Open</button><button type="button" data-view="done">Finished</button></div>':''}</div>${page==='cards'?'<div class="filters" id="filters"></div>':''}`}`;
-  $('add').hidden=page!=='cards'}
+  $('add').hidden=page!=='cards';drawMenu(page)}
 function go(){const p=VIEWS[location.hash]||'orders';if(p===page)return;page=p;q='';kind='all';view='todo';setDirty=false;$('save').hidden=true;head();if(p==='gacha')loadGacha();else{render();if(!fresh)load(true)}scrollTo(0,0)}
 
 const ORD={'Waiting for shipping quote':['Send a shipping price','truck'],'Paid':['Pack and ship','box'],'Waiting for payment':['Waiting for payment','wait'],'Shipped':['On its way','truck'],'Delivered':['Delivered','check'],'Cancelled':['Cancelled','close']};

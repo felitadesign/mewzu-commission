@@ -23,7 +23,7 @@ const KEY=localStorage.getItem(KK);
 let PIN=localStorage.getItem(PK)||'';
 const api=(action,args)=>{const body=JSON.stringify({action,args:[KEY+'|'+PIN,...args]});
   return fetch(API_URL,{method:'POST',body,keepalive:body.length<50000}).then(r=>r.text()).then(t=>{let j;try{j=JSON.parse(t)}catch(e){throw new Error('The system is updating. Try again in a minute.')}
-    if(!j.ok)throw new Error(j.error||'Something went wrong');return j.data})};
+    if(!j.ok)throw new Error(j.error==='Unknown action'?'This part is still updating. Try again in 10 minutes.':j.error||'Something went wrong');return j.data})};
 
 /* Last answer, kept until the tab closes, so switching pages shows something right away. */
 const keep=(k,v)=>{try{sessionStorage.setItem('mewzu-c-'+k,JSON.stringify(v))}catch(e){}};
