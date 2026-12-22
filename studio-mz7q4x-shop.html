@@ -254,7 +254,8 @@ function settings(){const s=D.settings;
   ${s.couriers.map(c=>`<div class="sec" style="background:var(--bg);margin-bottom:8px" data-cour="${esc(c.id)}">
     <label class="sw" style="margin:0 0 8px"><input type="checkbox" data-k="on"${c.on?' checked':''}> ${c.area==='home'?'Inside '+esc(s.homeCountry):'Abroad'}</label>
     <label class="f">Name buyers see<input data-k="name" value="${esc(c.name)}"></label>
-    <div class="grid2"><label class="f">Price (USD)<input data-k="price" inputmode="decimal" value="${esc(c.price)}"></label><label class="f">Delivery time<input data-k="days" value="${esc(c.days)}"></label></div></div>`).join('')}
+    <div class="grid2"><label class="f">${c.area==='abroad'?'Price (USD)':'Price (USD)'}<input data-k="price" inputmode="decimal" value="${esc(c.price)}"></label><label class="f">Delivery time<input data-k="days" value="${esc(c.days)}"></label></div>
+    ${c.area==='abroad'?`<label class="f">Price to the United States <small>(0 = same as above)</small><input data-k="priceUS" inputmode="decimal" value="${esc(c.priceUS||0)}"></label>`:''}</div>`).join('')}
   <p class="hint">Buyers only see couriers that are ticked and have a price. Prices were checked in Dec 2026 for one small parcel: Pos Ekspor about Rp 533rb to the US, DHL about Rp 1,38 juta before fuel surcharge. Lion Parcel needs a quote from them before you turn it on. DHL envelope = DHL's "Documents" rate (Rp 859.883 to London, 22 Dec 2026). DHL treats only paper with no sale value as documents, so a sold card or stickers may be re-rated to the package price or held at customs.</p>
   <label class="sw"><input type="checkbox" name="shipAbroad"${s.shipAbroad?' checked':''}> Ship physical cards abroad</label>
   <p class="hint" style="margin-top:-6px">Off: physical cards ship inside ${esc(s.homeCountry)} only, digital cards sell everywhere.</p>

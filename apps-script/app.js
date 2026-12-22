@@ -1422,8 +1422,9 @@ const SHOP_DEFAULTS = {
     { id: 'local', name: 'Regular courier (JNE / J&T / Pos)', area: 'home', price: 3, days: '2 to 5 days', on: true },
     { id: 'pos', name: 'Pos Indonesia (Pos Ekspor, tracked)', area: 'abroad', price: 35, days: '7 to 14 business days', on: true },
     { id: 'lion', name: 'Lion Parcel Interpack (tracked)', area: 'abroad', price: 0, days: '7 to 14 business days', on: false },
-    // DHL package quote 22 Dec 2026: Rp 1.939.864 incl. VAT (about $117), 0.3 kg to London.
-    { id: 'dhl', name: 'DHL Express package (fastest)', area: 'abroad', price: 120, days: '2 to 5 business days', on: true },
+    // DHL package quotes 22 Dec 2026, 0.3 kg: Rp 1.939.864 incl. VAT to London (about $117),
+    // from Rp 1.294.350 to the US paid online (about $78). priceUS = price for the United States (0 = same as price).
+    { id: 'dhl', name: 'DHL Express package (fastest)', area: 'abroad', price: 120, priceUS: 85, days: '2 to 5 business days', on: true },
     // DHL "Documents" rate (quote 22 Dec 2026: Rp 859.883 incl. VAT, 0.3 kg to London). DHL counts only paper with no
     // commercial value as documents; sold goods, gifts and stickers are "Packages", so DHL may re-rate or hold the parcel.
     { id: 'dhldoc', name: 'DHL Express envelope (paper only)', area: 'abroad', price: 55, days: '2 to 5 business days', on: true },
@@ -1446,8 +1447,10 @@ function shopSettings_() {
 function shopCouriersFor_(s, country) {
   const home = String(country || '').trim().toLowerCase() === String(s.homeCountry || '').trim().toLowerCase();
   if (!home && !s.shipAbroad) return [];
-  return s.couriers.filter(c => c.on && c.area === (home ? 'home' : 'abroad') && (c.price > 0 || c.area === 'home'));
+  return s.couriers.filter(c => c.on && c.area === (home ? 'home' : 'abroad') && (c.price > 0 || c.area === 'home'))
+    .map(c => Object.assign({}, c, { price: shopIsUS_(country) && Number(c.priceUS) > 0 ? Number(c.priceUS) : c.price }));
 }
+const shopIsUS_ = c => /^(united states|usa|us|u\.s\.a?\.?|amerika serikat|america)$/i.test(String(c || '').trim());
 
 /** A tab of the tracker with these headers (made if missing; missing headers are added at the end). */
 function shopTab_(name, headers) {
@@ -1543,7 +1546,7 @@ function shopList() {
   return {
     open: !!s.open, cards: cards, conditions: SHOP_CONDITIONS,
     shipping: { homeCountry: s.homeCountry, shipAbroad: !!s.shipAbroad, freeOver: s.freeOver, shipDays: s.shipDays,
-      couriers: s.couriers.filter(c => c.on && (c.price > 0 || c.area === 'home') && (c.area === 'home' || s.shipAbroad)).map(c => ({ id: c.id, name: c.name, area: c.area, price: c.price, days: c.days })) },
+      couriers: s.couriers.filter(c => c.on && (c.price > 0 || c.area === 'home') && (c.area === 'home' || s.shipAbroad)).map(c => ({ id: c.id, name: c.name, area: c.area, price: c.price, priceUS: Number(c.priceUS) || 0, days: c.days })) },
     holdDays: s.holdDays,
   };
 }
@@ -1914,6 +1917,7 @@ function adminShopSettings(key, s) {
       const u = (Array.isArray(s.couriers) ? s.couriers : []).find(x => x && x.id === c.id);
       if (!u) return c;
       return { id: c.id, area: c.area, name: String(u.name || c.name).trim().slice(0, 60) || c.name, price: n(u.price, c.price),
+        priceUS: c.area === 'abroad' ? n(u.priceUS, c.priceUS || 0) : 0,
         days: String(u.days == null ? c.days : u.days).trim().slice(0, 40), on: !!u.on };
     }),
     freeOver: n(s.freeOver, cur.freeOver),
