@@ -1463,6 +1463,7 @@ const SHOP_DEFAULTS = {
       note: 'Flat paper items only',
       terms: 'Cheaper DHL document rate, for flat paper items. If DHL classes the contents as goods, the parcel can be delayed, re-charged or returned. Import duty and tax are not included.' },
   ],
+  insureOver: 100,          // cards worth this much (USD, physical only) get insurance added automatically on insurable couriers; 0 = off
   insurance: 16,            // optional shipping insurance, USD per order, offered for couriers marked insurable (agent: Rp 250.000)
   shippingTerms: 'Delivery times are business days and do not count weekends, public holidays or customs clearance. Import duty, tax and customs fees are paid by you unless the option says otherwise. I declare the real price of your order on the customs form, as the law requires. Without insurance, a lost or damaged parcel can only be claimed up to the courier\'s standard limit.',
   freeOver: 0,              // free shipping when the cards cost at least this much (0 = never)
@@ -1653,7 +1654,7 @@ function shopList() {
     shipping: { homeCountry: s.homeCountry, shipAbroad: !!s.shipAbroad, freeOver: s.freeOver, shipDays: s.shipDays,
       couriers: s.couriers.filter(c => c.on && (c.area === 'home' ? true : s.shipAbroad && (c.price > 0 || c.priceUS > 0 || c.priceUK > 0 || Object.keys(c.rates || {}).length)))
         .map(c => ({ id: c.id, name: c.name, area: c.area, price: Number(c.price) || 0, priceUS: Number(c.priceUS) || 0, priceUK: Number(c.priceUK) || 0,
-          days: c.days, terms: c.terms || '', note: c.note || '', paper: !!c.paper, insurable: !!c.insurable, rates: c.rates || {} })), insurance: Number(s.insurance) || 0, terms: s.shippingTerms,
+          days: c.days, terms: c.terms || '', note: c.note || '', paper: !!c.paper, insurable: !!c.insurable, rates: c.rates || {} })), insurance: Number(s.insurance) || 0, insureOver: Number(s.insureOver) || 0, terms: s.shippingTerms,
       quoteOther: !!(s.shipAbroad && s.quoteOther), quoteNote: s.quoteNote || '' },
     holdDays: s.holdDays, bundleQty: parseInt(s.bundleQty, 10) || 0, bundlePrice: Number(s.bundlePrice) || 0,
   };
@@ -1717,7 +1718,9 @@ function shopCheckout(p) {
     const bundle = shopBundle_(s, items);
     const subtotal = Math.round((items.reduce((t, i) => t + i.price * i.qty, 0) - bundle.discount) * 100) / 100;
     const ship = shopShipping_(s, subtotal, addr.country, hasPhysical, str(p.courier, 20));
-    const insured = !!(p.insure && ship.courier && ship.courier.insurable && Number(s.insurance) > 0);
+    const physValue = items.filter(i => i.type !== 'Digital').reduce((t, i) => t + i.price * i.qty, 0);
+    const mustInsure = Number(s.insureOver) > 0 && physValue >= Number(s.insureOver);
+    const insured = !!((p.insure || mustInsure) && ship.courier && ship.courier.insurable && Number(s.insurance) > 0);
     const shipping = Math.round((ship.price + (insured ? Number(s.insurance) : 0)) * 100) / 100;
     const total = Math.round((subtotal + shipping) * 100) / 100;
 
@@ -1800,7 +1803,8 @@ function shopPaymentEmail_(o) {
     mInfo_([['Cards', shopItemsHtml_(o), true], ['Shipping', o['Ship to'] ? (Number(o['Shipping']) ? shopMoney_(o['Shipping']) : 'Free') + (o['Courier'] ? ' · ' + esc(o['Courier']) : '') : '', true],
       ['Total', shopMoney_(total)], ['Ship to', esc(o['Ship to']).replace(/\n/g, '<br>'), true]]) +
     (o['Ship to'] && String(o['Country']).trim().toLowerCase() !== String(s.homeCountry).trim().toLowerCase()
-      ? mP_('<b>Shipping terms:</b> ' + esc([((s.couriers.find(c => String(o['Courier']).indexOf(c.name) === 0) || {}).terms || ''), s.shippingTerms].filter(Boolean).join(' '))) : '') +
+      ? mP_('<b>Shipping terms:</b> ' + esc([((s.couriers.find(c => String(o['Courier']).indexOf(c.name) === 0) || {}).terms || ''), s.shippingTerms].filter(Boolean).join(' ')) +
+        (String(o['Courier']).indexOf('+ insurance') < 0 ? ' <b>Not insured:</b> it ships at your own risk, so if the courier loses or damages it there is no insurance payout.' : '')) : '') +
     mP_(`<b>Please pay ${shopMoney_(total)} within ${esc(s.holdDays)} days</b> and put <b>${esc(id)}</b> in the payment note. ` +
       `Your cards are held for you until then; after that the order is cancelled and they go back in the shop.`) +
     `<div style="margin:4px 0 14px">${mBtn_(paypal, 'Pay ' + shopMoney_(total) + ' with PayPal')}${mBtn_(CONFIG.KOFI_URL, 'Pay with Ko-fi', 'ghost')}</div>` +
@@ -2076,6 +2080,7 @@ function adminShopSettings(key, s) {
     shipDays: String(s.shipDays == null ? cur.shipDays : s.shipDays).trim().slice(0, 60) || SHOP_DEFAULTS.shipDays,
     payNote: String(s.payNote == null ? cur.payNote : s.payNote).slice(0, 600),
     insurance: n(s.insurance, cur.insurance),
+    insureOver: n(s.insureOver, cur.insureOver),
     quoteOther: s.quoteOther == null ? cur.quoteOther !== false : !!s.quoteOther,
     quoteNote: String(s.quoteNote == null ? cur.quoteNote || '' : s.quoteNote).trim().slice(0, 400) || SHOP_DEFAULTS.quoteNote,
     shippingTerms: String(s.shippingTerms == null ? cur.shippingTerms : s.shippingTerms).trim().slice(0, 1500),
