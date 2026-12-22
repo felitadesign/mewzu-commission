@@ -486,7 +486,7 @@ nav a.xm-l{color:#b8322f;font-weight:800}
 </head>
 <body>
 
-<div class="sale" id="sale" hidden><span class="sale-in"><b>🎄 Christmas bundles: save up to $9</b><span class="sale-end" id="saleEnd"></span><a href="#bundles">See the bundles →</a></span></div>
+<div class="sale" id="sale" hidden><span class="sale-in"><b id="saleTxt">🎄 Christmas bundles: save up to $9</b><span class="sale-end" id="saleEnd"></span><a id="saleGo" href="#bundles">See the bundles →</a></span></div>
 <nav>
   <a class="logo" href="#top"><img src="assets/logo-full.png" alt="MEWZU" width="36" height="44"></a>
   <a href="portfolio.html">Portfolio</a><a href="shop.html">Shop</a><a class="hide-s xm-l" href="#bundles" hidden>🎄 Bundles</a><a class="hide-s" href="#prices">Prices</a><a class="hide-s" href="#how">How it works</a><a class="hide-s" href="#track">Track order</a><a class="cta" href="#order">Order</a>
@@ -525,21 +525,21 @@ nav a.xm-l{color:#b8322f;font-weight:800}
         <div class="bph n2"><img src="assets/work/card-lexie-s.jpg" alt="" draggable="false"><img src="assets/work/pfp-k-s.jpg" alt="" draggable="false"></div>
         <h3>Matching set</h3>
         <p>A custom card and a matching profile picture of the same characters.</p>
-        <div class="bprice"><span class="sep">Separately <s>$35</s></span><b>$30</b><span class="save">You save $5</span></div>
+        <div class="bprice"><span class="sep">Separately <s>$35</s></span><b data-b="30" data-was="35">$30</b><span class="save">You save $5</span></div>
         <a class="btn sm  go" href="#order" data-pick="bduo">Get the matching set</a>
       </article>
       <article class="bx best"><span class="tag">Best value</span>
         <div class="bph n3"><img src="assets/work/card-mimikyu-s.jpg" alt="" draggable="false"><img src="assets/work/pfp-j-s.jpg" alt="" draggable="false"><img src="assets/work/key-tu-s.jpg" alt="" draggable="false"></div>
         <h3>Merry trio</h3>
         <p>A custom card, a profile picture and keychain art, all of the same characters.</p>
-        <div class="bprice"><span class="sep">Separately <s>$45</s></span><b>$36</b><span class="save">You save $9</span></div>
+        <div class="bprice"><span class="sep">Separately <s>$45</s></span><b data-b="36" data-was="45">$36</b><span class="save">You save $9</span></div>
         <a class="btn sm rose go" href="#order" data-pick="btrio">Get the merry trio</a>
       </article>
       <article class="bx">
         <div class="bph n2"><img src="assets/work/card-gabby-s.jpg" alt="" draggable="false"><img src="assets/work/card-samantha-s.jpg" alt="" draggable="false"></div>
         <h3>Gift duo</h3>
         <p>Two custom cards, 1 to 2 people and 2 Pokémon each. One for you, one to gift.</p>
-        <div class="bprice"><span class="sep">Separately <s>$50</s></span><b>$42</b><span class="save">You save $8</span></div>
+        <div class="bprice"><span class="sep">Separately <s>$50</s></span><b data-b="42" data-was="50">$42</b><span class="save">You save $8</span></div>
         <a class="btn sm  go" href="#order" data-pick="bgift">Get the gift duo</a>
       </article>
     </div>
@@ -824,7 +824,7 @@ const BUNDLE_END='2027-01-01';
 const bundlesOn=()=>new Date()<=new Date(BUNDLE_END+'T23:59:59+07:00');
 if(!bundlesOn())for(const k of Object.keys(T))if(T[k].bundle)delete T[k];
 const saleOn=()=>SALE.pct>0&&new Date()<=new Date(SALE.ends+'T23:59:59+07:00');
-const sp=v=>Math.round(v*(100-SALE.pct))/100;
+const sp=v=>saleOn()?Math.round(v*(100-SALE.pct))/100:v;
 const gs=window.google&&google.script&&google.script.run;
 const API_URL="https://script.google.com/macros/s/AKfycbxvuD3KWeF_6x0Mrqy7A8OEIN1Z-yZS0SNwzoZvgJBRwjX1qw-B-BXqeBV7dZf55k0w/exec";
 const live=!!(gs||API_URL);
@@ -842,7 +842,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 $('types').innerHTML=Object.keys(T).map(k=>{const t=T[k];
   const pic=t.img?`<div class="pic${t.contain?' contain':''}" style="background-image:url('${ASSET+t.img}')"></div>`:`<div class="pic"><img src="${ASSET}logo-mark.png" alt=""></div>`;const _u=
    `<div class="pic" style="background:linear-gradient(160deg,#fbd5de,#f8d3c0)"><svg viewBox="0 0 120 120" width="110" height="110" aria-hidden="true"><ellipse cx="60" cy="108" rx="34" ry="6" fill="#d9637f" opacity=".2"/><path d="M38 70c0-18 10-30 22-30s22 12 22 30v20c0 8-8 14-22 14s-22-6-22-14z" fill="#fff"/><circle cx="60" cy="42" r="22" fill="#fff"/><path d="M40 30c-6-14-2-22 4-22 5 0 8 8 8 18M80 30c6-14 2-22-4-22-5 0-8 8-8 18" fill="#fff"/><path d="M43 26c-3-8-1-13 2-13 3 0 4 5 5 11M77 26c3-8 1-13-2-13-3 0-4 5-5 11" fill="#f6b5c4"/><path d="M50 44q3 3 6 0M64 44q3 3 6 0" stroke="#4a2430" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="48" cy="50" r="3.5" fill="#f6b5c4"/><circle cx="72" cy="50" r="3.5" fill="#f6b5c4"/><path d="M42 72h36v12H42z" fill="#d9637f" opacity=".85"/></svg></div>`;
-  return `<button type="button" class="type" data-t="${k}" aria-pressed="false">${t.isNew?'<span class="new">New</span>':''}${t.bundle?'<span class="new xm">Save $'+(t.was-t.base)+'</span>':''}${pic}<span class="nm">${t.nm}</span><span class="pr">${t.was?`<s>$${t.was}</s>`:''}$${t.base}</span><span class="inc">${t.inc}</span></button>`}).join('');
+  return `<button type="button" class="type" data-t="${k}" aria-pressed="false">${t.isNew?'<span class="new">New</span>':''}${t.bundle?'<span class="new xm">Save '+money(t.was-sp(t.base))+'</span>':''}${pic}<span class="nm">${t.nm}</span><span class="pr">${t.was||saleOn()?`<s>$${t.was||t.base}</s>`:''}${money(sp(t.base))}</span><span class="inc">${t.inc}</span></button>`}).join('');
 
 const price=()=>{const t=T[S.type];if(!t)return{lines:[],tot:0};
   const L=[[t.nm,t.base]];const eh=t.fixH?0:Math.max(0,S.h-t.h),ep=Math.max(0,S.p-t.p);
@@ -1092,26 +1092,19 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-pick]');if
     document.querySelectorAll('.rv').forEach(el=>rv.observe(el));
   }else document.querySelectorAll('.rv').forEach(el=>el.classList.add('in'))})();
 
-/* sale display */
-(()=>{if(!saleOn())return;
-  const left=Math.ceil((new Date(SALE.ends+'T23:59:59+07:00')-new Date())/86400000);
-  const endTxt=new Date(SALE.ends+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
-  $('sale').hidden=false;$('saleName').textContent=SALE.name;$('salePct').textContent=SALE.pct;
+/* sale and bundle display: the bar at the top, the price cards and the bundles section. A running sale takes the bar. */
+(()=>{const sale=saleOn(),bun=bundlesOn(),end=sale?SALE.ends:BUNDLE_END;
+  const daysTo=d=>Math.ceil((new Date(d+'T23:59:59+07:00')-new Date())/86400000);
+  const left=daysTo(end),endTxt=new Date(end+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  $('sale').hidden=!sale&&!bun;
+  if(sale){$('saleTxt').textContent=`${SALE.name}: ${SALE.pct}% off`;$('saleGo').textContent='See prices →';$('saleGo').href='#prices'}
   $('saleEnd').textContent=left<=1?'Last day!':`Ends ${endTxt} · ${left} days left`;
-  $('sticker').hidden=false;$('stPct').textContent=SALE.pct;
-  document.querySelectorAll('[data-base]').forEach(b=>{b.textContent='$'+sp(+b.dataset.base);b.previousElementSibling.hidden=false});
-  const fix=()=>document.querySelectorAll('.type .pr').forEach(e=>{if(e.dataset.s)return;const v=+e.textContent.replace('$','');e.dataset.s=1;e.innerHTML=`<s>$${v}</s>$${sp(v)}`});
-  fix();new MutationObserver(fix).observe($('types'),{childList:true});
-  const m=$('mbarTxt');if(m)m.insertAdjacentHTML('afterbegin',`🎄 ${SALE.pct}% off · `);
-})();
-
-/* christmas bundles display */
-(()=>{if(!bundlesOn())return;
-  const left=Math.ceil((new Date(BUNDLE_END+'T23:59:59+07:00')-new Date())/86400000);
-  const when=left<=1?'Last day!':`Ends Jan 1 · ${left} days left`;
-  $('sale').hidden=false;$('saleEnd').textContent=when;
-  $('bundles').hidden=false;$('bcount').textContent=left<=1?'Last day to grab a bundle!':`Only ${left} days left`;
-  document.querySelectorAll('.xm-l').forEach(a=>a.hidden=false);
+  if(sale){
+    document.querySelectorAll('[data-base]').forEach(b=>{b.textContent=money(sp(+b.dataset.base));b.previousElementSibling.hidden=false});
+    document.querySelectorAll('[data-b]').forEach(b=>{b.textContent=money(sp(+b.dataset.b));b.nextElementSibling.textContent='You save '+money(b.dataset.was-sp(+b.dataset.b))});
+  }
+  $('bundles').hidden=!bun;document.querySelectorAll('.xm-l').forEach(a=>a.hidden=!bun);
+  if(bun){const n=daysTo(BUNDLE_END);$('bcount').textContent=n<=1?'Last day to grab a bundle!':`Only ${n} days left`}
 })();
 }
 </script>
