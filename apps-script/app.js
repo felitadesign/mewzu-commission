@@ -1408,7 +1408,7 @@ const SHOP_HEADERS = ['Card ID', 'Added', 'Name', 'Type', 'Price (USD)', 'Stock'
   'Photo front', 'Photo back', 'Digital file link', 'Show in shop', 'Sold'];
 const SHOP_ORDER_HEADERS = ['Order ID', 'Received', 'Buyer', 'Email', 'Phone', 'Items', 'Subtotal', 'Shipping', 'Total (USD)',
   'Ship to', 'Country', 'Buyer note', 'Payment', 'Status', 'Courier', 'Tracking number', 'Paid via', 'Notes', 'Last emailed', 'Item data'];
-const SHOP_STATUSES = ['Waiting for payment', 'Paid', 'Shipped', 'Delivered', 'Cancelled'];
+const SHOP_STATUSES = ['Waiting for shipping quote', 'Waiting for payment', 'Paid', 'Shipped', 'Delivered', 'Cancelled'];
 const SHOP_TYPES = ['Physical', 'Digital', 'Mail']; // Mail: greeting cards, postcards, letters with small extras, sent by post
 /* TCGplayer's five conditions. Your own new prints are Near Mint; the others are for older or second-hand cards. */
 const SHOP_CONDITIONS = ['Near Mint', 'Lightly Played', 'Moderately Played', 'Heavily Played', 'Damaged'];
@@ -1443,6 +1443,8 @@ const SHOP_DEFAULTS = {
   insurance: 16,            // optional shipping insurance, USD per order, offered for couriers marked insurable (agent: Rp 250.000)
   shippingTerms: 'Delivery times are business days and do not count weekends, public holidays or customs clearance. Import duty, tax and customs fees are paid by you unless the option says otherwise. I declare the real price of your order on the customs form, as the law requires. Without insurance, a lost or damaged parcel can only be claimed up to the courier\'s standard limit.',
   freeOver: 0,              // free shipping when the cards cost at least this much (0 = never)
+  quoteOther: true,         // countries other than home / US / UK: no fixed price, MEWZU emails a shipping quote first
+  quoteNote: 'I\'ll email you the shipping cost within a few hours, during my working hours. Please don\'t pay until you get it.',
   holdDays: 3,              // unpaid orders are cancelled after this many days and the cards go back in stock
   shipDays: '3 to 5 business days', // what buyers are told about when you ship
   payNote: '',              // extra payment info in the payment email, e.g. a bank account for local buyers
@@ -1460,6 +1462,7 @@ function shopSettings_() {
 function shopCouriersFor_(s, country) {
   const home = String(country || '').trim().toLowerCase() === String(s.homeCountry || '').trim().toLowerCase();
   if (!home && !s.shipAbroad) return [];
+  if (shopNeedsQuote_(s, country)) return [];
   return s.couriers.filter(c => c.on && c.area === (home ? 'home' : 'abroad'))
     .map(c => Object.assign({}, c, { price: shopCourierPrice_(c, country) }))
     .filter(c => c.price > 0 || c.area === 'home');
@@ -1467,6 +1470,11 @@ function shopCouriersFor_(s, country) {
 function shopCourierPrice_(c, country) {
   const own = shopIsUS_(country) ? Number(c.priceUS) : shopIsUK_(country) ? Number(c.priceUK) : 0;
   return own > 0 ? own : Number(c.price) || 0;
+}
+/** True when this country gets a shipping quote by email instead of a fixed price. */
+function shopNeedsQuote_(s, country) {
+  const c = String(country || '').trim();
+  return !!(c && s.shipAbroad && s.quoteOther && c.toLowerCase() !== String(s.homeCountry || '').trim().toLowerCase() && !shopIsUS_(c) && !shopIsUK_(c));
 }
 const shopIsUK_ = c => /^(united kingdom|uk|u\.k\.|great britain|britain|england|scotland|wales|northern ireland|inggris)$/i.test(String(c || '').trim());
 const shopIsUS_ = c => /^(united states|usa|us|u\.s\.a?\.?|amerika serikat|america)$/i.test(String(c || '').trim());
@@ -1567,7 +1575,8 @@ function shopList() {
     shipping: { homeCountry: s.homeCountry, shipAbroad: !!s.shipAbroad, freeOver: s.freeOver, shipDays: s.shipDays,
       couriers: s.couriers.filter(c => c.on && (c.area === 'home' ? true : s.shipAbroad && (c.price > 0 || c.priceUS > 0 || c.priceUK > 0)))
         .map(c => ({ id: c.id, name: c.name, area: c.area, price: Number(c.price) || 0, priceUS: Number(c.priceUS) || 0, priceUK: Number(c.priceUK) || 0,
-          days: c.days, terms: c.terms || '', insurable: !!c.insurable })), insurance: Number(s.insurance) || 0, terms: s.shippingTerms },
+          days: c.days, terms: c.terms || '', insurable: !!c.insurable })), insurance: Number(s.insurance) || 0, terms: s.shippingTerms,
+      quoteOther: !!(s.shipAbroad && s.quoteOther), quoteNote: s.quoteNote || '' },
     holdDays: s.holdDays,
   };
 }
@@ -1575,6 +1584,7 @@ function shopList() {
 /** The courier and its price. Free shipping (freeOver) is for home deliveries only. */
 function shopShipping_(s, subtotal, country, hasPhysical, courierId) {
   if (!hasPhysical) return { price: 0, courier: null };
+  if (shopNeedsQuote_(s, country)) return { price: 0, courier: null, quote: true };
   const list = shopCouriersFor_(s, country);
   if (!list.length) throw new Error(`Physical cards ship inside ${s.homeCountry} only for now. Digital cards are available everywhere.`);
   const c = list.find(x => x.id === courierId) || (list.length === 1 ? list[0] : null);
@@ -1648,24 +1658,29 @@ function shopCheckout(p) {
     const shipTo = hasPhysical ? [name, addr.line1, addr.line2, [addr.city, addr.region, addr.postal].filter(Boolean).join(', '), addr.country].filter(Boolean).join('\n') : '';
     order = {
       'Order ID': id, 'Received': new Date(), 'Buyer': name, 'Email': email, 'Phone': phone,
-      'Items': items.map(shopItemLine_).join('\n'), 'Subtotal': subtotal, 'Shipping': shipping, 'Total (USD)': total,
+      'Items': items.map(shopItemLine_).join('\n'), 'Subtotal': subtotal, 'Shipping': ship.quote ? '' : shipping, 'Total (USD)': ship.quote ? '' : total,
       'Ship to': shipTo, 'Country': hasPhysical ? addr.country : '', 'Buyer note': str(p.note, 1000),
       'Courier': ship.courier ? ship.courier.name + (insured ? ' + insurance' : '') : '',
-      'Payment': 'Unpaid', 'Status': 'Waiting for payment', 'Last emailed': 'Waiting for payment',
+      'Payment': 'Unpaid', 'Status': ship.quote ? 'Waiting for shipping quote' : 'Waiting for payment',
+      'Last emailed': ship.quote ? 'Waiting for shipping quote' : 'Waiting for payment',
       'Item data': JSON.stringify(items.map(i => ({ id: i.id, name: i.name, type: i.type, price: i.price, qty: i.qty }))),
     };
     shopAppend_(osh, ohead, order);
   } finally {
     lock.releaseLock();
   }
-  try { shopPaymentEmail_(order); } catch (err) { Logger.log('Shop payment email: ' + err.message); }
+  const quote = order['Status'] === 'Waiting for shipping quote';
+  try { quote ? shopQuoteEmail_(order) : shopPaymentEmail_(order); } catch (err) { Logger.log('Shop payment email: ' + err.message); }
   try {
-    sendMail_({ to: notifyEmail(), replyTo: order['Email'], subject: `New shop order ${order['Order ID']}: ${shopMoney_(order['Total (USD)'])} from ${order['Buyer']}`,
+    sendMail_({ to: notifyEmail(), replyTo: order['Email'], subject: quote ? `Shipping quote needed: shop order ${order['Order ID']} to ${order['Country']}`
+        : `New shop order ${order['Order ID']}: ${shopMoney_(order['Total (USD)'])} from ${order['Buyer']}`,
       htmlBody: mailLayout_({ kicker: 'For you', title: 'New shop order', footer: 'Only you get this email.',
         body: mCode_(order['Order ID']) + mInfo_([['Buyer', order['Buyer']], ['Email', order['Email']], ['Items', esc(order['Items']).replace(/\n/g, '<br>'), true],
-          ['Shipping', shopMoney_(order['Shipping'])], ['Total', shopMoney_(order['Total (USD)'])], ['Ship to', esc(order['Ship to']).replace(/\n/g, '<br>'), true],
-          ['Note', order['Buyer note']]]) + mP_('It is waiting for payment. The cards are held for ' + shopSettings_().holdDays + ' days.') }) });
+          ['Shipping', quote ? 'Quote needed' : shopMoney_(order['Shipping'])], ['Total', quote ? shopMoney_(order['Subtotal']) + ' + shipping' : shopMoney_(order['Total (USD)'])], ['Ship to', esc(order['Ship to']).replace(/\n/g, '<br>'), true],
+          ['Note', order['Buyer note']]]) + mP_(quote ? '<b>Send the buyer a shipping quote</b> in the Shop manager (To pay tab). They get the payment email once you do.'
+            : 'It is waiting for payment. The cards are held for ' + shopSettings_().holdDays + ' days.') }) });
   } catch (err) { Logger.log('Shop notify: ' + err.message); }
+  if (quote) return { id: order['Order ID'], subtotal: order['Subtotal'], quote: true };
   return { id: order['Order ID'], subtotal: order['Subtotal'], shipping: order['Shipping'], total: order['Total (USD)'],
     paypal: `https://paypal.me/${CONFIG.PAYPAL_ME}/${order['Total (USD)']}USD`, kofi: CONFIG.KOFI_URL };
 }
@@ -1684,6 +1699,19 @@ function shopItemsHtml_(o) {
 }
 
 /* ---- buyer emails */
+
+/** Order to a country without a fixed price: tells the buyer a shipping quote is coming and not to pay yet. */
+function shopQuoteEmail_(o) {
+  const s = shopSettings_(), id = o['Order ID'];
+  sendMail_({
+    to: o['Email'], name: CONFIG.ARTIST_NAME, subject: `Your ${CONFIG.ARTIST_NAME} shop order ${id}: shipping quote coming soon`,
+    htmlBody: mailLayout_({ preheader: `Order ${id}: I'll email your shipping cost soon. Please don't pay yet.`, kicker: 'Order received', title: 'Thank you for your order!', hi: o['Buyer'],
+      body: mP_('Thank you for shopping my cards! Here is your order number:') + mCode_(id) +
+        mInfo_([['Cards', shopItemsHtml_(o), true], ['Cards total', shopMoney_(o['Subtotal'])], ['Ship to', esc(o['Ship to']).replace(/\n/g, '<br>'), true]]) +
+        mP_('<b>' + esc(s.quoteNote || SHOP_DEFAULTS.quoteNote) + '</b>') +
+        mP_('Your cards are held for you in the meantime. The next email will have the full total and the payment buttons.') }),
+  });
+}
 
 function shopPaymentEmail_(o) {
   const s = shopSettings_(), total = o['Total (USD)'], id = o['Order ID'];
@@ -1789,6 +1817,15 @@ function shopChange_(id, ch) {
     if (ch.paidVia != null) set['Paid via'] = String(ch.paidVia).slice(0, 40);
     if (ch.payment != null) { if (PAYMENTS.indexOf(ch.payment) === -1) throw new Error('Unknown payment'); set['Payment'] = ch.payment; }
     let status = ch.status;
+    if (ch.quote != null) {
+      if (before !== 'Waiting for shipping quote') throw new Error('This order already has its shipping price');
+      const q = Math.round(shopNum_(ch.quote, NaN) * 100) / 100;
+      if (!(q >= 0)) throw new Error('Please enter the shipping price in USD');
+      set['Shipping'] = q;
+      set['Total (USD)'] = Math.round((Number(o['Subtotal']) + q) * 100) / 100;
+      set['Received'] = new Date(); // the payment hold starts now
+      status = 'Waiting for payment';
+    }
     if (status != null && SHOP_STATUSES.indexOf(status) === -1) throw new Error('Unknown status');
     if (status === 'Paid') {
       set['Payment'] = 'Paid';
@@ -1800,7 +1837,11 @@ function shopChange_(id, ch) {
     Object.assign(o, set);
     shopWrite_(f.sheet, f.head, o._row, set);
     const last = String(o['Last emailed'] || '');
-    if (status && status !== last && o['Email']) {
+    if (status === 'Waiting for payment' && last === 'Waiting for shipping quote' && o['Email']) {
+      try { shopPaymentEmail_(o); emailed = true; } catch (err) { Logger.log('Shop email: ' + err.message); }
+      shopWrite_(f.sheet, f.head, o._row, { 'Last emailed': status });
+      o['Last emailed'] = status;
+    } else if (status && status !== last && o['Email']) {
       // A digital-only order that jumps straight to Delivered gets the "Paid" email with its links.
       const mailAs = status === 'Delivered' && !o['Ship to'] ? 'Paid' : status;
       try { emailed = shopStatusEmail_(o, mailAs); } catch (err) { Logger.log('Shop email: ' + err.message); }
@@ -1948,6 +1989,8 @@ function adminShopSettings(key, s) {
     shipDays: String(s.shipDays == null ? cur.shipDays : s.shipDays).trim().slice(0, 60) || SHOP_DEFAULTS.shipDays,
     payNote: String(s.payNote == null ? cur.payNote : s.payNote).slice(0, 600),
     insurance: n(s.insurance, cur.insurance),
+    quoteOther: s.quoteOther == null ? cur.quoteOther !== false : !!s.quoteOther,
+    quoteNote: String(s.quoteNote == null ? cur.quoteNote || '' : s.quoteNote).trim().slice(0, 400) || SHOP_DEFAULTS.quoteNote,
     shippingTerms: String(s.shippingTerms == null ? cur.shippingTerms : s.shippingTerms).trim().slice(0, 1500),
   };
   PropertiesService.getScriptProperties().setProperty('SHOP_SETTINGS', JSON.stringify(next));
