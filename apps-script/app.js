@@ -1899,7 +1899,7 @@ function shopPaymentEmail_(o) {
 
 function shopStatusEmail_(o, status) {
   const id = o['Order ID'], items = shopItems_(o), s = shopSettings_();
-  const digital = items.filter(i => i.type === 'Digital' || i.files); // files: a gacha set, printed ones include the digital files
+  const digital = items.filter(i => i.type === 'Digital');
   let kicker, title, body;
   if (status === 'Paid') {
     const links = shopDigitalLinks_(digital);
@@ -2342,9 +2342,9 @@ function gachaSetItem_(id) {
   if (phys && !g.physOn) throw new Error('The printed set is not available right now. The digital set is.');
   const rest = g.cards.filter(c => mine.got.indexOf(c.key) < 0), have = g.cards.filter(c => mine.got.indexOf(c.key) > -1).map(c => c.name);
   if (!rest.length) throw new Error('You already have every card of this set.');
-  return { id: 'GSET-' + m[1], name: `${g.setName} set: ${rest.length} cards, without ${have.join(' and ')}${phys ? ', plus digital files' : ''}`,
+  return { id: 'GSET-' + m[1], name: `${g.setName} set: ${rest.length} cards, without ${have.join(' and ')}`,
     type: phys ? 'Physical' : 'Digital', official: false, condition: phys ? 'Near Mint' : '', finish: '', price: Number(phys ? g.pricePhys : g.priceDigital) || 0, qty: 1,
-    files: rest.map(c => ({ name: c.name, url: c.file })) };
+    files: phys ? undefined : rest.map(c => ({ name: c.name, url: c.file })) }; // the printed set is print only
 }
 
 /* ---- Shop manager > Gacha */

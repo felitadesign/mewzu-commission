@@ -189,7 +189,7 @@ function render(news){
     ${got.length&&n?`<p>Your ${esc(names(got.map(c=>c.name)))} is already yours for free, so the set has only the cards you're missing.</p>`:''}
     <div class="grid">${G.cards.map(c=>`<figure class="${got.length?got.includes(c)?'have':'miss':''}">${pic(c)}<figcaption>${esc(c.name)}${got.includes(c)?' (yours)':''}</figcaption></figure>`).join('')}</div>
     ${got.length&&n?`<div class="offer"><div><h3>Digital set</h3><span class="p">${money(G.priceDigital)}</span><p>${n} full-size files, by email after you pay.</p><a class="btn rose" ${buy('digital')}>Get the digital set</a></div>
-      ${G.physOn?`<div><h3>Printed set</h3><span class="p">${money(G.pricePhys)}</span><p>${n} printed cards plus the digital files. Shipping is added at checkout.</p><a class="btn" ${buy('physical')}>Get the printed set</a></div>`:''}</div>`:''}
+      ${G.physOn?`<div><h3>Printed set</h3><span class="p">${money(G.pricePhys)}</span><p>${n} printed cards, no digital files. Shipping is added at checkout.</p><a class="btn" ${buy('physical')}>Get the printed set</a></div>`:''}</div>`:''}
   </section></div>`;
   if($('f'))$('f').addEventListener('submit',play);
   if($('knob'))$('knob').addEventListener('click',()=>$('f')&&$('f').requestSubmit());
