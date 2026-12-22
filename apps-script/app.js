@@ -1409,7 +1409,7 @@ const SHOP_HEADERS = ['Card ID', 'Added', 'Name', 'Type', 'Price (USD)', 'Stock'
 const SHOP_ORDER_HEADERS = ['Order ID', 'Received', 'Buyer', 'Email', 'Phone', 'Items', 'Subtotal', 'Shipping', 'Total (USD)',
   'Ship to', 'Country', 'Buyer note', 'Payment', 'Status', 'Courier', 'Tracking number', 'Paid via', 'Notes', 'Last emailed', 'Item data'];
 const SHOP_STATUSES = ['Waiting for payment', 'Paid', 'Shipped', 'Delivered', 'Cancelled'];
-const SHOP_TYPES = ['Physical', 'Digital'];
+const SHOP_TYPES = ['Physical', 'Digital', 'Mail']; // Mail: greeting cards, postcards, letters with small extras, sent by post
 /* TCGplayer's five conditions. Your own new prints are Near Mint; the others are for older or second-hand cards. */
 const SHOP_CONDITIONS = ['Near Mint', 'Lightly Played', 'Moderately Played', 'Heavily Played', 'Damaged'];
 const SHOP_FINISHES = ['Regular', 'Holo', 'Reverse holo', 'Foil'];
@@ -1422,7 +1422,11 @@ const SHOP_DEFAULTS = {
     { id: 'local', name: 'Regular courier (JNE / J&T / Pos)', area: 'home', price: 3, days: '2 to 5 days', on: true },
     { id: 'pos', name: 'Pos Indonesia (Pos Ekspor, tracked)', area: 'abroad', price: 35, days: '7 to 14 business days', on: true },
     { id: 'lion', name: 'Lion Parcel Interpack (tracked)', area: 'abroad', price: 0, days: '7 to 14 business days', on: false },
-    { id: 'dhl', name: 'DHL Express (fastest)', area: 'abroad', price: 95, days: '3 to 6 business days', on: true },
+    // DHL package quote 22 Dec 2026: Rp 1.939.864 incl. VAT (about $117), 0.3 kg to London.
+    { id: 'dhl', name: 'DHL Express package (fastest)', area: 'abroad', price: 120, days: '2 to 5 business days', on: true },
+    // DHL "Documents" rate (quote 22 Dec 2026: Rp 859.883 incl. VAT, 0.3 kg to London). DHL counts only paper with no
+    // commercial value as documents; sold goods, gifts and stickers are "Packages", so DHL may re-rate or hold the parcel.
+    { id: 'dhldoc', name: 'DHL Express envelope (paper only)', area: 'abroad', price: 55, days: '2 to 5 business days', on: true },
   ],
   freeOver: 0,              // free shipping when the cards cost at least this much (0 = never)
   holdDays: 3,              // unpaid orders are cancelled after this many days and the cards go back in stock
@@ -1515,11 +1519,11 @@ function shopImg_(cell, size) {
 }
 
 function shopCard_(r, withPrivate) {
-  const type = String(r['Type'] || 'Physical') === 'Digital' ? 'Digital' : 'Physical';
+  const type = SHOP_TYPES.indexOf(String(r['Type'] || '')) > -1 ? String(r['Type']) : 'Physical';
   const stock = r['Stock'] === '' || r['Stock'] == null ? 0 : Math.max(0, parseInt(r['Stock'], 10) || 0);
   const c = {
     id: String(r['Card ID']), name: String(r['Name'] || ''), type: type, price: shopNum_(r['Price (USD)'], 0),
-    stock: type === 'Digital' ? null : stock, condition: type === 'Digital' ? '' : String(r['Condition'] || 'Near Mint'),
+    stock: type === 'Digital' ? null : stock, condition: type === 'Physical' ? String(r['Condition'] || 'Near Mint') : '',
     finish: String(r['Finish'] || ''), description: String(r['Description'] || ''),
     front: shopImg_(r['Photo front']), back: shopImg_(r['Photo back']),
   };
@@ -1582,14 +1586,14 @@ function shopCheckout(p) {
       if (!r || String(r['Show in shop'] || 'Yes') === 'No') throw new Error('A card in your cart is no longer for sale. Please refresh the page.');
       const c = shopCard_(r, true);
       const qty = c.type === 'Digital' ? 1 : w.qty;
-      if (c.type === 'Physical' && c.stock < qty) {
+      if (c.type !== 'Digital' && c.stock < qty) {
         throw new Error(c.stock ? `Only ${c.stock} left of "${c.name}". Please lower the amount.` : `"${c.name}" just sold out. Please remove it from your cart.`);
       }
       const prev = items.find(x => x.id === c.id);
-      if (prev) { if (c.type === 'Physical') { prev.qty += qty; if (c.stock < prev.qty) throw new Error(`Only ${c.stock} left of "${c.name}".`); } return; }
+      if (prev) { if (c.type !== 'Digital') { prev.qty += qty; if (c.stock < prev.qty) throw new Error(`Only ${c.stock} left of "${c.name}".`); } return; }
       items.push({ id: c.id, name: c.name, type: c.type, condition: c.condition, finish: c.finish, price: c.price, qty: qty, row: r._row, stock: c.stock, sold: c.sold });
     });
-    const hasPhysical = items.some(i => i.type === 'Physical');
+    const hasPhysical = items.some(i => i.type !== 'Digital'); // physical cards and mail both ship
     const a = p.address || {};
     const addr = {
       line1: str(a.line1, 200), line2: str(a.line2, 200), city: str(a.city, 100), region: str(a.region, 100),
@@ -1606,7 +1610,7 @@ function shopCheckout(p) {
     // Hold the cards: stock down, sold up.
     items.forEach(i => {
       const f = { 'Sold': i.sold + i.qty };
-      if (i.type === 'Physical') f['Stock'] = i.stock - i.qty;
+      if (i.type !== 'Digital') f['Stock'] = i.stock - i.qty;
       shopWrite_(sh, data.head, i.row, f);
     });
 
@@ -1739,7 +1743,7 @@ function shopRestock_(o) {
     const r = data.rows.find(x => String(x['Card ID']) === i.id);
     if (!r) return;
     const f = { 'Sold': Math.max(0, (parseInt(r['Sold'], 10) || 0) - i.qty) };
-    if (i.type === 'Physical') f['Stock'] = (parseInt(r['Stock'], 10) || 0) + i.qty;
+    if (i.type !== 'Digital') f['Stock'] = (parseInt(r['Stock'], 10) || 0) + i.qty;
     shopWrite_(sh, data.head, r._row, f);
   });
 }
@@ -1832,13 +1836,13 @@ function adminShopSave(key, c) {
   const str = (x, max) => String(x == null ? '' : x).trim().slice(0, max || 300);
   const name = str(c.name, 120);
   if (!name) throw new Error('Please give the card a name');
-  const type = c.type === 'Digital' ? 'Digital' : 'Physical';
+  const type = SHOP_TYPES.indexOf(c.type) > -1 ? c.type : 'Physical';
   const price = Math.round(shopNum_(c.price, NaN) * 100) / 100;
   if (!(price >= 0)) throw new Error('Please add a price');
   const fields = {
     'Name': name, 'Type': type, 'Price (USD)': price,
     'Stock': type === 'Digital' ? '' : Math.max(0, parseInt(c.stock, 10) || 0),
-    'Condition': type === 'Digital' ? '' : (SHOP_CONDITIONS.indexOf(c.condition) > -1 ? c.condition : 'Near Mint'),
+    'Condition': type !== 'Physical' ? '' : (SHOP_CONDITIONS.indexOf(c.condition) > -1 ? c.condition : 'Near Mint'),
     'Finish': SHOP_FINISHES.indexOf(c.finish) > -1 ? c.finish : 'Regular',
     'Description': str(c.description, 2000), 'Photo front': str(c.front, 500), 'Photo back': str(c.back, 500),
     'Digital file link': type === 'Digital' ? str(c.file, 500) : '', 'Show in shop': c.show === false ? 'No' : 'Yes',

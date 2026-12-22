@@ -153,13 +153,13 @@ const ORD={pay:o=>o.status==='Waiting for payment',ship:o=>o.status==='Paid',don
 function render(){
   $('tabs').innerHTML=TABS.map(([k,l,n])=>{const c=n();return `<button type="button" data-tab="${k}" aria-pressed="${k===tab}">${l}${c!==''?`<b>${c}</b>`:''}</button>`}).join('');
   $('add').hidden=tab!=='cards';
-  const live=D.cards.filter(c=>c.show),stock=live.filter(c=>c.type==='Physical').reduce((t,c)=>t+(c.stock||0),0);
+  const live=D.cards.filter(c=>c.show),stock=live.filter(c=>c.type!=='Digital').reduce((t,c)=>t+(c.stock||0),0);
   const paid=D.orders.filter(o=>o.payment==='Paid'&&o.status!=='Cancelled').reduce((t,o)=>t+(+o.total||0),0);
   $('sum').textContent=`${live.length} cards in the shop · ${stock} physical in stock · ${money(paid)} paid so far${D.settings.open?'':' · checkout closed'}`;
   if(tab==='cards'){
     $('list').innerHTML=D.cards.length?D.cards.map(c=>`<button type="button" class="card" data-card="${esc(c.id)}"><div class="crow">${c.front?`<img class="thumb" src="${esc(c.front)}" alt="">`:'<span class="thumb"></span>'}<div>
       <div class="r1"><span class="nm">${esc(c.name)}</span><span class="pos">${money(c.price)}</span></div>
-      <div class="chips"><span class="chip ${c.type==='Digital'?'dg':''}">${c.type}</span>${c.type==='Physical'?`<span class="chip ${c.stock>0?'paid':'unpaid'}">${c.stock>0?c.stock+' in stock':'Sold out'}</span><span class="chip">${esc(c.condition)}</span>`:''}${c.finish&&c.finish!=='Regular'?`<span class="chip">${esc(c.finish)}</span>`:''}${c.show?'':'<span class="chip off">Hidden</span>'}${c.sold?`<span class="chip">${c.sold} sold</span>`:''}</div></div></div></button>`).join('')
+      <div class="chips"><span class="chip ${c.type==='Digital'?'dg':''}">${c.type}</span>${c.type!=='Digital'?`<span class="chip ${c.stock>0?'paid':'unpaid'}">${c.stock>0?c.stock+' in stock':'Sold out'}</span>${c.condition?`<span class="chip">${esc(c.condition)}</span>`:''}`:''}${c.finish&&c.finish!=='Regular'?`<span class="chip">${esc(c.finish)}</span>`:''}${c.show?'':'<span class="chip off">Hidden</span>'}${c.sold?`<span class="chip">${c.sold} sold</span>`:''}</div></div></div></button>`).join('')
       :'<p class="empty">No cards yet. Tap "+ Add card" to list your first one ✨</p>';
   }else if(tab==='set')settings();
   else{const list=D.orders.filter(ORD[tab]);
@@ -186,10 +186,10 @@ function cardForm(id){const c=id?D.cards.find(x=>x.id===id):null;cur=id||null;
   <div class="sec"><h3>Photos</h3><div class="pics">${['front','back'].map(s=>`<div class="pic" data-side="${s}">${thumbHtml(form[s])}<label class="btn up" style="min-height:42px;font-size:14px">📷 ${s==='front'?'Front':'Back'}<input type="file" accept="image/*" data-photo="${s}"></label><input type="url" placeholder="or paste a link" value="${esc(form[s])}" data-link="${s}"></div>`).join('')}</div>
     <p class="hint">Plain background, no flash, soft light, like eBay and TCGplayer ask. Show any flaw up close.</p></div>
   <label class="f">Card name<input name="name" required value="${esc(c?c.name:'')}" placeholder="Sylveon holiday card"></label>
-  <div class="f" style="margin-bottom:12px"><b style="font-size:14px">Type</b><div class="seg" style="margin-top:4px">${D.types.map(t=>`<button type="button" data-type="${t}" aria-pressed="${t===form.type}">${t==='Physical'?'📦 Physical':'💾 Digital'}</button>`).join('')}</div></div>
+  <div class="f" style="margin-bottom:12px"><b style="font-size:14px">Type</b><div class="seg" style="margin-top:4px">${D.types.map(t=>`<button type="button" data-type="${t}" aria-pressed="${t===form.type}">${t==='Physical'?'📦 Card':t==='Mail'?'✉️ Mail':'💾 Digital'}</button>`).join('')}</div></div>
   <div class="grid2"><label class="f">Price (USD)<input name="price" inputmode="decimal" required value="${c?esc(c.price):''}"></label>
   <label class="f" data-phys>Stock<input name="stock" inputmode="numeric" value="${c&&c.stock!=null?esc(c.stock):'1'}"></label></div>
-  <label class="f" data-phys>Condition<select name="condition">${opt(D.conditions,c&&c.condition||'Near Mint')}</select></label><p class="ci" data-phys id="ci"></p>
+  <label class="f" data-card>Condition<select name="condition">${opt(D.conditions,c&&c.condition||'Near Mint')}</select></label><p class="ci" data-card id="ci"></p>
   <label class="f">Finish<select name="finish">${opt(D.finishes,c&&c.finish||'Regular')}</select></label>
   <label class="f">Description <small>(optional)</small><textarea name="description" placeholder="Size, paper, what's on it, any flaws">${esc(c?c.description:'')}</textarea></label>
   <div class="sec" data-dig><h3>Digital file</h3><p class="hint" style="margin:0 0 8px">Sent to the buyer only after they pay.</p>
@@ -201,7 +201,7 @@ function cardForm(id){const c=id?D.cards.find(x=>x.id===id):null;cur=id||null;
   typeUi();$('dlg').showModal()}
 function thumbHtml(raw){const m=String(raw||'').match(/(?:\/d\/|id=)([\w-]{20,})/);const src=m?`https://drive.google.com/thumbnail?id=${m[1]}&sz=w600`:/^https:\/\//.test(raw||'')?raw:'';
   return src?`<img src="${esc(src)}" alt="">`:'<div class="ph0">No photo</div>'}
-function typeUi(){const d=form.type==='Digital';document.querySelectorAll('[data-phys]').forEach(e=>e.hidden=d);document.querySelectorAll('[data-dig]').forEach(e=>e.hidden=!d);
+function typeUi(){const d=form.type==='Digital';document.querySelectorAll('[data-phys]').forEach(e=>e.hidden=d);document.querySelectorAll('[data-dig]').forEach(e=>e.hidden=!d);document.querySelectorAll('[data-card]').forEach(e=>e.hidden=form.type!=='Physical');
   document.querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===form.type));
   const s=document.querySelector('#cf [name=condition]');if(s)$('ci').textContent=COND[s.value]||''}
 
@@ -255,7 +255,7 @@ function settings(){const s=D.settings;
     <label class="sw" style="margin:0 0 8px"><input type="checkbox" data-k="on"${c.on?' checked':''}> ${c.area==='home'?'Inside '+esc(s.homeCountry):'Abroad'}</label>
     <label class="f">Name buyers see<input data-k="name" value="${esc(c.name)}"></label>
     <div class="grid2"><label class="f">Price (USD)<input data-k="price" inputmode="decimal" value="${esc(c.price)}"></label><label class="f">Delivery time<input data-k="days" value="${esc(c.days)}"></label></div></div>`).join('')}
-  <p class="hint">Buyers only see couriers that are ticked and have a price. Prices were checked in Dec 2026 for one small parcel: Pos Ekspor about Rp 533rb to the US, DHL about Rp 1,38 juta before fuel surcharge. Lion Parcel needs a quote from them before you turn it on.</p>
+  <p class="hint">Buyers only see couriers that are ticked and have a price. Prices were checked in Dec 2026 for one small parcel: Pos Ekspor about Rp 533rb to the US, DHL about Rp 1,38 juta before fuel surcharge. Lion Parcel needs a quote from them before you turn it on. DHL envelope = DHL's "Documents" rate (Rp 859.883 to London, 22 Dec 2026). DHL treats only paper with no sale value as documents, so a sold card or stickers may be re-rated to the package price or held at customs.</p>
   <label class="sw"><input type="checkbox" name="shipAbroad"${s.shipAbroad?' checked':''}> Ship physical cards abroad</label>
   <p class="hint" style="margin-top:-6px">Off: physical cards ship inside ${esc(s.homeCountry)} only, digital cards sell everywhere.</p>
   <label class="f">Free shipping from (cards total, 0 = never)<input name="freeOver" inputmode="decimal" value="${esc(s.freeOver)}"></label>
