@@ -5,7 +5,7 @@
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Card shop · MEWZU, custom Pokémon cards</title>
-<meta name="description" content="Buy MEWZU custom Pokémon cards: printed physical cards shipped from Indonesia, or digital cards to download.">
+<meta name="description" content="Buy MEWZU custom Pokémon cards and official Pokémon cards, shipped from Indonesia, or digital cards to download.">
 <link rel="canonical" href="https://commission.mewzu.com/shop.html">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="robots" content="noai, noimageai">
@@ -14,8 +14,8 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MEWZU Commissions">
 <meta property="og:url" content="https://commission.mewzu.com/shop.html">
-<meta property="og:title" content="MEWZU card shop: custom Pokémon cards">
-<meta property="og:description" content="Printed custom cards shipped from Indonesia, and digital cards to download.">
+<meta property="og:title" content="MEWZU card shop: custom and official cards">
+<meta property="og:description" content="Custom and official cards shipped from Indonesia, and digital cards to download.">
 <meta property="og:image" content="https://commission.mewzu.com/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -76,6 +76,9 @@ nav .cartb b{background:#fff;color:var(--ink);border-radius:999px;min-width:22px
 .item .ph .so{position:absolute;inset:auto 0 12px;margin:auto;width:max-content;background:var(--ink);color:var(--bg);font-weight:800;padding:4px 14px;border-radius:999px;transform:rotate(-4deg)}
 .item.out .ph img{filter:grayscale(.7);opacity:.6}
 .item .rib{position:absolute;z-index:2;top:16px;left:4px;background:#7b5cff;color:#fff;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:5px;box-shadow:2px 2px 0 var(--ink)}
+.item .art{position:absolute;z-index:2;right:8px;bottom:8px;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;border:1.5px solid var(--ink);background:#fde8ec}
+.item .art.off{background:#dff3e6}
+.item .mt{font-size:11.5px;color:var(--soft);margin:0 2px;line-height:1.3}
 .item h3{font-size:15px;margin:4px 2px 0;line-height:1.2}
 .item .ft{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:6px;padding:0 2px}
 .item .pr{font:800 20px 'Shantell Sans',sans-serif;line-height:1.1}
@@ -203,9 +206,9 @@ body.hasbar footer{padding-bottom:90px}
   <div class="wrap">
     <div class="head">
       <div><span class="kick">fresh from my desk</span><h1>Card <em>shop</em></h1>
-        <p class="sub" style="margin-top:12px">Custom Pokémon cards I drew. Printed cards and mail ship from Indonesia; digital cards arrive by email as soon as you pay.</p></div>
+        <p class="sub" style="margin-top:12px">Custom Pokémon cards I drew, plus official Pokémon cards from my collection. Every card is labelled ✅ Official or 🎨 Custom. Ships from Indonesia; digital cards arrive by email.</p></div>
       <div class="filters" id="filters" role="group" aria-label="Show">
-        <button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="Physical" aria-pressed="false">Physical</button><button type="button" data-f="Mail" aria-pressed="false">Mail</button><button type="button" data-f="Digital" aria-pressed="false">Digital</button>
+        <button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="official" aria-pressed="false">✅ Official</button><button type="button" data-f="custom" aria-pressed="false">🎨 Custom</button><button type="button" data-f="Mail" aria-pressed="false">Mail</button><button type="button" data-f="Digital" aria-pressed="false">Digital</button>
       </div>
     </div>
     <p class="closed" id="closed" hidden>The shop is taking a short break, so checkout is closed. You can still look around!</p>
@@ -253,17 +256,18 @@ const saveCart=()=>{localStorage.setItem(CK,JSON.stringify(cart));const n=cart.r
 const card=id=>D.cards.find(c=>c.id===id);
 const COUNTRIES=['Indonesia','Malaysia','Singapore','Philippines','Thailand','Vietnam','Brunei','Japan','South Korea','China','Hong Kong','Taiwan','India','Australia','New Zealand','United States','Canada','Mexico','Brazil','United Kingdom','Ireland','Germany','France','Netherlands','Belgium','Spain','Italy','Portugal','Sweden','Norway','Denmark','Finland','Poland','Switzerland','Austria','United Arab Emirates','Saudi Arabia'];
 
-function chips(c){return `<div class="chips"><span class="chip ${c.type==='Digital'?'dg':''}">${c.type==='Digital'?'💾 Digital':c.type==='Mail'?'✉️ Mail':'📦 Physical'}</span>${c.condition?`<span class="chip cd" title="${esc(COND[c.condition]||'')}">${esc(c.condition)}</span>`:''}${c.finish&&c.finish!=='Regular'?`<span class="chip">✨ ${esc(c.finish)}</span>`:''}${c.type!=='Digital'&&c.stock>0&&c.stock<=3?`<span class="chip lw">Only ${c.stock} left</span>`:''}</div>`}
+function chips(c){return `<div class="chips">${c.type==='Physical'?`<span class="chip ${c.official?'cd':''}">${c.official?'✅ Official card':'🎨 MEWZU custom'}</span>`:''}<span class="chip ${c.type==='Digital'?'dg':''}">${c.type==='Digital'?'💾 Digital':c.type==='Mail'?'✉️ Mail':'📦 Physical'}</span>${c.condition?`<span class="chip cd" title="${esc(COND[c.condition]||'')}">${esc(c.condition)}</span>`:''}${c.finish&&c.finish!=='Regular'?`<span class="chip">✨ ${esc(c.finish)}</span>`:''}${c.type!=='Digital'&&c.stock>0&&c.stock<=3?`<span class="chip lw">Only ${c.stock} left</span>`:''}</div>`}
 const out=c=>c.type!=='Digital'&&!(c.stock>0);
+const LANG={ID:'🇮🇩 ID',JP:'🇯🇵 JP',EN:'🇬🇧 EN'};
 const STARS={'Near Mint':5,'Lightly Played':4,'Moderately Played':3,'Heavily Played':2,'Damaged':1},ABBR={'Near Mint':'NM','Lightly Played':'LP','Moderately Played':'MP','Heavily Played':'HP','Damaged':'DMG'};
 function cond(c){if(c.type==='Digital')return'<span class="cond t">💾 Instant download</span>';if(c.type==='Mail')return'<span class="cond t">✉️ Mail</span>';
   const n=STARS[c.condition];return n?`<span class="cond" title="${esc(c.condition+': '+(COND[c.condition]||''))}">${'★'.repeat(n)}${'☆'.repeat(5-n)} ${ABBR[c.condition]}</span>`:''}
 function render(){
-  const list=D.cards.filter(c=>filter==='all'||c.type===filter);
+  const list=D.cards.filter(c=>filter==='all'||(filter==='official'?c.official:filter==='custom'?c.type==='Physical'&&!c.official:c.type===filter));
   $('grid').innerHTML=list.length?list.map(c=>{const on=inCart(c.id);return`<article class="item${out(c)?' out':''}">
     ${!out(c)&&c.type!=='Digital'&&c.stock<=2?`<span class="rib">Only ${c.stock} left</span>`:''}
-    <button type="button" class="ph${/holo|foil/i.test(c.finish||'')?' holo':''}" data-zoom="${esc(c.id)}" aria-label="See ${esc(c.name)} bigger">${c.front?`<img src="${esc(c.front)}" alt="${esc(c.name)}" loading="lazy">`:''}${c.back?`<img class="bk" src="${esc(c.back)}" alt="" loading="lazy">`:''}${out(c)?'<span class="so">Sold out</span>':''}</button>
-    <h3>${esc(c.name)}</h3>
+    <button type="button" class="ph${/holo|foil/i.test(c.finish||'')?' holo':''}" data-zoom="${esc(c.id)}" aria-label="See ${esc(c.name)} bigger">${c.front?`<img src="${esc(c.front)}" alt="${esc(c.name)}" loading="lazy">`:''}${c.back?`<img class="bk" src="${esc(c.back)}" alt="" loading="lazy">`:''}${out(c)?'<span class="so">Sold out</span>':''}${c.type==='Physical'?`<span class="art${c.official?' off':''}">${c.official?'✅ Official':'🎨 Custom'}</span>`:''}</button>
+    <h3>${esc(c.name)}</h3>${c.official&&(c.set||c.number||c.language)?`<p class="mt">${esc([LANG[c.language],c.set,c.number].filter(Boolean).join(' · '))}</p>`:''}
     <div class="ft"><span><span class="pr">${money(c.price)}</span>${cond(c)}</span>
     <button type="button" class="ad${on?' on':''}" ${on?'data-go':`data-add="${esc(c.id)}"`} aria-label="${on?'In your mailbox. Open it':'Add '+esc(c.name)}"${out(c)||!D.open?' disabled':''}>${on?'✓':'+'}</button></div></article>`}).join('')
     :`<p class="empty">${D.cards.length?'Nothing here yet. Try another filter!':'New cards are coming soon ✨'}</p>`;
@@ -278,6 +282,7 @@ function zoom(id){const c=card(id);if(!c)return;
   $('zoomIn').innerHTML=`<div class="dl-h"><div><h2 style="font-size:28px">${esc(c.name)}</h2><span class="pr" style="font:800 24px 'Shantell Sans';color:var(--rose2)">${money(c.price)}</span></div><button class="x" data-close aria-label="Close">✕</button></div>
   <div class="pics">${c.front?`<img src="${esc(c.front.replace(/sz=w\d+/,'sz=w1600'))}" alt="Front">`:''}${c.back?`<img src="${esc(c.back.replace(/sz=w\d+/,'sz=w1600'))}" alt="Back">`:''}</div>
   ${chips(c)}${c.condition?`<p class="note" style="margin-top:8px"><b>${esc(c.condition)}:</b> ${esc(COND[c.condition]||'')}</p>`:''}
+  ${c.official&&(c.set||c.number||c.language||c.rarity)?`<p class="note" style="margin-top:8px">${[['Language',LANG[c.language]],['Set',c.set],['Number',c.number],['Rarity',c.rarity]].filter(x=>x[1]).map(x=>`<b>${x[0]}:</b> ${esc(x[1])}`).join(' · ')}</p>`:''}
   ${c.description?`<p style="white-space:pre-line;margin-top:10px">${esc(c.description)}</p>`:''}
   <button type="button" class="btn rose" style="width:100%;margin-top:10px" data-add="${esc(c.id)}"${out(c)||!D.open?' disabled':''}>${out(c)?'Sold out':'Add to cart'}</button>`;
   $('zoom').showModal()}

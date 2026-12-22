@@ -1405,7 +1405,7 @@ function testSender() {
  */
 
 const SHOP_HEADERS = ['Card ID', 'Added', 'Name', 'Type', 'Price (USD)', 'Stock', 'Condition', 'Finish', 'Description',
-  'Photo front', 'Photo back', 'Digital file link', 'Show in shop', 'Sold'];
+  'Photo front', 'Photo back', 'Digital file link', 'Show in shop', 'Sold', 'Art', 'Set', 'Card number', 'Language', 'Rarity'];
 const SHOP_ORDER_HEADERS = ['Order ID', 'Received', 'Buyer', 'Email', 'Phone', 'Items', 'Subtotal', 'Shipping', 'Total (USD)',
   'Ship to', 'Country', 'Buyer note', 'Payment', 'Status', 'Courier', 'Tracking number', 'Paid via', 'Notes', 'Last emailed', 'Item data'];
 const SHOP_STATUSES = ['Waiting for shipping quote', 'Waiting for payment', 'Paid', 'Shipped', 'Delivered', 'Cancelled'];
@@ -1558,6 +1558,9 @@ function shopCard_(r, withPrivate) {
     stock: type === 'Digital' ? null : stock, condition: type === 'Physical' ? String(r['Condition'] || 'Near Mint') : '',
     finish: String(r['Finish'] || ''), description: String(r['Description'] || ''),
     front: shopImg_(r['Photo front']), back: shopImg_(r['Photo back']),
+    // Official = a genuine card from the game company; Custom = MEWZU's own art. Only physical cards can be official.
+    official: type === 'Physical' && String(r['Art'] || '') === 'Official',
+    set: String(r['Set'] || ''), number: String(r['Card number'] || ''), language: String(r['Language'] || ''), rarity: String(r['Rarity'] || ''),
   };
   if (withPrivate) {
     c.file = String(r['Digital file link'] || ''); c.show = String(r['Show in shop'] || 'Yes') !== 'No';
@@ -1627,7 +1630,7 @@ function shopCheckout(p) {
       }
       const prev = items.find(x => x.id === c.id);
       if (prev) { if (c.type !== 'Digital') { prev.qty += qty; if (c.stock < prev.qty) throw new Error(`Only ${c.stock} left of "${c.name}".`); } return; }
-      items.push({ id: c.id, name: c.name, type: c.type, condition: c.condition, finish: c.finish, price: c.price, qty: qty, row: r._row, stock: c.stock, sold: c.sold });
+      items.push({ id: c.id, name: c.name, type: c.type, official: c.official, set: c.set, number: c.number, condition: c.condition, finish: c.finish, price: c.price, qty: qty, row: r._row, stock: c.stock, sold: c.sold });
     });
     const hasPhysical = items.some(i => i.type !== 'Digital'); // physical cards and mail both ship
     const a = p.address || {};
@@ -1688,7 +1691,7 @@ function shopCheckout(p) {
 }
 
 function shopItemLine_(i) {
-  const bits = [i.type, i.type === 'Physical' ? i.condition : '', i.finish && i.finish !== 'Regular' ? i.finish : ''].filter(Boolean).join(', ');
+  const bits = [i.official ? 'Official' : i.type === 'Physical' ? 'Custom' : i.type, i.official ? [i.set, i.number].filter(Boolean).join(' ') : '', i.type === 'Physical' ? i.condition : '', i.finish && i.finish !== 'Regular' ? i.finish : ''].filter(Boolean).join(', ');
   return `${i.qty} x ${i.name} (${bits}) ${shopMoney_(i.price * i.qty)}`;
 }
 
@@ -1914,7 +1917,11 @@ function adminShopSave(key, c) {
     'Finish': SHOP_FINISHES.indexOf(c.finish) > -1 ? c.finish : 'Regular',
     'Description': str(c.description, 2000), 'Photo front': str(c.front, 500), 'Photo back': str(c.back, 500),
     'Digital file link': type === 'Digital' ? str(c.file, 500) : '', 'Show in shop': c.show === false ? 'No' : 'Yes',
+    'Art': type === 'Physical' && c.official ? 'Official' : 'Custom',
   };
+  const off = fields['Art'] === 'Official';
+  fields['Set'] = off ? str(c.set, 80) : ''; fields['Card number'] = off ? str(c.number, 30) : '';
+  fields['Language'] = off && ['ID', 'JP', 'EN'].indexOf(String(c.language || '').toUpperCase()) > -1 ? String(c.language).toUpperCase() : ''; fields['Rarity'] = off ? str(c.rarity, 40) : '';
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
