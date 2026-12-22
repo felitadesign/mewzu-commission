@@ -1447,6 +1447,8 @@ const SHOP_DEFAULTS = {
   freeOver: 0,              // free shipping when the cards cost at least this much (0 = never)
   quoteOther: true,         // countries other than home / US / UK: no fixed price, MEWZU emails a shipping quote first
   quoteNote: 'I\'ll email you the shipping cost within a few hours, during my working hours. Please don\'t pay until you get it.',
+  bundleQty: 3,             // digital bundle: any bundleQty digital cards cost bundlePrice together (0 = off)
+  bundlePrice: 10,
   holdDays: 3,              // unpaid orders are cancelled after this many days and the cards go back in stock
   shipDays: '3 to 5 business days', // what buyers are told about when you ship
   payNote: '',              // extra payment info in the payment email, e.g. a bank account for local buyers
@@ -1569,6 +1571,16 @@ function shopCard_(r, withPrivate) {
   return c;
 }
 
+/** Digital bundle discount: every bundleQty digital cards cost bundlePrice (the priciest ones are grouped first). */
+function shopBundle_(s, items) {
+  const q = parseInt(s.bundleQty, 10) || 0, bp = Number(s.bundlePrice) || 0;
+  if (q < 2 || !(bp > 0)) return { discount: 0, groups: 0 };
+  const prices = items.filter(i => i.type === 'Digital').map(i => Number(i.price) || 0).sort((a, b) => b - a);
+  const groups = Math.floor(prices.length / q);
+  const full = prices.slice(0, groups * q).reduce((t, p) => t + p, 0);
+  return { discount: Math.max(0, Math.round((full - groups * bp) * 100) / 100), groups: groups };
+}
+
 /** Public: the cards for the shop page. */
 function shopList() {
   const s = shopSettings_();
@@ -1582,7 +1594,7 @@ function shopList() {
         .map(c => ({ id: c.id, name: c.name, area: c.area, price: Number(c.price) || 0, priceUS: Number(c.priceUS) || 0, priceUK: Number(c.priceUK) || 0,
           days: c.days, terms: c.terms || '', note: c.note || '', paper: !!c.paper, insurable: !!c.insurable })), insurance: Number(s.insurance) || 0, terms: s.shippingTerms,
       quoteOther: !!(s.shipAbroad && s.quoteOther), quoteNote: s.quoteNote || '' },
-    holdDays: s.holdDays,
+    holdDays: s.holdDays, bundleQty: parseInt(s.bundleQty, 10) || 0, bundlePrice: Number(s.bundlePrice) || 0,
   };
 }
 
@@ -1641,7 +1653,8 @@ function shopCheckout(p) {
     const phone = str(p.phone, 40);
     if (hasPhysical && (!addr.line1 || !addr.city || !addr.postal || !addr.country)) throw new Error('Please fill in your full shipping address');
     if (hasPhysical && !phone) throw new Error('Please add a phone number for the courier');
-    const subtotal = Math.round(items.reduce((t, i) => t + i.price * i.qty, 0) * 100) / 100;
+    const bundle = shopBundle_(s, items);
+    const subtotal = Math.round((items.reduce((t, i) => t + i.price * i.qty, 0) - bundle.discount) * 100) / 100;
     const ship = shopShipping_(s, subtotal, addr.country, hasPhysical, str(p.courier, 20));
     const insured = !!(p.insure && ship.courier && ship.courier.insurable && Number(s.insurance) > 0);
     const shipping = Math.round((ship.price + (insured ? Number(s.insurance) : 0)) * 100) / 100;
@@ -1663,7 +1676,7 @@ function shopCheckout(p) {
     const shipTo = hasPhysical ? [name, addr.line1, addr.line2, [addr.city, addr.region, addr.postal].filter(Boolean).join(', '), addr.country].filter(Boolean).join('\n') : '';
     order = {
       'Order ID': id, 'Received': new Date(), 'Buyer': name, 'Email': email, 'Phone': phone,
-      'Items': items.map(shopItemLine_).join('\n'), 'Subtotal': subtotal, 'Shipping': ship.quote ? '' : shipping, 'Total (USD)': ship.quote ? '' : total,
+      'Items': items.map(shopItemLine_).concat(bundle.discount ? [`Digital bundle: ${bundle.groups * s.bundleQty} for ${shopMoney_(bundle.groups * s.bundlePrice)} (-${shopMoney_(bundle.discount)})`] : []).join('\n'), 'Subtotal': subtotal, 'Shipping': ship.quote ? '' : shipping, 'Total (USD)': ship.quote ? '' : total,
       'Ship to': shipTo, 'Country': hasPhysical ? addr.country : '', 'Buyer note': str(p.note, 1000),
       'Courier': ship.courier ? ship.courier.name + (insured ? ' + insurance' : '') : '',
       'Payment': 'Unpaid', 'Status': ship.quote ? 'Waiting for shipping quote' : 'Waiting for payment',
@@ -1747,7 +1760,7 @@ function shopStatusEmail_(o, status) {
     const links = shopDigitalLinks_(digital);
     kicker = 'Payment received'; title = 'Thank you, you\'re all paid!';
     body = mP_('Your payment for this order arrived:') + mCode_(id) + mInfo_([['Cards', shopItemsHtml_(o), true], ['Total', shopMoney_(o['Total (USD)'])]]) +
-      (links.length ? mP_('<b>Your digital cards</b> are ready to download:') + links.map(l => mBtn_(l.url, 'Download ' + l.name)).join('') : '') +
+      (links.length ? mP_('<b>Your digital cards</b> are ready to download:') + links.map(l => mBtn_(l.url, 'Download ' + l.name)).join('') + mP_('These files are for your personal use only. Please don\'t resell, share or print them for sale.') : '') +
       (o['Ship to'] ? mP_(`I'll pack your physical cards and ship them within ${esc(s.shipDays)}. You'll get the tracking number by email.`) : '');
   } else if (status === 'Shipped') {
     kicker = 'On the way'; title = 'Your cards are shipped!';
@@ -1995,6 +2008,8 @@ function adminShopSettings(key, s) {
         note: String(u.note == null ? c.note || '' : u.note).trim().slice(0, 80), paper: !!c.paper, insurable: u.insurable == null ? !!c.insurable : !!u.insurable };
     }),
     freeOver: n(s.freeOver, cur.freeOver),
+    bundleQty: s.bundleQty == null ? cur.bundleQty : Math.min(10, Math.max(0, parseInt(s.bundleQty, 10) || 0)),
+    bundlePrice: n(s.bundlePrice, cur.bundlePrice),
     holdDays: Math.min(14, Math.max(1, parseInt(s.holdDays, 10) || cur.holdDays)),
     shipDays: String(s.shipDays == null ? cur.shipDays : s.shipDays).trim().slice(0, 60) || SHOP_DEFAULTS.shipDays,
     payNote: String(s.payNote == null ? cur.payNote : s.payNote).slice(0, 600),
