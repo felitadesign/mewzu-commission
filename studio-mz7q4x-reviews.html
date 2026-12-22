@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>MEWZU reviews</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="studio.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MEWZU orders">
+<meta name="theme-color" content="#fbf6ee">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@650;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="studio.css?v=3">
+<style>
+.rv-row{display:block;width:100%;text-align:left;background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:12px 14px;margin:0 0 10px;font:inherit;color:inherit;cursor:pointer}
+.rv-row.off{opacity:.55}.rv-row .st{color:#e0a400;letter-spacing:1px}
+.rv-row q{display:block;margin:6px 0;quotes:none;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rv-row .who{font-weight:800}.rv-row .who small{font-weight:600;color:var(--soft)}
+.stars{display:flex;gap:6px}.stars label{flex:1}.stars input{position:absolute;opacity:0}
+.stars span{display:block;text-align:center;padding:8px 0;border:2px solid var(--ink);border-radius:10px;font-weight:800}
+.stars input:checked+span{background:var(--hi-l)}
+.tip{font-size:14px;color:var(--soft);margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px}
+.f input[type=checkbox]{display:inline-block;width:22px;min-height:22px;height:22px;margin:0 8px 0 0;vertical-align:middle}.stars input{width:0;height:0;min-height:0}
+</style>
+</head>
+<body>
+<script src="studio.js?v=4"></script>
+<script>
+{
+let R=[],cur=null;
+$('head').innerHTML=`<div class="top"><h1>Reviews</h1><button type="button" class="ib" id="reload" aria-label="Refresh">${icon('refresh')}</button></div>
+<p class="sum" id="sum"></p>`;
+$('app').insertAdjacentHTML('beforeend',`<button type="button" class="btn main fab" id="add">${icon('plus')}Add review</button>`);
+
+function render(){
+  const on=R.filter(r=>r.show!==false).length;
+  $('sum').textContent=R.length?`${on} shown on your homepage${R.length>on?`, ${R.length-on} hidden`:''}`:'';
+  $('list').innerHTML=R.length?R.map((r,i)=>`<button type="button" class="rv-row${r.show===false?' off':''}" data-i="${i}">
+    <span class="st">${'★'.repeat(r.stars||5)}${'☆'.repeat(5-(r.stars||5))}</span>${r.show===false?' <span class="tag gray">Hidden</span>':''}
+    <q>${esc(r.text)}</q><span class="who">${esc(r.name)} <small>${esc([r.type,r.when].filter(Boolean).join(' · '))}</small></span></button>`).join('')
+  :`<p class="empty"><b>No reviews yet</b>Copy a nice message from a client (ask them first if it's okay to share), then tap "Add review". The reviews section on your homepage appears once you add one.</p>`}
+
+function form(r){r=r||{stars:5,show:true};const i=R.indexOf(r);
+  showSheet(sheetHead(i>-1?'Edit review':'Add a review','Only real words from real clients, with their okay')+`<form id="rf">
+  <label class="f">What they said<textarea name="text" required maxlength="600" placeholder="Paste the client's message here">${esc(r.text||'')}</textarea></label>
+  <label class="f">Name to show<input name="name" required maxlength="60" value="${esc(r.name||'')}" placeholder="First name or @username"></label>
+  <label class="f">What they ordered (optional)<input name="type" maxlength="60" value="${esc(r.type||'')}" placeholder="Custom card"></label>
+  <label class="f">When (optional)<input name="when" maxlength="30" value="${esc(r.when||'')}" placeholder="December 2026"></label>
+  <div class="f">Stars<div class="stars">${[5,4,3].map(n=>`<label><input type="radio" name="stars" value="${n}"${(r.stars||5)===n?' checked':''}><span>${'★'.repeat(n)}</span></label>`).join('')}</div></div>
+  <label class="f"><span><input type="checkbox" name="show"${r.show===false?'':' checked'}> Show on my homepage</span></label>
+  ${i>-1?`<p class="tip"><button type="button" class="btn" data-move="-1">Move up</button> <button type="button" class="btn" data-move="1">Move down</button> <button type="button" class="btn" data-del>Delete</button></p>`:''}
+  <div class="stick"><button class="btn main wide">${i>-1?'Save':'Add review'}</button></div></form>`);
+  cur=r.id||null;
+  $('rf').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target),o=Object.fromEntries(f);o.show=f.get('show')==='on';o.id=cur||'';busy(true);
+    send('adminReviewSave',[o]).then(d=>{use(d);closeSheet(true);toast(o.show?'Saved. It shows on your homepage in a few minutes':'Saved as hidden')}).catch(er=>toast(er.message,true)).finally(()=>busy(false))})}
+
+function use(d){R=(d&&d.reviews)||[];keep('adminReviews',d);render()}
+const load=quiet=>fetchPage('adminReviews',use,quiet);
+sheetDirty=()=>false;onSheetClose=()=>{cur=null;$('sheet').innerHTML=''};
+
+if(start(load)){
+  drawMenu('reviews');
+  $('reload').addEventListener('click',()=>load());
+  $('add').addEventListener('click',()=>form());
+  $('list').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)form(R[+b.dataset.i])});
+  $('sheet').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t||!cur)return;
+    if('del' in t.dataset){if(!await ask('Delete this review?','It disappears from your homepage. This cannot be undone.','Delete'))return;busy(true);
+      send('adminReviewDelete',[cur]).then(d=>{use(d);closeSheet(true);toast('Deleted')}).catch(er=>toast(er.message,true)).finally(()=>busy(false))}
+    else if(t.dataset.move){busy(true);send('adminReviewMove',[cur,+t.dataset.move]).then(d=>{use(d);toast('Moved')}).catch(er=>toast(er.message,true)).finally(()=>busy(false))}});
+}
+}
+</script>
+</body>
+</html>

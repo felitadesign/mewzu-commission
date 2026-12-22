@@ -463,6 +463,14 @@ nav a.xm-l{color:#b8322f;font-weight:800}
 @media(max-width:640px){.gban{padding:12px 14px}.gban b{font-size:18px}.gban .btn{flex:1 1 100%;text-align:center}
   .board{height:400px}.p1{width:52%;left:0;top:4%}.p2{width:44%;right:0;top:0}.p3{width:38%;left:auto;right:5%;bottom:0;z-index:5}
   .sticker{right:auto;left:30%;bottom:0}}
+
+/* client reviews */
+.revs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-top:22px}
+.rev{margin:0;background:var(--paper);border:var(--bd);border-radius:var(--r-card);box-shadow:var(--sh);padding:18px 20px 16px;display:flex;flex-direction:column;gap:10px}
+.rev .st{color:#e0a400;letter-spacing:2px;font-size:17px;line-height:1}
+.rev blockquote{margin:0;font-size:16px;line-height:1.55}
+.rev figcaption{margin-top:auto;font:700 15px var(--f-body)}.rev figcaption span{display:block;font:500 17px/1.2 var(--f-note);color:var(--rose2)}
+@media(max-width:640px){.revs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin-inline:-16px;padding:4px 16px 14px}.rev{flex:0 0 84%;scroll-snap-align:center}}
 </style>
 </head>
 <body>
@@ -576,6 +584,14 @@ nav a.xm-l{color:#b8322f;font-weight:800}
       <div><h3>Happy to draw</h3><ul><li>You, your family, friends and pets</li><li>Any Pokémon, including Shiny and regional forms</li><li>Your trainer or Pokopia characters</li></ul></div>
       <div><h3>Not taking</h3><ul><li>NSFW or gore</li><li>Hateful content</li></ul></div>
     </div>
+  </div>
+</section>
+
+<section class="band rv" id="reviews" hidden>
+  <div class="wrap">
+    <p class="kick">Kind words</p>
+    <h2>What my clients <em>say</em></h2>
+    <div class="revs" id="revList"></div>
   </div>
 </section>
 
@@ -987,6 +1003,12 @@ const showGacha=g=>{if(!g||g.state!=='on')return;const w=$('gachaW'),b=$('gachaB
     `<div class="gt"><small>${buyers?'A thank-you to my past clients ♡':'A little Christmas gift ♡'}</small><b>${esc(g.title)}</b><p>${buyers?'Ordered from me before? You get one free draw, using the email you ordered with.':esc(g.text)}</p></div><span class="btn sm">Try the gacha</span>`;
   w.hidden=false};
 if(live){try{call('gachaInfo',[],showGacha,()=>{})}catch(e){}}
+/* client reviews: only shown when you have added some in the order manager */
+const showReviews=list=>{if(!Array.isArray(list)||!list.length)return;
+  $('revList').innerHTML=list.slice(0,9).map(r=>`<figure class="rev"><div class="st" aria-label="${r.stars} out of 5 stars">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</div><blockquote>${esc(r.text)}</blockquote><figcaption>${esc(r.name)}${r.type||r.when?`<span>${esc([r.type,r.when].filter(Boolean).join(' · '))}</span>`:''}</figcaption></figure>`).join('');
+  $('reviews').hidden=false};
+if(live){try{call('reviews',[],showReviews,()=>{})}catch(e){}}
+
 
 else showSlots(PREVIEW_SLOTS);
 
@@ -1009,7 +1031,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-pick]');if
 (()=>{const wide=matchMedia('(min-width:821px)');const set=()=>document.querySelectorAll('.pol details').forEach(d=>d.open=wide.matches);set();wide.addEventListener('change',set)})();
 (()=>{const nav=document.querySelector('nav'),bar=$('mbar'),order=$('order'),hero=$('top');
   const links=[...nav.querySelectorAll('a[href^="#"]:not(.cta):not(.logo)')];
-  let heroOut=false,orderIn=false;const upd=()=>bar&&bar.classList.toggle('show',heroOut&&!orderIn);
+  let heroOut=false,orderIn=false;const prices=$('prices');const upd=()=>bar&&bar.classList.toggle('show',heroOut&&!orderIn&&!!prices&&prices.getBoundingClientRect().top<innerHeight*.6);addEventListener('scroll',upd,{passive:true});
   if('IntersectionObserver' in window){
     new IntersectionObserver(([e])=>{heroOut=!e.isIntersecting;nav.classList.toggle('scrolled',heroOut);upd()},{rootMargin:'-120px 0px 0px 0px'}).observe(hero);
     new IntersectionObserver(([e])=>{orderIn=e.isIntersecting;upd()}).observe(order);
@@ -1036,10 +1058,9 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-pick]');if
 (()=>{if(!bundlesOn())return;
   const left=Math.ceil((new Date(BUNDLE_END+'T23:59:59+07:00')-new Date())/86400000);
   const when=left<=1?'Last day!':`Ends Jan 1 · ${left} days left`;
-  $('sale').hidden=false;$('saleEnd').textContent=when;$('sticker').hidden=false;
+  $('sale').hidden=false;$('saleEnd').textContent=when;
   $('bundles').hidden=false;$('bcount').textContent=left<=1?'Last day to grab a bundle!':`Only ${left} days left`;
   document.querySelectorAll('.xm-l').forEach(a=>a.hidden=false);
-  const m=$('mbarTxt');if(m)m.insertAdjacentHTML('afterbegin','🎄 Bundles save $9 · ');
 })();
 }
 </script>

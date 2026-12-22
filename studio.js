@@ -1,6 +1,6 @@
 /* Shared by the two private manager pages: login, menu, messages, undo, uploads. */
 const API_URL="https://script.google.com/macros/s/AKfycbxvuD3KWeF_6x0Mrqy7A8OEIN1Z-yZS0SNwzoZvgJBRwjX1qw-B-BXqeBV7dZf55k0w/exec";
-const PAGE_ORDERS='studio-mz7q4x.html',PAGE_SHOP='studio-mz7q4x-shop.html';
+const PAGE_ORDERS='studio-mz7q4x.html',PAGE_SHOP='studio-mz7q4x-shop.html',PAGE_REVIEWS='studio-mz7q4x-reviews.html';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>{const c=Math.round((+n||0)*100);return '$'+(c%100?(c/100).toFixed(2):c/100)};
@@ -8,6 +8,7 @@ const first=s=>String(s||'').trim().split(/\s+/)[0]||'the client';
 const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 
 const ICONS={
+  star:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
   brush:'<path d="M14 4l6 6-9 9a4 4 0 0 1-6 0c1.5-.5 1-2.5 1-4a3 3 0 0 1 2-3z"/>',box:'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>',
   cards:'<rect x="8" y="3" width="12" height="16" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h9"/>',gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>',refresh:'<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',
@@ -28,7 +29,7 @@ const api=(action,args)=>{const body=JSON.stringify({action,args:[KEY+'|'+PIN,..
 /* Last answer, kept until the tab closes, so switching pages shows something right away. */
 const keep=(k,v)=>{try{sessionStorage.setItem('mewzu-c-'+k,JSON.stringify(v))}catch(e){}};
 const kept=k=>{try{return JSON.parse(sessionStorage.getItem('mewzu-c-'+k))}catch(e){return null}};
-const forget=()=>['adminList','adminShop','adminGacha'].forEach(k=>{try{sessionStorage.removeItem('mewzu-c-'+k)}catch(e){}});
+const forget=()=>['adminList','adminShop','adminGacha','adminReviews'].forEach(k=>{try{sessionStorage.removeItem('mewzu-c-'+k)}catch(e){}});
 
 /* ---- page frame */
 document.body.insertAdjacentHTML('afterbegin',`
@@ -43,7 +44,7 @@ document.body.insertAdjacentHTML('afterbegin',`
 function drawMenu(here){
   const l=kept('adminList'),s=kept('adminShop');
   const nC=l?l.orders.filter(o=>turn(o,l.slots).who==='me').length:'',nS=s?s.orders.filter(shopTodo).length:'';
-  $('menu').innerHTML=`<img class="logo" src="assets/logo-full.png" alt="MEWZU">`+[['commissions',PAGE_ORDERS,'brush','Commissions',nC],['orders',PAGE_SHOP+'#orders','box','Shop orders',nS],['cards',PAGE_SHOP+'#cards','cards','Cards',''],['gacha',PAGE_SHOP+'#gacha','gift','Gacha',''],['settings',PAGE_SHOP+'#shop-settings','gear','Settings','']]
+  $('menu').innerHTML=`<img class="logo" src="assets/logo-full.png" alt="MEWZU">`+[['commissions',PAGE_ORDERS,'brush','Commissions',nC],['orders',PAGE_SHOP+'#orders','box','Shop orders',nS],['cards',PAGE_SHOP+'#cards','cards','Cards',''],['gacha',PAGE_SHOP+'#gacha','gift','Gacha',''],['reviews',PAGE_REVIEWS,'star','Reviews',''],['settings',PAGE_SHOP+'#shop-settings','gear','Settings','']]
     .map(([k,h,i,t,n])=>`<a href="${h}" data-go="${k}"${k===here?' aria-current="page"':''}>${icon(i)}<span>${t}</span><b${n?` aria-label="${n} to do"`:''}>${n||''}</b></a>`).join('');
 }
 const shopTodo=o=>o.status==='Paid'||o.status==='Waiting for shipping quote';

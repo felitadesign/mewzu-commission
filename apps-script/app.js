@@ -369,6 +369,11 @@ function doPost(e) {
       else if (api.action === 'adminShopUpload') result = { ok: true, data: adminShopUpload.apply(null, api.args || []) };
       else if (api.action === 'adminShopOrder') result = { ok: true, data: adminShopOrder.apply(null, api.args || []) };
       else if (api.action === 'adminShopSettings') result = { ok: true, data: adminShopSettings.apply(null, api.args || []) };
+      else if (api.action === 'reviews') result = { ok: true, data: reviewsPublic() };
+      else if (api.action === 'adminReviews') result = { ok: true, data: adminReviews(api.args && api.args[0]) };
+      else if (api.action === 'adminReviewSave') result = { ok: true, data: adminReviewSave.apply(null, api.args || []) };
+      else if (api.action === 'adminReviewMove') result = { ok: true, data: adminReviewMove.apply(null, api.args || []) };
+      else if (api.action === 'adminReviewDelete') result = { ok: true, data: adminReviewDelete.apply(null, api.args || []) };
       else if (api.action === 'trackOrder') result = { ok: true, data: trackOrder(api.args && api.args[0], api.args && api.args[1]) };
       else result = { ok: false, error: 'Unknown action' };
     } catch (err) { result = { ok: false, error: err.message }; }
@@ -2440,3 +2445,54 @@ const EXPORTS_ = {
   doGet: doGet, doPost: doPost, submitOrder: submitOrder, trackOrder: trackOrder, onFormSubmit: onFormSubmit,
   setup: setup, fixResponseColumns: fixResponseColumns, tick: tick, sketchFeedback: sketchFeedback, slotsInfo: slotsInfo, newAdminLink: newAdminLink, testSender: testSender,
 };
+
+/* ---------------- Client reviews ----------------
+ * Added, edited, hidden and deleted in the order manager (Reviews). Shown on the homepage.
+ * Stored in the script property REVIEWS, newest first. Only real reviews you type in. */
+const REVIEW_MAX = 40;
+function reviewsAll_() {
+  try { const r = JSON.parse(PropertiesService.getScriptProperties().getProperty('REVIEWS') || '[]'); return Array.isArray(r) ? r : []; } catch (err) { return []; }
+}
+function reviewsSave_(list) {
+  PropertiesService.getScriptProperties().setProperty('REVIEWS', JSON.stringify(list.slice(0, REVIEW_MAX)));
+}
+function reviewsPublic() {
+  return reviewsAll_().filter(r => r.show !== false && r.text)
+    .map(r => ({ name: r.name, text: r.text, type: r.type || '', stars: r.stars || 5, when: r.when || '' }));
+}
+function adminReviews(key) {
+  checkAdmin_(key);
+  return { reviews: reviewsAll_() };
+}
+function adminReviewSave(key, r) {
+  checkAdmin_(key);
+  r = r || {};
+  const str = (x, max) => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, max);
+  const item = {
+    id: str(r.id, 20) || ('R' + Date.now().toString(36)),
+    name: str(r.name, 60), text: String(r.text == null ? '' : r.text).trim().slice(0, 600),
+    type: str(r.type, 60), when: str(r.when, 30),
+    stars: Math.max(1, Math.min(5, parseInt(r.stars, 10) || 5)), show: r.show !== false && r.show !== 'false',
+  };
+  if (!item.name) throw new Error('Please add the client name (a first name or @username is fine)');
+  if (!item.text) throw new Error('Please add what they said');
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const list = reviewsAll_(), i = list.findIndex(x => x.id === item.id);
+    if (i > -1) list[i] = item; else { if (list.length >= REVIEW_MAX) throw new Error('You have ' + REVIEW_MAX + ' reviews. Delete an old one first.'); list.unshift(item); }
+    reviewsSave_(list);
+    return { reviews: list };
+  } finally { lock.releaseLock(); }
+}
+function adminReviewMove(key, id, dir) {
+  checkAdmin_(key);
+  const list = reviewsAll_(), i = list.findIndex(x => x.id === id), j = i + (dir < 0 ? -1 : 1);
+  if (i > -1 && j > -1 && j < list.length) { const t = list[i]; list[i] = list[j]; list[j] = t; reviewsSave_(list); }
+  return { reviews: list };
+}
+function adminReviewDelete(key, id) {
+  checkAdmin_(key);
+  const list = reviewsAll_().filter(x => x.id !== id);
+  reviewsSave_(list);
+  return { reviews: list };
+}
