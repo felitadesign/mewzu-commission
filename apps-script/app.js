@@ -56,7 +56,7 @@ const CONFIG = {
   TIMEZONE: 'Asia/Jakarta',
   SKETCH_DAYS: 4,                   // business days for the sketch stage
   FINAL_DAYS: 10,                   // business days until final (4 sketch + up to 6 coloring)
-  MONTHLY_SLOTS: 10,                // how many commissions you take per month; extra orders are booked for next month
+  MONTHLY_SLOTS: 10,                // commissions per month until you change it in the manager > Website
   UNPAID_HOLD_DAYS: 3,              // an unpaid order holds its slot for this many days, then the slot opens again
   RUSH_PERCENT: 50,                 // rush fee, % of the total
   RUSH_SKETCH_DAYS: 2,              // rush: business days for the sketch
@@ -371,6 +371,11 @@ function doPost(e) {
       else if (api.action === 'adminShopSettings') result = { ok: true, data: adminShopSettings.apply(null, api.args || []) };
       else if (api.action === 'submitReview') result = { ok: true, data: submitReview.apply(null, api.args || []) };
       else if (api.action === 'shipOptions') result = { ok: true, data: shipOptions(api.args && api.args[0]) };
+      else if (api.action === 'site') result = { ok: true, data: sitePublic() };
+      else if (api.action === 'adminSite') result = { ok: true, data: adminSite(api.args && api.args[0]) };
+      else if (api.action === 'adminSiteSave') result = { ok: true, data: adminSiteSave.apply(null, api.args || []) };
+      else if (api.action === 'adminSiteUpload') result = { ok: true, data: adminSiteUpload.apply(null, api.args || []) };
+      else if (api.action === 'adminSiteWork') result = { ok: true, data: adminSiteWork.apply(null, api.args || []) };
       else if (api.action === 'reviews') result = { ok: true, data: reviewsPublic() };
       else if (api.action === 'adminReviews') result = { ok: true, data: adminReviews(api.args && api.args[0]) };
       else if (api.action === 'adminReviewSave') result = { ok: true, data: adminReviewSave.apply(null, api.args || []) };
@@ -510,17 +515,16 @@ function doGet() {
 }
 
 /** Price of a website order: base + extras, then x2 for commercial use, then +50% for rush. */
-/** Sale: keep in step with SALE in index.html. Switches itself off after the end date (Jakarta time). */
-const BUNDLE_END = '2027-01-01'; // Christmas bundles stop being accepted after this day (GMT+7)
-const SALE = { name: 'Christmas sale', pct: 0, ends: '2026-12-31' };
-function saleOn_() { return SALE.pct > 0 && new Date() <= new Date(SALE.ends + 'T23:59:59+07:00'); }
+/** Prices, the sale and the bundles are set in the manager > Website (siteSettings_). Both end by themselves after their last day (Jakarta time). */
+const siteRuns_ = x => !!x.on && /^\d{4}-\d\d-\d\d$/.test(x.ends) && new Date() <= new Date(x.ends + 'T23:59:59+07:00');
+function saleOn_() { const s = siteSettings_().sale; return s.pct > 0 && siteRuns_(s); }
 
 function priceFor(type, h, p, extra, commercial, rush) {
-  const t = SITE_TYPES[type];
-  let total = t.base + (t.fixH ? 0 : Math.max(0, h - t.h) * 5) + Math.max(0, p - t.p) * 3 + (t.x && extra ? t.x : 0);
+  const t = SITE_TYPES[type], site = siteSettings_();
+  let total = site.prices[type] + (t.fixH ? 0 : Math.max(0, h - t.h) * 5) + Math.max(0, p - t.p) * 3 + (t.x && extra ? t.x : 0);
   if (commercial) total *= CONFIG.COMMERCIAL_MULTIPLIER;
   if (rush) total += Math.round(total * CONFIG.RUSH_PERCENT) / 100;
-  if (saleOn_()) total -= Math.round(total * SALE.pct) / 100;
+  if (saleOn_()) total -= Math.round(total * site.sale.pct) / 100;
   return Math.round(total * 100) / 100;
 }
 
@@ -608,20 +612,21 @@ function queueState_(sh) {
 
 /** First month (from this one) that still has a free slot. */
 function openMonth_(used) {
+  const slots = siteSettings_().slots;
   let key = monthKey_(new Date());
-  for (let i = 0; i < 24 && (used[key] || 0) >= CONFIG.MONTHLY_SLOTS; i++) key = nextMonthKey_(key);
+  for (let i = 0; i < 24 && (used[key] || 0) >= slots; i++) key = nextMonthKey_(key);
   return key;
 }
 
 /** Public: slot status for the website banner. */
 function slotsInfo() {
   const st = queueState_();
-  const cur = monthKey_(new Date()), open = openMonth_(st.used);
+  const cur = monthKey_(new Date()), open = openMonth_(st.used), slots = siteSettings_().slots;
   return {
-    slots: CONFIG.MONTHLY_SLOTS,
-    month: monthLabel_(cur), left: Math.max(0, CONFIG.MONTHLY_SLOTS - (st.used[cur] || 0)),
-    openMonth: monthLabel_(open), openLeft: Math.max(0, CONFIG.MONTHLY_SLOTS - (st.used[open] || 0)),
-    inLine: st.line.length, rushOk: open === cur,
+    slots: slots,
+    month: monthLabel_(cur), left: Math.max(0, slots - (st.used[cur] || 0)),
+    openMonth: monthLabel_(open), openLeft: Math.max(0, slots - (st.used[open] || 0)),
+    inLine: st.line.length, rushOk: open === cur, site: sitePublic(),
   };
 }
 
@@ -644,7 +649,9 @@ function submitOrder(p) {
   if (p.website) return { id: 'MZ-0000', price: 0 }; // spam bot filled the hidden field
   const t = SITE_TYPES[p.type];
   if (!t) throw new Error('Please choose a commission type');
-  if (t.bundle && new Date() > new Date(BUNDLE_END + 'T23:59:59+07:00')) throw new Error('The Christmas bundles have ended. Please pick a single commission.');
+  const site = siteSettings_();
+  if (!site.open) throw new Error('Commissions are closed right now.' + (site.note ? ' ' + site.note : ''));
+  if (t.bundle && !siteRuns_(site.bundles)) throw new Error('The bundles have ended. Please pick a single commission.');
   const str = (x, max) => String(x == null ? '' : x).trim().slice(0, max || 3000);
   const int = (x, lo, hi) => Math.min(hi, Math.max(lo, parseInt(x, 10) || 0));
   const name = str(p.name, 120), email = str(p.email, 200);
@@ -657,6 +664,8 @@ function submitOrder(p) {
   let price = priceFor(p.type, h, pk, extra, commercial, rush);
   const print = printFor_(p, t, str);
   if (print) price = Math.round((price + print.total) * 100) / 100;
+  // The page was open while a price or the sale changed: show the client the new total before they order.
+  if (typeof p.total === 'number' && Math.abs(p.total - price) > 0.01) throw new Error('PRICE_CHANGED');
   const vibe = Array.isArray(p.vibe) ? p.vibe.map(v => str(v, 40)).join(', ') : '';
   const lines = [
     [!t.fixH && (p.type === 'poko' ? 'Characters' : 'People'), h], ['Pokémon', pk], ['Which Pokémon', str(p.pw)],
@@ -2604,4 +2613,107 @@ function printFor_(p, t, str) {
   const line = (n > 1 ? n + ' printed cards' : 'Yes') + ' (+$' + printUsd + ')' + (ship.quote ? ', shipping to ' + country + ': quote by email (not in total)'
     : ', ' + ship.courier.name + ' to ' + country + ' $' + ship.price + (ins ? ', insured +$' + ins : ''));
   return { total: total, line: line, address: [address, phone ? 'Phone: ' + phone : '', country].filter(String).join('\n'), quote: !!ship.quote };
+}
+
+/* ---------------- Website settings ----------------
+ * Changed in the manager > Website: commissions open or closed, spots a month, prices, sale, bundles,
+ * the three homepage pictures and the portfolio. Script properties SITE (settings) and SITE_WORKS (added pictures).
+ * The pictures in assets/work are part of the website itself: they can be hidden, not deleted. */
+const SITE_WORKS_MAX = 40; // a script property holds 9 KB
+const SITE_KINDS = ['card', 'pfp', 'key', 'poko'];
+let SITE_MEMO_ = null; // one lookup per script run
+function siteSettings_() {
+  if (SITE_MEMO_) return SITE_MEMO_;
+  let s = {};
+  try { s = JSON.parse(PropertiesService.getScriptProperties().getProperty('SITE') || '{}') || {}; } catch (err) { s = {}; }
+  const prices = {};
+  Object.keys(SITE_TYPES).forEach(k => { prices[k] = Number((s.prices || {})[k]) > 0 ? Number(s.prices[k]) : SITE_TYPES[k].base; });
+  return SITE_MEMO_ = {
+    open: s.open !== false, note: String(s.note || ''), slots: s.slots > 0 ? s.slots : CONFIG.MONTHLY_SLOTS, prices: prices,
+    sale: Object.assign({ on: false, name: 'Christmas sale', pct: 0, ends: '' }, s.sale),
+    bundles: Object.assign({ on: true, ends: '2027-01-01' }, s.bundles),
+    hero: Array.isArray(s.hero) ? s.hero : [], hide: Array.isArray(s.hide) ? s.hide : [],
+  };
+}
+function siteWorks_() {
+  try { const w = JSON.parse(PropertiesService.getScriptProperties().getProperty('SITE_WORKS') || '[]'); return Array.isArray(w) ? w : []; } catch (err) { return []; }
+}
+function siteStore_(s) { PropertiesService.getScriptProperties().setProperty('SITE', JSON.stringify(s)); SITE_MEMO_ = null; }
+
+/** Public: everything the homepage and the portfolio need. */
+function sitePublic() {
+  const s = siteSettings_();
+  return { open: s.open, note: s.note, prices: s.prices, sale: s.sale, bundles: s.bundles, hero: s.hero, hide: s.hide,
+    works: siteWorks_().filter(w => s.hide.indexOf(w.id) === -1) };
+}
+function adminSite(key) {
+  checkAdmin_(key);
+  return Object.assign({}, siteSettings_(), { works: siteWorks_() });
+}
+function adminSiteSave(key, x) {
+  checkAdmin_(key);
+  x = x || {};
+  const str = (v, max) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
+  const day = (v, what) => { v = str(v, 10); if (!/^\d{4}-\d\d-\d\d$/.test(v)) throw new Error('Please pick the last day of the ' + what); return v; };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    SITE_MEMO_ = null;
+    const s = siteSettings_(), sale = x.sale || {}, bun = x.bundles || {}, prices = {};
+    Object.keys(SITE_TYPES).forEach(k => {
+      const v = Math.round(shopNum_(String((x.prices || {})[k]).replace(',', '.'), NaN) * 100) / 100;
+      if (!(v >= 1 && v <= 1000)) throw new Error('Please check the price of ' + SITE_TYPES[k].name + ' (1 to 1000)');
+      prices[k] = v;
+    });
+    const slots = parseInt(x.slots, 10);
+    if (!(slots >= 1 && slots <= 100)) throw new Error('Spots a month must be 1 to 100');
+    const next = { open: !!x.open, note: str(x.note, 200), slots: slots, prices: prices, hide: s.hide,
+      sale: s.sale, bundles: s.bundles, hero: (Array.isArray(x.hero) ? x.hero : []).slice(0, 3).map(k => str(k, 40)) };
+    if (sale.on) {
+      const pct = parseInt(sale.pct, 10);
+      if (!(pct >= 1 && pct <= 90)) throw new Error('The sale must be 1 to 90 percent');
+      next.sale = { on: true, name: str(sale.name, 40) || 'Sale', pct: pct, ends: day(sale.ends, 'sale') };
+    } else next.sale = Object.assign({}, s.sale, { on: false });
+    next.bundles = bun.on ? { on: true, ends: day(bun.ends, 'bundles') } : Object.assign({}, s.bundles, { on: false });
+    siteStore_(next);
+  } finally { lock.releaseLock(); }
+  return adminSite(key);
+}
+/** Saves one portfolio picture (already small and watermarked by the manager page) and lets the website show it. */
+function adminSiteUpload(key, name, b64) {
+  checkAdmin_(key);
+  const props = PropertiesService.getScriptProperties();
+  let folder;
+  try { folder = DriveApp.getFolderById(props.getProperty('SITE_FOLDER_ID')); } catch (err) { folder = null; }
+  if (!folder) { folder = DriveApp.createFolder(CONFIG.ARTIST_NAME + ' website pictures'); props.setProperty('SITE_FOLDER_ID', folder.getId()); }
+  const safe = String(name || 'picture.jpg').replace(/[^\w.\- ]+/g, '_').slice(0, 80);
+  const file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(String(b64 || '')), 'image/jpeg', safe));
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return { img: file.getId() };
+}
+/** One portfolio picture: add (no id), rename, show or hide, or remove. Removing keeps the file in Drive. */
+function adminSiteWork(key, w) {
+  checkAdmin_(key);
+  w = w || {};
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    SITE_MEMO_ = null;
+    const s = siteSettings_(), id = String(w.id || '').slice(0, 40);
+    let list = siteWorks_();
+    const i = list.findIndex(x => x.id === id), mine = i > -1 || !id;
+    if (w.del) {
+      if (i < 0) throw new Error('This picture is part of the website. Hide it instead.');
+      list.splice(i, 1);
+    } else if (mine) {
+      const item = { id: id || 'w' + Date.now().toString(36), c: SITE_KINDS.indexOf(w.c) > -1 ? w.c : 'card',
+        t: String(w.t || '').replace(/\s+/g, ' ').trim().slice(0, 60), img: i > -1 ? list[i].img : String(w.img || '') };
+      if (!item.t) throw new Error('Please give the picture a name');
+      if (!/^[\w-]{10,}$/.test(item.img)) throw new Error('Please choose a picture');
+      if (i > -1) list[i] = item;
+      else { if (list.length >= SITE_WORKS_MAX) throw new Error('You have added ' + SITE_WORKS_MAX + ' pictures. Remove an old one first.'); list.unshift(item); }
+    } else if (!/^(card|pfp|key|poko)-[a-z0-9-]+$/.test(id)) throw new Error('Picture not found');
+    if (mine) PropertiesService.getScriptProperties().setProperty('SITE_WORKS', JSON.stringify(list));
+    const gone = w.del || w.show === false;
+    if (id) siteStore_(Object.assign({}, s, { hide: s.hide.filter(k => k !== id).concat(w.show === false && !w.del ? [id] : []), hero: gone && s.hero.indexOf(id) > -1 ? [] : s.hero }));
+  } finally { lock.releaseLock(); }
+  return adminSite(key);
 }

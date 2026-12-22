@@ -482,6 +482,7 @@ nav a.xm-l{color:#b8322f;font-weight:800}
 .shipopts{display:grid;gap:8px}.ship{display:flex;gap:10px;align-items:flex-start;background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer}
 .ship input{margin-top:4px;width:18px;height:18px;flex:none}.ship span{display:flex;flex-direction:column;gap:2px}.ship small{color:var(--soft);font-size:13px}.ship small.terms{font-style:italic}
 .ship:has(input:checked){background:var(--hi)}
+.shutb{border:2.5px solid var(--ink);border-radius:18px;background:var(--paper);padding:28px 22px;box-shadow:4px 4px 0 var(--ink)}.shutb p{margin:10px 0 18px}
 </style>
 </head>
 <body>
@@ -517,7 +518,7 @@ nav a.xm-l{color:#b8322f;font-weight:800}
 <div class="gwrap" id="gachaW" hidden><a class="gban" id="gachaB" href="gacha.html"></a></div>
 <section class="band xmas" id="bundles" hidden>
   <div class="wrap">
-    <p class="kick">Until January 1 only</p><h2>Christmas bundles 🎄</h2>
+    <p class="kick" id="bunEnd">Until January 1 only</p><h2>Christmas bundles 🎄</h2>
     <p class="sub" style="margin:10px 0 8px">Same characters, more art, less money. Add extra people (+$5) or Pokémon (+$3) as usual.</p>
     <p class="bcount" id="bcount"></p>
     <div class="bxs">
@@ -525,21 +526,21 @@ nav a.xm-l{color:#b8322f;font-weight:800}
         <div class="bph n2"><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/card-lexie-s.jpg" alt="" draggable="false"><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/pfp-k-s.jpg" alt="" draggable="false"></div>
         <h3>Matching set</h3>
         <p>A custom card and a matching profile picture of the same characters.</p>
-        <div class="bprice"><span class="sep">Separately <s>$35</s></span><b data-b="30" data-was="35">$30</b><span class="save">You save $5</span></div>
+        <div class="bprice"><span class="sep">Separately <s>$35</s></span><b data-b="bduo">$30</b><span class="save">You save $5</span></div>
         <a class="btn sm  go" href="#order" data-pick="bduo">Get the matching set</a>
       </article>
       <article class="bx best"><span class="tag">Best value</span>
         <div class="bph n3"><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/card-mimikyu-s.jpg" alt="" draggable="false"><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/pfp-j-s.jpg" alt="" draggable="false"><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/key-tu-s.jpg" alt="" draggable="false"></div>
         <h3>Merry trio</h3>
         <p>A custom card, a profile picture and keychain art, all of the same characters.</p>
-        <div class="bprice"><span class="sep">Separately <s>$45</s></span><b data-b="36" data-was="45">$36</b><span class="save">You save $9</span></div>
+        <div class="bprice"><span class="sep">Separately <s>$45</s></span><b data-b="btrio">$36</b><span class="save">You save $9</span></div>
         <a class="btn sm rose go" href="#order" data-pick="btrio">Get the merry trio</a>
       </article>
       <article class="bx">
         <div class="bph n2"><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/card-gabby-s.jpg" alt="" draggable="false"><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/card-samantha-s.jpg" alt="" draggable="false"></div>
         <h3>Gift duo</h3>
         <p>Two custom cards, 1 to 2 people and 2 Pokémon each. One for you, one to gift.</p>
-        <div class="bprice"><span class="sep">Separately <s>$50</s></span><b data-b="42" data-was="50">$42</b><span class="save">You save $8</span></div>
+        <div class="bprice"><span class="sep">Separately <s>$50</s></span><b data-b="bgift">$42</b><span class="save">You save $8</span></div>
         <a class="btn sm  go" href="#order" data-pick="bgift">Get the gift duo</a>
       </article>
     </div>
@@ -555,7 +556,7 @@ nav a.xm-l{color:#b8322f;font-weight:800}
       <article>
         <span class="tag">Most loved</span>
         <div class="ph"><img class="cd" src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/card-gothita-s.jpg" alt="Custom card sample: Gothita tea party" draggable="false"><img class="cd" src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/card-verde-s.jpg" alt="Custom card sample: Verde team" draggable="false"></div>
-        <h3>Custom card</h3><div class="from">from <s class="was" hidden>$25</s> <b data-base="25">$25</b></div>
+        <h3>Custom card</h3><div class="from">from <s class="was" hidden>$25</s> <b data-p="card">$25</b></div>
         <dl><dt>Includes</dt><dd>1 to 2 people, 2 Pokémon, detailed background, black outline, free border color or template request</dd>
         <dt>Add-ons</dt><dd>+$5 per extra person, +$3 per extra Pokémon, +$10 colored outline</dd>
         <dt>You get</dt><dd>The full art plus the card template version, JPEG and PNG, high resolution. 1 or 2 sketch options to approve first.</dd></dl>
@@ -563,7 +564,7 @@ nav a.xm-l{color:#b8322f;font-weight:800}
       </article>
       <article>
         <div class="ph"><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/pfp-k-s.jpg" alt="Profile picture sample with Espurr, Psyduck and Mimikyu" draggable="false"><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/pfp-joel-s.jpg" alt="Profile picture sample in black and grey with Gothita" draggable="false"></div>
-        <h3>Profile picture</h3><div class="from">from <s class="was" hidden>$10</s> <b data-base="10">$10</b></div>
+        <h3>Profile picture</h3><div class="from">from <s class="was" hidden>$10</s> <b data-p="pfp">$10</b></div>
         <dl><dt>Includes</dt><dd>1 person, 3 Pokémon, patterned background</dd>
         <dt>Add-ons</dt><dd>+$5 per extra person, +$3 per extra Pokémon</dd>
         <dt>You get</dt><dd>Square full art, JPEG and PNG, high resolution</dd></dl>
@@ -571,7 +572,7 @@ nav a.xm-l{color:#b8322f;font-weight:800}
       </article>
       <article>
         <div class="ph"><img class="ct" src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/key-samantha-s.jpg" alt="Keychain art sample of a woman in a kimono" draggable="false"><img class="ct" src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/key-gothita-s.jpg" alt="Keychain art sample of Gothita in a dress" draggable="false"></div>
-        <h3>Keychain art</h3><div class="from">from <s class="was" hidden>$10</s> <b data-base="10">$10</b></div>
+        <h3>Keychain art</h3><div class="from">from <s class="was" hidden>$10</s> <b data-p="key">$10</b></div>
         <dl><dt>Includes</dt><dd>1 person and 1 Pokémon in my keychain template pose</dd>
         <dt>Add-ons</dt><dd>+$3 per extra Pokémon</dd>
         <dt>You get</dt><dd>Print-ready art on a clean background, JPEG and PNG, high resolution</dd></dl>
@@ -579,7 +580,7 @@ nav a.xm-l{color:#b8322f;font-weight:800}
       </article>
       <article>
         <div class="ph"><img src="https://raw.githubusercontent.com/felitadesign/mewzu-commission/main/assets/work/poko-lexie-s.jpg" alt="Pokopia character sample of a girl with Sylveon" draggable="false"></div>
-        <h3>Pokopia character</h3><div class="from">from <s class="was" hidden>$10</s> <b data-base="10">$10</b></div>
+        <h3>Pokopia character</h3><div class="from">from <s class="was" hidden>$10</s> <b data-p="poko">$10</b></div>
         <dl><dt>Includes</dt><dd>Default template with 1 character</dd>
         <dt>Add-ons</dt><dd>+$5 per extra character, +$3 per Pokémon, +$3 to change clothes</dd>
         <dt>You get</dt><dd>Full art, JPEG and PNG, high resolution</dd></dl>
@@ -589,7 +590,7 @@ nav a.xm-l{color:#b8322f;font-weight:800}
     <div class="dots" id="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
     <div class="extras">
       <div><b>Rush +50%</b><p>Jump to the front of my queue. Finished within 5 business days. Only while this month still has a free spot.</p></div>
-      <div><b>Commercial use ×2</b><p>For merch, shops, streams or business use. The price is doubled (for example a $25 card becomes $50).</p></div>
+      <div><b>Commercial use ×2</b><p>For merch, shops, streams or business use. The price is doubled (for example <span id="exCom">a $25 card becomes $50</span>).</p></div>
     </div>
     <div class="dd">
       <div><h3>Happy to draw</h3><ul><li>You, your family, friends and pets</li><li>Any Pokémon, including Shiny and regional forms</li><li>Your trainer or Pokopia characters</li></ul></div>
@@ -609,8 +610,9 @@ nav a.xm-l{color:#b8322f;font-weight:800}
 <section class="band" id="order">
   <div class="wrap">
     <p class="kick">Order</p><h2>Start your commission</h2>
-    <p class="sub" style="margin:10px 0 24px">Five quick steps. Your answers are saved on this device while you fill them in.</p>
-    <div class="builder">
+    <p class="sub" id="steps5" style="margin:10px 0 24px">Five quick steps. Your answers are saved on this device while you fill them in.</p>
+    <div class="shutb" id="shut" hidden><h3>Commissions are closed right now</h3><p id="shutNote"></p><a class="btn ghost" href="https://commission.mewzu.com/portfolio.html">See my work</a></div>
+    <div class="builder" id="builder">
       <ol class="prog" id="prog">
         <li><b>1</b><span>Choose</span></li><li><b>2</b><span>Customize</span></li><li><b>3</b><span>References</span></li><li><b>4</b><span>About you</span></li><li><b>5</b><span>Pay</span></li>
       </ol>
@@ -817,13 +819,18 @@ const T={
   poko:{nm:'Pokopia character',base:10,h:1,p:0,x:3,xl:'Change clothes (+$3)',inc:'Default template with 1 character',isNew:true,img:'work/poko-lexie-s.jpg'}
 };
 const $=id=>document.getElementById(id);
-/* Sale: change pct and ends here (and in apps-script/app.js CONFIG.SALE). It switches itself off after the end date. */
-const SALE={name:'Christmas sale',pct:0,ends:'2026-12-31'};
-/* Christmas bundles: shown until the end of BUNDLE_END (GMT+7), then hidden everywhere. */
-const BUNDLE_END='2027-01-01';
-const bundlesOn=()=>new Date()<=new Date(BUNDLE_END+'T23:59:59+07:00');
-if(!bundlesOn())for(const k of Object.keys(T))if(T[k].bundle)delete T[k];
-const saleOn=()=>SALE.pct>0&&new Date()<=new Date(SALE.ends+'T23:59:59+07:00');
+/* Prices, sale, bundles and open/closed are set in the manager > Website. These values are used until the settings load. */
+let SALE={on:false,name:'Christmas sale',pct:0,ends:''},BUNDLE={on:true,ends:'2027-01-01'},OPEN=true,SHUT_NOTE='';
+const runs=x=>!!x.on&&new Date()<=new Date(x.ends+'T23:59:59+07:00');
+const bundlesOn=()=>runs(BUNDLE),saleOn=()=>SALE.pct>0&&runs(SALE);
+const canPick=k=>!!T[k]&&(!T[k].bundle||bundlesOn());
+const SETS={bduo:['card','pfp'],btrio:['card','pfp','key'],bgift:['card','card']};
+const SITE_KEY='mewzu-site';
+const useSite=x=>{if(!x||!x.prices||!x.sale||!x.bundles)return;
+  for(const k in T)if(+x.prices[k]>0)T[k].base=+x.prices[k];
+  for(const k in SETS)T[k].was=SETS[k].reduce((a,c)=>a+T[c].base,0);
+  SALE=x.sale;BUNDLE=x.bundles;OPEN=x.open!==false;SHUT_NOTE=x.note||''};
+let SITE=null;try{SITE=JSON.parse(localStorage.getItem(SITE_KEY)||'null');useSite(SITE)}catch(e){}
 const sp=v=>saleOn()?Math.round(v*(100-SALE.pct))/100:v;
 const gs=window.google&&google.script&&google.script.run;
 const API_URL="";
@@ -839,10 +846,11 @@ const wiz=$('wiz');
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-$('types').innerHTML=Object.keys(T).map(k=>{const t=T[k];
+const drawTypes=()=>{$('types').innerHTML=Object.keys(T).filter(canPick).map(k=>{const t=T[k];
   const pic=t.img?`<div class="pic${t.contain?' contain':''}" style="background-image:url('${ASSET+t.img}')"></div>`:`<div class="pic"><img src="${ASSET}logo-mark.png" alt=""></div>`;const _u=
    `<div class="pic" style="background:linear-gradient(160deg,#fbd5de,#f8d3c0)"><svg viewBox="0 0 120 120" width="110" height="110" aria-hidden="true"><ellipse cx="60" cy="108" rx="34" ry="6" fill="#d9637f" opacity=".2"/><path d="M38 70c0-18 10-30 22-30s22 12 22 30v20c0 8-8 14-22 14s-22-6-22-14z" fill="#fff"/><circle cx="60" cy="42" r="22" fill="#fff"/><path d="M40 30c-6-14-2-22 4-22 5 0 8 8 8 18M80 30c6-14 2-22-4-22-5 0-8 8-8 18" fill="#fff"/><path d="M43 26c-3-8-1-13 2-13 3 0 4 5 5 11M77 26c3-8 1-13-2-13-3 0-4 5-5 11" fill="#f6b5c4"/><path d="M50 44q3 3 6 0M64 44q3 3 6 0" stroke="#4a2430" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="48" cy="50" r="3.5" fill="#f6b5c4"/><circle cx="72" cy="50" r="3.5" fill="#f6b5c4"/><path d="M42 72h36v12H42z" fill="#d9637f" opacity=".85"/></svg></div>`;
-  return `<button type="button" class="type" data-t="${k}" aria-pressed="false">${t.isNew?'<span class="new">New</span>':''}${t.bundle?'<span class="new xm">Save '+money(t.was-sp(t.base))+'</span>':''}${pic}<span class="nm">${t.nm}</span><span class="pr">${t.was||saleOn()?`<s>$${t.was||t.base}</s>`:''}${money(sp(t.base))}</span><span class="inc">${t.inc}</span></button>`}).join('');
+  return `<button type="button" class="type" data-t="${k}" aria-pressed="false">${t.isNew?'<span class="new">New</span>':''}${t.bundle&&t.was>sp(t.base)?'<span class="new xm">Save '+money(t.was-sp(t.base))+'</span>':''}${pic}<span class="nm">${t.nm}</span><span class="pr">${(t.was||t.base)>sp(t.base)?`<s>${money(t.was||t.base)}</s>`:''}${money(sp(t.base))}</span><span class="inc">${t.inc}</span></button>`}).join('')};
+drawTypes();
 
 const price=()=>{const t=T[S.type];if(!t)return{lines:[],tot:0};
   const L=[[t.nm,t.base]];const eh=t.fixH?0:Math.max(0,S.h-t.h),ep=Math.max(0,S.p-t.p);
@@ -917,6 +925,7 @@ const render=()=>{
 };
 
 const check=()=>{const t=T[S.type];
+  if(!OPEN)return'Commissions are closed right now.';
   if(step===1&&!t)return'Please choose a commission type.';
   if(step===2&&T[S.type]&&T[S.type].card){if(!S.concept)return'Please choose a concept option.';if(!S.title.trim())return'Please add the name for your card.'}
   if(step===3&&!files.length&&!S.describe.trim())return'Please add a photo or describe your characters.';
@@ -944,9 +953,11 @@ const finish=r=>{sent=r;
 $('next').addEventListener('click',()=>{collect();const e=check();if(e){$('err').textContent=e;return}
   save();
   if(step<4)return go(step+1);
-  const pr=price(),payload=Object.assign({},S,{website:val('website'),files:files.map(f=>({name:f.name,data:f.data}))});
+  const pr=price(),payload=Object.assign({},S,{website:val('website'),total:pr.tot,files:files.map(f=>({name:f.name,data:f.data}))});
   const b=$('next');b.disabled=true;b.textContent='Sending...';
-  const fail=err=>{b.disabled=false;b.textContent='Send my request';$('err').textContent='Sorry, that didn\'t go through: '+(err&&err.message||err)+'. Please try again, or message me directly.'};
+  const fail=err=>{b.disabled=false;b.textContent='Send my request';
+    if(err&&err.message==='PRICE_CHANGED'){call('slots',[],r=>{showSlots(r);$('err').textContent='The price was just updated. Please check the new total, then send again.'},()=>{$('err').textContent='The price was just updated. Please refresh the page and send again.'});return}
+    $('err').textContent='Sorry, that didn\'t go through: '+(err&&err.message||err)+'. Please try again, or message me directly.'};
   if(live)call('submitOrder',[payload],r=>{b.disabled=false;finish(r)},fail);
   else setTimeout(()=>{b.disabled=false;finish({id:'MZ-0001',price:pr.tot,sketchDue:S.type==='card'?'Tue 22 Dec':'',finalDue:'Wed 30 Dec',month:'December 2026',isNow:true,position:4,preview:true})},500);
 });
@@ -1037,6 +1048,7 @@ $('tGo').addEventListener('click',()=>{const id=$('tId').value.trim().toUpperCas
 
 // monthly slots
 const showSlots=r=>{if(!r)return;SL=r;
+  if(r.site){try{localStorage.setItem(SITE_KEY,JSON.stringify(r.site))}catch(e){}showSite(r.site)}
   const full=r.left<=0;
   $('slotTxt').innerHTML=`<i></i>${full?`${esc(r.month)} is full`:`Open · ${r.left} of ${r.slots} spots left for ${esc(r.month)}`}`;
   $('slotTxt').classList.toggle('full',full);
@@ -1044,7 +1056,17 @@ const showSlots=r=>{if(!r)return;SL=r;
   $('meter').innerHTML=Array.from({length:r.slots},(_,i)=>`<i class="${i<r.slots-r.left?'on':''}"></i>`).join('');
   $('meter').title=`${r.slots-r.left} of ${r.slots} spots taken`;
   $('slotNote').textContent=full?`New orders are booked for ${r.openMonth} (${r.openLeft} spots left). First come, first served.`:'I take '+r.slots+' commissions a month, first come, first served.';
-  render()};
+  shutView();render()};
+/* settings from the manager > Website: applied once from the last visit, then again when the fresh ones arrive */
+const showSite=x=>{SITE=x;useSite(x);if(S.type&&!canPick(S.type)&&step<5){S.type='';step=1}drawTypes();promo();heroPics();shutView()};
+const shutView=()=>{const shut=!OPEN;$('shut').hidden=!shut;$('steps5').textContent=shut?'New orders are paused for now.':'Five quick steps. Your answers are saved on this device while you fill them in.';$('builder').hidden=shut&&step<5;$('shutNote').textContent=SHUT_NOTE||'I\'ll open again soon. You can still track an order you already placed.';
+  if(!shut)return;$('slotTxt').innerHTML='<i></i>Commissions are closed right now';$('slotTxt').classList.add('full');$('meter').innerHTML='';$('slotNote').textContent=SHUT_NOTE||'Please check back soon.';
+  if($('mbarTxt'))$('mbarTxt').innerHTML='Commissions closed<small>see when I open again</small>'};
+const KIND_NAME={card:'Custom card',pfp:'Profile picture',key:'Keychain',poko:'Pokopia'};
+const heroPics=()=>{const x=SITE;if(!x||!Array.isArray(x.hero)||x.hero.length<3)return;
+  document.querySelectorAll('.board .pin').forEach((f,i)=>{const k=x.hero[i],w=(x.works||[]).find(w=>w.id===k),c=w?w.c:String(k).split('-')[0];if(!w&&!/^(card|pfp|key|poko)-[a-z0-9-]+$/.test(k))return;
+    const im=f.querySelector('img'),old=im.src,url=w?`https://drive.google.com/thumbnail?id=${encodeURIComponent(w.img)}&sz=w700`:`${ASSET}work/${k}-s.jpg`;
+    if(im.getAttribute('src')===url)return;im.onerror=()=>{im.onerror=null;im.src=old};im.src=url;im.alt=(w?w.t+', ':'')+'art by MEWZU';f.querySelector('figcaption').textContent=KIND_NAME[c]||'Custom art'})};
 const PREVIEW_SLOTS={slots:10,month:'December 2026',left:3,openMonth:'December 2026',openLeft:3,rushOk:true};
 if(live){try{call('slots',[],showSlots,()=>{})}catch(e){}}
 /* gacha banner: shown only while the gacha is on, as a thank-you to past clients */
@@ -1069,7 +1091,7 @@ tick();setInterval(tick,30000);
 
 
 
-try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&T[d.type]){S=Object.assign(S,d);restore()}}catch(e){}
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&canPick(d.type)){S=Object.assign(S,d);restore()}}catch(e){}
 render();
 
 /* design v2 behaviour */
@@ -1093,19 +1115,22 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-pick]');if
   }else document.querySelectorAll('.rv').forEach(el=>el.classList.add('in'))})();
 
 /* sale and bundle display: the bar at the top, the price cards and the bundles section. A running sale takes the bar. */
-(()=>{const sale=saleOn(),bun=bundlesOn(),end=sale?SALE.ends:BUNDLE_END;
+function promo(){const sale=saleOn(),bun=bundlesOn(),end=sale?SALE.ends:BUNDLE.ends;
   const daysTo=d=>Math.ceil((new Date(d+'T23:59:59+07:00')-new Date())/86400000);
-  const left=daysTo(end),endTxt=new Date(end+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
-  $('sale').hidden=!sale&&!bun;
-  if(sale){$('saleTxt').textContent=`${SALE.name}: ${SALE.pct}% off`;$('saleGo').textContent='See prices →';$('saleGo').href='#prices'}
-  $('saleEnd').textContent=left<=1?'Last day!':`Ends ${endTxt} · ${left} days left`;
-  if(sale){
-    document.querySelectorAll('[data-base]').forEach(b=>{b.textContent=money(sp(+b.dataset.base));b.previousElementSibling.hidden=false});
-    document.querySelectorAll('[data-b]').forEach(b=>{b.textContent=money(sp(+b.dataset.b));b.nextElementSibling.textContent='You save '+money(b.dataset.was-sp(+b.dataset.b))});
-  }
+  const day=(d,m)=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:m,day:'numeric'});
+  const saves=Object.keys(SETS).map(k=>T[k].was-sp(T[k].base)),best=Math.max(...saves);
+  $('sale').hidden=!OPEN||!sale&&!bun;
+  $('saleTxt').textContent=sale?`${SALE.name}: ${SALE.pct}% off`:'🎄 Christmas bundles'+(best>0?`: save up to ${money(best)}`:'');
+  $('saleGo').textContent=sale?'See prices →':'See the bundles →';$('saleGo').href=sale?'#prices':'#bundles';
+  if(sale||bun){const left=daysTo(end);$('saleEnd').textContent=left<=1?'Last day!':`Ends ${day(end,'short')} · ${left} days left`}
+  document.querySelectorAll('[data-p]').forEach(b=>{const v=T[b.dataset.p].base,s=b.previousElementSibling;b.textContent=money(sp(v));s.textContent=money(v);s.hidden=!sale});
+  document.querySelectorAll('[data-b]').forEach(b=>{const t=T[b.dataset.b],v=sp(t.base),save=t.was-v;b.textContent=money(v);b.previousElementSibling.querySelector('s').textContent=money(t.was);
+    b.previousElementSibling.hidden=b.nextElementSibling.hidden=!(save>0);b.nextElementSibling.textContent='You save '+money(save)});
+  $('exCom').textContent=`a ${money(T.card.base)} card becomes ${money(T.card.base*2)}`;
   $('bundles').hidden=!bun;document.querySelectorAll('.xm-l').forEach(a=>a.hidden=!bun);
-  if(bun){const n=daysTo(BUNDLE_END);$('bcount').textContent=n<=1?'Last day to grab a bundle!':`Only ${n} days left`}
-})();
+  if(bun){const n=daysTo(BUNDLE.ends);$('bunEnd').textContent=`Until ${day(BUNDLE.ends,'long')} only`;$('bcount').textContent=n<=1?'Last day to grab a bundle!':`Only ${n} days left`}
+}
+promo();heroPics();shutView();
 }
 </script>
 </body>
