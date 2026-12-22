@@ -1426,10 +1426,10 @@ const SHOP_DEFAULTS = {
       terms: 'Tracked. Your cards are packed in a sleeve and top loader.' },
     { id: 'pos', name: 'Pos Indonesia (Pos Ekspor)', area: 'abroad', price: 35, days: '7 to 14 business days', on: true,
       terms: 'Tracked. Import duty and tax are not included: your country may charge them on arrival. No insurance.' },
-    { id: 'lion', name: 'Lion Parcel Interpack', area: 'abroad', price: 50, days: '7 to 14 business days', on: true,
-      terms: 'Tracked. Import duty and tax are not included: your country may charge them on arrival.' }, // Rp 815.000
+    { id: 'lion', name: 'Lion Parcel Interpack', area: 'abroad', price: 0, priceUS: 49, priceUK: 43, days: 'US 7 to 11, UK 6 to 8 business days', on: true,
+      terms: 'Tracked. US and UK only. Import duty and tax are not included: your country may charge them on arrival.' }, // US Rp 815.000, UK Rp 715.000
     { id: 'airwaygo', name: 'Airway Go (cheapest, slowest)', area: 'abroad', price: 0, priceUS: 44, priceUK: 23, days: '10 to 14 business days', on: true, insurable: true,
-      terms: 'Door to door, tracked. Slowest option. Import duty and tax are not included: your country may charge them on arrival.' }, // US Rp 722.000, UK Rp 377.000
+      terms: 'Door to door, tracked. Slowest option. UK: import duty and VAT are included for orders up to £135; above that you may pay the rest on arrival. US and other countries: duty and tax are not included and may be charged on arrival.' }, // US Rp 722.000, UK Rp 377.000
     { id: 'aramex', name: 'Aramex', area: 'abroad', price: 0, priceUS: 44, priceUK: 36, days: '6 to 12 business days (UK 6 to 7, US 9 to 12)', on: true, insurable: true,
       terms: 'Door to door, tracked. Import duty and tax are not included: your country may charge them on arrival.' }, // US Rp 722.000, UK Rp 596.000
     { id: 'ups', name: 'UPS Express', area: 'abroad', price: 0, priceUS: 57, priceUK: 50, days: '3 to 4 business days', on: true, insurable: true,
