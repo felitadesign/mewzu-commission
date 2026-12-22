@@ -1502,6 +1502,7 @@ const SHOP_DEFAULTS = {
   quoteNote: 'I\'ll email you the shipping cost within a few hours, during my working hours. Please don\'t pay until you get it.',
   bundleQty: 3,             // digital bundle: any bundleQty digital cards cost bundlePrice together (0 = off)
   bundlePrice: 10,
+  quoteOverCards: 6,         // more physical cards than this in one order: shipping by email quote, so you can weigh the parcel (0 = off)
   holdDays: 3,              // unpaid orders are cancelled after this many days and the cards go back in stock
   shipDays: '3 to 5 business days', // what buyers are told about when you ship
   payNote: '',              // extra payment info in the payment email, e.g. a bank account for local buyers
@@ -1759,7 +1760,7 @@ function shopList(gachaToken) {
         .map(c => ({ id: c.id, name: c.name, area: c.area, price: shopUsd_(s, c.price), priceUS: shopUsd_(s, c.priceUS), priceUK: shopUsd_(s, c.priceUK),
           days: c.days, daysBy: c.daysBy || {}, noteBy: c.noteBy || {}, insTiers: (c.insTiers || []).map(t => [Number(t[0]) >= 1e14 ? 1e9 : Math.floor(Number(t[0]) / shopFx_(s).rate), shopUsd_(s, t[1])]), terms: c.terms || '', note: c.note || '', paper: !!c.paper, insurable: !!c.insurable, rates: Object.fromEntries(Object.entries(c.rates || {}).map(([n, v]) => [n, shopUsd_(s, v)])) })), insurance: shopUsd_(s, s.insurance), fx: shopFx_(s), insureOver: Number(s.insureOver) || 0, terms: s.shippingTerms,
       quoteOther: !!(s.shipAbroad && s.quoteOther), quoteNote: s.quoteNote || '' },
-    holdDays: s.holdDays, bundleQty: parseInt(s.bundleQty, 10) || 0, bundlePrice: Number(s.bundlePrice) || 0,
+    holdDays: s.holdDays, bundleQty: parseInt(s.bundleQty, 10) || 0, bundlePrice: Number(s.bundlePrice) || 0, quoteOverCards: parseInt(s.quoteOverCards, 10) || 0,
   };
 }
 
@@ -1825,7 +1826,9 @@ function shopCheckout(p) {
     if (hasPhysical && !phone) throw new Error('Please add a phone number for the courier');
     const bundle = shopBundle_(s, items);
     const subtotal = Math.round((items.reduce((t, i) => t + i.price * i.qty, 0) - bundle.discount) * 100) / 100;
-    const ship = shopShipping_(s, subtotal, addr.country, hasPhysical, str(p.courier, 20));
+    const physCards = items.filter(i => i.type === 'Physical').reduce((t, i) => t + i.qty, 0);
+    const heavy = hasPhysical && parseInt(s.quoteOverCards, 10) > 0 && physCards > parseInt(s.quoteOverCards, 10); // rates assume 0.5-1 kg
+    const ship = heavy ? { price: 0, courier: null, quote: true } : shopShipping_(s, subtotal, addr.country, hasPhysical, str(p.courier, 20));
     const physValue = items.filter(i => i.type !== 'Digital').reduce((t, i) => t + i.price * i.qty, 0);
     const mustInsure = Number(s.insureOver) > 0 && physValue >= Number(s.insureOver);
     const insUsd = shopInsUsd_(s, ship.courier, physValue);
@@ -2194,6 +2197,7 @@ function adminShopSettings(key, s) {
     freeOver: n(s.freeOver, cur.freeOver),
     bundleQty: s.bundleQty == null ? cur.bundleQty : Math.min(10, Math.max(0, parseInt(s.bundleQty, 10) || 0)),
     bundlePrice: n(s.bundlePrice, cur.bundlePrice),
+    quoteOverCards: s.quoteOverCards == null ? (cur.quoteOverCards == null ? 6 : cur.quoteOverCards) : Math.min(100, Math.max(0, parseInt(s.quoteOverCards, 10) || 0)),
     holdDays: Math.min(14, Math.max(1, parseInt(s.holdDays, 10) || cur.holdDays)),
     shipDays: String(s.shipDays == null ? cur.shipDays : s.shipDays).trim().slice(0, 60) || SHOP_DEFAULTS.shipDays,
     payNote: String(s.payNote == null ? cur.payNote : s.payNote).slice(0, 600),

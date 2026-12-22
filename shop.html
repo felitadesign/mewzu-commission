@@ -367,12 +367,13 @@ function totals(country){
   const bg=bq>1&&bp>0?Math.floor(dp.length/bq):0,disc=bg?Math.max(0,dp.slice(0,bg*bq).reduce((t,p)=>t+p,0)-bg*bp):0,ndig=dp.length;
   const sub=lines.reduce((t,x)=>t+x.c.price*x.i.qty,0)-disc,phys=lines.some(x=>x.c.type!=='Digital');
   const s=D.shipping||{};let ship=0,cour=null;const opts=couriersFor(country);
-  if(phys){cour=opts.find(c=>c.id===pick)||(opts.length?ranked(opts,country,lines.every(x=>x.c.type!=='Physical')).top[0]:null);
+  const ncards=lines.filter(x=>x.c.type==='Physical').reduce((t,x)=>t+x.i.qty,0),heavy=phys&&+D.quoteOverCards>0&&ncards>+D.quoteOverCards;
+  if(phys&&!heavy){cour=opts.find(c=>c.id===pick)||(opts.length?ranked(opts,country,lines.every(x=>x.c.type!=='Physical')).top[0]:null);
     ship=!country||!cour?null:cour.area==='home'&&s.freeOver>0&&sub>=s.freeOver?0:+cour.price}
   const pv=lines.filter(x=>x.c.type!=='Digital').reduce((t,x)=>t+x.c.price*x.i.qty,0),must=+s.insureOver>0&&pv>=+s.insureOver;
   const ic=cour?insCost(cour,pv):0,ins=phys&&cour&&cour.insurable&&(insure||must)&&ic>0?ic:0;
-  const quote=phys&&needsQuote(country);const paperOnly=phys&&lines.every(x=>x.c.type!=='Physical');
-  return{lines,sub,phys,ship,cour,opts,ins,ic,must,quote,paperOnly,disc,bg,bq,bp,ndig,tot:sub+(ship||0)+ins}}
+  const quote=phys&&(heavy||needsQuote(country));const paperOnly=phys&&lines.every(x=>x.c.type!=='Physical');
+  return{lines,sub,phys,ship,cour,opts,ins,ic,must,quote,heavy,paperOnly,disc,bg,bq,bp,ndig,tot:sub+(ship||0)+ins}}
 let insure=false,agreed=false,riskOk=false;
 function askRisk(t){const s=D.shipping||{},can=t.cour.insurable&&t.ic>0,alt=t.opts.filter(c=>c.insurable).map(cname);let d=$('riskD');
   if(!d){d=document.createElement('dialog');d.id='riskD';d.className='riskd';document.body.appendChild(d)}
@@ -456,7 +457,7 @@ function drawCart(){
 function country(){const s=$('fCountry');if(!s)return'';return s.value==='Other'?$('fCountry2').value.trim():s.value}
 function drawCour(){const box=$('cour');if(!box)return;const t=totals(country()),cty=country();
   const s=D.shipping||{};
-  if(t.quote){box.innerHTML=`<label>Shipping</label><p class="nudge" style="font-weight:600"><b>Shipping to ${esc(cty)}: price by email</b><br>${esc(s.quoteNote||'')}</p>`;return}
+  if(t.quote){box.innerHTML=`<label>Shipping</label><p class="nudge" style="font-weight:600"><b>${t.heavy?`More than ${+D.quoteOverCards} cards: I'll weigh your parcel and email the shipping price`:`Shipping to ${esc(cty)}: price by email`}</b><br>${esc(s.quoteNote||'')}</p>`;return}
   if(!t.opts.length){box.innerHTML=cty?`<p class="err" style="margin:0">Physical cards can't ship to ${esc(cty)} yet. Digital cards are available everywhere.</p>`:'';return}
   const home=isHome(cty);
   const one=(c,tags)=>`<label class="opt2"><input type="radio" name="cour" value="${esc(c.id)}"${t.cour&&t.cour.id===c.id?' checked':''}>
