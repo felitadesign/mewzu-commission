@@ -144,7 +144,7 @@ dialog .x{position:fixed;top:14px;right:14px;width:48px;height:48px;border-radiu
 .f{display:grid;gap:6px;margin:18px 0}
 .f>label,.f>.lb{font-weight:800;font-size:15px}
 .f small{color:var(--soft);font-size:14px;font-weight:400}
-input[type=text],input[type=email],input[type=date],textarea,select{width:100%;min-height:48px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font-size:16px}
+input[type=text],input[type=email],input[type=tel],input[type=date],textarea,select{width:100%;min-height:48px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font-size:16px}
 input:focus,textarea:focus{border-color:var(--rose);outline:0}
 textarea{min-height:92px;resize:vertical}
 .row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 18px}
@@ -267,7 +267,7 @@ nav .logo{font-weight:800}
 .chips span{border:2px solid var(--ink)}
 .chips input:checked+span{background:var(--hi);color:var(--ink);border-color:var(--ink)}
 .ctr button{border-width:2px;box-shadow:2px 2px 0 var(--ink)}
-input[type=text],input[type=email],input[type=date],textarea,select{border:2px solid var(--line);background:var(--paper)}
+input[type=text],input[type=email],input[type=tel],input[type=date],textarea,select{border:2px solid var(--line);background:var(--paper)}
 .sum{background:var(--paper);border:var(--bd);border-radius:20px 26px 18px 24px;box-shadow:5px 5px 0 var(--ink)}
 .toggle{background:var(--paper);border:var(--bd-soft)}
 .drop{background:var(--paper)}
@@ -384,7 +384,7 @@ section[id],header[id]{scroll-margin-top:76px}
 .mbar{display:none}
 .rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
 .rv.in{opacity:1;transform:none}
-input[type=text]:focus,input[type=email]:focus,input[type=date]:focus,textarea:focus,select:focus{border-color:var(--ink);outline:0;box-shadow:var(--sh-s)}
+input[type=text]:focus,input[type=email]:focus,input[type=tel]:focus,input[type=date]:focus,textarea:focus,select:focus{border-color:var(--ink);outline:0;box-shadow:var(--sh-s)}
 .tres>.note:only-child{display:flex;align-items:center;gap:10px}
 .tres>.note:only-child::before{content:"🔎";font-size:22px}
 @media(max-width:820px){
@@ -691,7 +691,7 @@ nav a.xm-l{color:#b8322f;font-weight:800}
               <label><input type="radio" name="chat" value="Email only"><span>Email only</span></label></div></div>
             <div class="row2">
               <div class="f"><label for="handle">Your username there</label><input type="text" id="handle" name="handle" placeholder="@yourname"></div>
-              <div class="f"><label for="country">Country <small id="cNote">Optional</small></label><input type="text" id="country" name="country" autocomplete="country-name"></div>
+              <div class="f"><label for="country">Country <small id="cNote">Optional</small></label><select id="country" name="country" autocomplete="country-name"><option value="">Choose your country</option><option>Australia</option><option>Austria</option><option>Belgium</option><option>Brazil</option><option>Brunei</option><option>Canada</option><option>China</option><option>Denmark</option><option>Finland</option><option>France</option><option>Germany</option><option>Hong Kong</option><option>India</option><option>Indonesia</option><option>Ireland</option><option>Italy</option><option>Japan</option><option>Malaysia</option><option>Mexico</option><option>Netherlands</option><option>New Zealand</option><option>Norway</option><option>Philippines</option><option>Poland</option><option>Portugal</option><option>Saudi Arabia</option><option>Singapore</option><option>South Korea</option><option>Spain</option><option>Sweden</option><option>Switzerland</option><option>Taiwan</option><option>Thailand</option><option>United Arab Emirates</option><option>United Kingdom</option><option>United States</option><option>Vietnam</option><option value="Other">Another country (tell me below)</option></select></div>
             </div>
             <div class="shipbox" id="shipBox" hidden>
               <h4>📦 Shipping your print</h4>
