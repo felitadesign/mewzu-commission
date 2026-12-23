@@ -175,3 +175,12 @@ dialog .toast{bottom:calc(16px + env(safe-area-inset-bottom))}
   .save{left:216px;bottom:0;padding-inline:28px}body:has(#save:not([hidden])) .toast{bottom:80px}.toast{left:216px;bottom:20px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* live courier prices */
+.livechk{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}.livechk .f{margin:0 0 10px}.livechk .btn{margin-bottom:10px}
+[data-livebox] .livechk{grid-template-columns:1.6fr 1fr}
+.liverows{display:grid;margin:4px 0 12px}.liverows>div{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.liverows>div>div{flex:1}.liverows>div>span{font-weight:800}.liverows .btn{min-height:40px;padding:4px 14px}
+.livemsg{margin:0 0 12px;padding:10px 12px;border-radius:var(--r-s);background:var(--blush)}.livemsg.bad{background:var(--bad);color:#fff}
+.livehow{margin:0 0 12px;padding-left:20px;display:grid;gap:6px}
+.livemore{margin:14px 0}.livemore summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}

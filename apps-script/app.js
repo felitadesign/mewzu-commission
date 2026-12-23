@@ -369,6 +369,7 @@ function doPost(e) {
       else if (api.action === 'adminShopUpload') result = { ok: true, data: adminShopUpload.apply(null, api.args || []) };
       else if (api.action === 'adminShopOrder') result = { ok: true, data: adminShopOrder.apply(null, api.args || []) };
       else if (api.action === 'adminShopSettings') result = { ok: true, data: adminShopSettings.apply(null, api.args || []) };
+      else if (api.action === 'adminLive') result = { ok: true, data: adminLive.apply(null, api.args || []) };
       else if (api.action === 'submitReview') result = { ok: true, data: submitReview.apply(null, api.args || []) };
       else if (api.action === 'shipOptions') result = { ok: true, data: shipOptions(api.args && api.args[0]) };
       else if (api.action === 'site') result = { ok: true, data: sitePublic() };
@@ -867,6 +868,7 @@ function tick() {
     lock.releaseLock();
   }
   try { shopTick_(); } catch (err) { Logger.log('Shop: ' + err.message); }
+  try { if (Date.now() - started < 150000) liveTick_(); } catch (err) { Logger.log('Live shipping: ' + err.message); }
   try { gachaTick_(); } catch (err) { Logger.log('Gacha: ' + err.message); }
   try { if (Date.now() - started < 200000) makeWebPreviews_(started); } catch (err) { Logger.log('Previews: ' + err.message); }
 }
@@ -1594,7 +1596,7 @@ function shopCouriersFor_(s, country) {
   const home = String(country || '').trim().toLowerCase() === String(s.homeCountry || '').trim().toLowerCase();
   if (!home && !s.shipAbroad) return [];
   if (shopNeedsQuote_(s, country)) return [];
-  return s.couriers.filter(c => c.on && c.area === (home ? 'home' : 'abroad'))
+  return liveCouriers_(s).filter(c => c.on && c.area === (home ? 'home' : 'abroad'))
     .map(c => Object.assign({}, c, { price: shopUsd_(s, shopCourierPrice_(c, country)) }))
     .filter(c => c.price > 0 || c.area === 'home');
 }
@@ -1628,7 +1630,7 @@ function shopParseRates_(x) {
 function shopNeedsQuote_(s, country) {
   const c = String(country || '').trim();
   return !!(c && s.shipAbroad && s.quoteOther && c.toLowerCase() !== String(s.homeCountry || '').trim().toLowerCase() && !shopIsUS_(c) && !shopIsUK_(c)
-    && !s.couriers.some(x => x.on && x.area === 'abroad' && shopRate_(x, c) > 0));
+    && !liveCouriers_(s).some(x => x.on && x.area === 'abroad' && shopRate_(x, c) > 0));
 }
 const shopIsUK_ = c => /^(united kingdom|uk|u\.k\.|great britain|britain|england|scotland|wales|northern ireland|inggris)$/i.test(String(c || '').trim());
 const shopIsUS_ = c => /^(united states|usa|us|u\.s\.a?\.?|amerika serikat|america)$/i.test(String(c || '').trim());
@@ -1765,7 +1767,7 @@ function shopList(gachaToken) {
   return {
     open: !!s.open, cards: cards, conditions: SHOP_CONDITIONS, gacha: gacha,
     shipping: { homeCountry: s.homeCountry, shipAbroad: !!s.shipAbroad, freeOver: s.freeOver, shipDays: s.shipDays,
-      couriers: s.couriers.filter(c => c.on && (c.area === 'home' ? true : s.shipAbroad && (c.price > 0 || c.priceUS > 0 || c.priceUK > 0 || Object.keys(c.rates || {}).length)))
+      couriers: liveCouriers_(s).filter(c => c.on && (c.area === 'home' ? true : s.shipAbroad && (c.price > 0 || c.priceUS > 0 || c.priceUK > 0 || Object.keys(c.rates || {}).length)))
         .map(c => ({ id: c.id, name: c.name, area: c.area, price: shopUsd_(s, c.price), priceUS: shopUsd_(s, c.priceUS), priceUK: shopUsd_(s, c.priceUK),
           days: c.days, daysBy: c.daysBy || {}, noteBy: c.noteBy || {}, insTiers: (c.insTiers || []).map(t => [Number(t[0]) >= 1e14 ? 1e9 : Math.floor(Number(t[0]) / shopFx_(s).rate), shopUsd_(s, t[1])]), terms: c.terms || '', note: c.note || '', paper: !!c.paper, insurable: !!c.insurable, rates: Object.fromEntries(Object.entries(c.rates || {}).map(([n, v]) => [n, shopUsd_(s, v)])) })), insurance: shopUsd_(s, s.insurance), fx: shopFx_(s), insureOver: Number(s.insureOver) || 0, terms: s.shippingTerms,
       quoteOther: !!(s.shipAbroad && s.quoteOther), quoteNote: s.quoteNote || '' },
@@ -2105,7 +2107,7 @@ function adminShop(key) {
   const cards = shopRead_(shopTab_('Shop', SHOP_HEADERS)).rows.map(r => shopCard_(r, true));
   const orders = shopRead_(shopTab_('Shop orders', SHOP_ORDER_HEADERS)).rows.slice(-300).map(shopAdminOrder_).reverse();
   const st = shopSettings_();
-  return { cards: cards, orders: orders, settings: st, fx: shopFx_(st), statuses: SHOP_STATUSES, conditions: SHOP_CONDITIONS, finishes: SHOP_FINISHES, types: SHOP_TYPES };
+  return { cards: cards, orders: orders, settings: st, fx: shopFx_(st), live: liveStatus_(st), statuses: SHOP_STATUSES, conditions: SHOP_CONDITIONS, finishes: SHOP_FINISHES, types: SHOP_TYPES };
 }
 
 /** Add a card (no id) or change one. */
@@ -2222,6 +2224,234 @@ function adminShopSettings(key, s) {
   };
   PropertiesService.getScriptProperties().setProperty('SHOP_SETTINGS', JSON.stringify(next));
   return next;
+}
+
+/* ---------------------------------------------------------------- live shipping prices (RajaOngkir by Komerce)
+ * Once a day this asks RajaOngkir what each courier charges from your postcode to every country in the shop.
+ *  - Set up in Shop manager > Settings > Live shipping prices. The API key is kept in Script Properties only
+ *    (RAJAONGKIR_KEY): it is never sent back to a page and must never be written in this file (GitHub is public).
+ *  - Your own prices in Settings stay the lowest price a buyer can get. A higher live price replaces them,
+ *    and a live price fills in countries where you have none. More than double yours: not used, shown to you instead.
+ *  - No key, no answer for 8 days, or switched off: the shop uses your own prices, as before.
+ * Free plan: 100 checks a day. A daily update is about 37; the rest is for your own checks in the Shop manager.
+ */
+const LIVE_API = 'https://rajaongkir.komerce.id/api/v1/';
+const LIVE_COUNTRIES = ['United States', 'United Kingdom', 'Canada', 'Australia', 'Singapore', 'Malaysia', 'Japan', 'Germany', 'France', 'Netherlands',
+  'Philippines', 'Thailand', 'Vietnam', 'Brunei', 'South Korea', 'China', 'Hong Kong', 'Taiwan', 'India', 'New Zealand', 'Mexico', 'Brazil', 'Ireland',
+  'Belgium', 'Spain', 'Italy', 'Portugal', 'Sweden', 'Norway', 'Denmark', 'Finland', 'Poland', 'Switzerland', 'Austria', 'United Arab Emirates', 'Saudi Arabia'];
+/* Which shop courier a RajaOngkir service belongs to. Other services are listed in the manager but not sold. */
+const LIVE_MAP = [['ray', /exp/i, 'rsexp'], ['ray', /reg/i, 'rsreg'], ['lion', /interpack/i, 'lion'], ['pos', /ekspor/i, 'pos'], ['jne', /./, 'jne']];
+const LIVE_COURIERS = ['ray:lion:pos:jne', 'ray:lion', 'ray']; // the next one is tried if RajaOngkir refuses a courier
+/* Countries whose name can differ: what to search for, and which answer is right. */
+const LIVE_NAMES = {
+  'United States': ['united states', /^(united states( of america)?|usa|amerika serikat)$/], 'United Kingdom': ['united kingdom', /^(united kingdom|great britain|inggris)\b/],
+  'South Korea': ['korea', /^(?!.*(north|democratic|utara)).*(south|republic|selatan)/], 'Hong Kong': ['hong', /hong ?kong/], 'Vietnam': ['viet', /viet ?nam/],
+  'Brunei': ['brunei', /brunei/], 'Taiwan': ['taiwan', /taiwan/], 'China': ['china', /^(china|people|tiongkok)(?!.*(hong|macau|macao|taiwan))/],
+  'Netherlands': ['netherlands', /^(the )?netherlands?( \(?the\)?)?$/], 'United Arab Emirates': ['arab emirates', /arab emirates/], 'Ireland': ['ireland', /^(?!.*north).*ireland/],
+};
+const LIVE_DAILY = 85, LIVE_MAX = 98, LIVE_KEEP_DAYS = 8, LIVE_MIN_RP = 30000, LIVE_MAX_RP = 8000000;
+
+function liveProp_(k, d) { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(k) || 'null') || d; } catch (err) { return d; } }
+function livePut_(k, v) { PropertiesService.getScriptProperties().setProperty(k, JSON.stringify(v)); if (k !== 'LIVE_USED') LIVE_MEMO_ = null; }
+function liveCfg_() { return Object.assign({ on: true, post: '15111', grams: 500 }, liveProp_('LIVE_CFG', {})); }
+function liveHasKey_() { return !!PropertiesService.getScriptProperties().getProperty('RAJAONGKIR_KEY'); }
+function liveToday_() { return Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd'); }
+function liveUsed_() { const u = liveProp_('LIVE_USED', {}); return u.day === liveToday_() ? Number(u.n) || 0 : 0; }
+
+/** One request. Returns the data (null = nothing found). err.stop: no point in asking again now; err.courier: courier code refused. */
+function liveCall_(path, params, post) {
+  const fail = (msg, extra) => { throw Object.assign(new Error(msg), extra); };
+  const key = PropertiesService.getScriptProperties().getProperty('RAJAONGKIR_KEY');
+  if (!key) fail('Add your RajaOngkir API key first', { stop: true });
+  const used = liveUsed_();
+  if (used >= LIVE_MAX) fail('Today\'s 100 free checks are used up. Try again tomorrow.', { stop: true });
+  livePut_('LIVE_USED', { day: liveToday_(), n: used + 1 });
+  const query = Object.keys(params).map(k => k + '=' + encodeURIComponent(params[k])).join('&');
+  let res;
+  try {
+    res = UrlFetchApp.fetch(LIVE_API + path + (post ? '' : '?' + query), Object.assign({ method: post ? 'post' : 'get', headers: { key: key }, muteHttpExceptions: true },
+      post ? { payload: params } : {}));
+  } catch (err) { fail('RajaOngkir could not be reached. Your own prices are used.', { stop: true }); }
+  const code = res.getResponseCode();
+  let j = null;
+  try { j = JSON.parse(res.getContentText()); } catch (err) { /* not JSON */ }
+  const msg = String(j && j.meta && j.meta.message || '').slice(0, 140);
+  if (code === 200 && j) return j.data || null;
+  if (code === 404) return null;
+  if (code === 429 || /limit|quota/i.test(msg)) fail('RajaOngkir says today\'s limit is reached. It continues tomorrow.', { stop: true, limit: true });
+  if (code === 401 || code === 403 || /api ?key/i.test(msg)) fail('RajaOngkir did not accept this key. Copy the "Shipping Cost" key again.' + (msg ? ' (' + msg + ')' : ''), { stop: true });
+  if (code >= 500 || !j) fail('RajaOngkir has a problem right now (' + code + '). Your own prices are used.', { stop: true });
+  fail('RajaOngkir: ' + (msg || 'error ' + code), { courier: post && (code === 422 || /courier|kurir/i.test(msg)) });
+}
+
+/** Your area's id at RajaOngkir, looked up once per postcode. */
+function liveOrigin_(cfg) {
+  const ids = liveProp_('LIVE_IDS', {});
+  if (ids.origin && ids.post === cfg.post) return ids.origin;
+  const list = [].concat(liveCall_('destination/domestic-destination', { search: cfg.post, limit: 5, offset: 0 }) || []);
+  const hit = list.find(x => String(x.zip_code || '') === cfg.post) || list[0];
+  if (!hit || !hit.id) throw Object.assign(new Error('RajaOngkir does not know postcode ' + cfg.post), { stop: true });
+  livePut_('LIVE_IDS', Object.assign(ids, { origin: String(hit.id), post: cfg.post }));
+  return String(hit.id);
+}
+/** A country's id at RajaOngkir, remembered. '' = RajaOngkir doesn't list it (asked again after 30 days). */
+function liveCountryId_(country) {
+  const ids = liveProp_('LIVE_IDS', {}), map = ids.c || {}, old = map[country];
+  if (old && (!/^no/.test(old) || Date.now() - Number(old.slice(2)) < 30 * 86400000)) return /^no/.test(old) ? '' : old;
+  const known = LIVE_NAMES[country], want = country.toLowerCase();
+  const rows = [].concat(liveCall_('destination/international-destination', { search: known ? known[0] : country, limit: 20, offset: 0 }) || [])
+    .map(x => ({ id: String(x.country_id || x.id || ''), n: String(x.country_name || x.name || '').trim().toLowerCase() })).filter(x => x.id);
+  const hit = rows.find(x => x.n === want) || rows.find(x => known ? known[1].test(x.n) : x.n.indexOf(want + ' (') === 0 || x.n.indexOf(want + ',') === 0);
+  map[country] = hit ? hit.id : 'no' + Date.now();
+  livePut_('LIVE_IDS', Object.assign(liveProp_('LIVE_IDS', {}), { c: map }));
+  return hit ? hit.id : '';
+}
+/** Every courier's answer for one country: [{ id: shop courier or '', name, service, rp, days }]. null = country unknown. */
+function liveAsk_(country, grams, cfg) {
+  const origin = liveOrigin_(cfg), dest = liveCountryId_(country);
+  if (!dest) return null;
+  let at = Number(liveProp_('LIVE_META', {}).cour) || 0, data;
+  for (;;) {
+    try { data = liveCall_('calculate/international-cost', { origin: origin, destination: dest, weight: grams, courier: LIVE_COURIERS[at], price: 'lowest' }, true); break; }
+    catch (err) {
+      if (!err.courier || at >= LIVE_COURIERS.length - 1) throw err;
+      at++;
+      livePut_('LIVE_META', Object.assign(liveProp_('LIVE_META', {}), { cour: at }));
+    }
+  }
+  return [].concat(data || []).map(x => {
+    const code = String(x.code || '').toLowerCase(), service = String(x.service || '').trim(), cur = String(x.currency || 'IDR').toUpperCase();
+    const fx = Number(x.currency_value) || 0, rp = Math.round((Number(x.cost) || 0) * (cur === 'IDR' ? 1 : fx > 1000 ? fx : 0)); // unknown currency: not used
+    const n = (String(x.etd || '').match(/\d+/g) || []).map(Number);
+    const m = LIVE_MAP.find(r => r[0] === code && r[1].test(service + ' ' + String(x.description || '')));
+    return { id: m ? m[2] : '', name: String(x.name || code).slice(0, 40), service: service.slice(0, 40), rp: rp,
+      days: n.length > 1 && n[1] !== n[0] ? n[0] + '-' + n[1] : n.length ? String(n[0]) : '' };
+  }).filter(x => x.rp >= LIVE_MIN_RP && x.rp <= LIVE_MAX_RP);
+}
+
+/** "4-6" to "4 to 6 business days". Short in storage: one script property holds 9 KB at most. */
+function liveDays_(d) { return !d ? '' : (/-/.test(d) ? d.replace('-', ' to ') : 'about ' + d) + ' business days'; }
+
+/** Fetches the prices that are due, a few countries per run. Returns how many are still to do. */
+function liveRefresh_(max, all) {
+  const cfg = liveCfg_(), cache = CacheService.getScriptCache();
+  if (!cfg.on || !liveHasKey_()) return 0;
+  const saved = liveProp_('LIVE_RATES', {}), day = x => saved[x] && saved[x].g === cfg.grams ? saved[x].at * 1000 : 0;
+  const due = LIVE_COUNTRIES.filter(c => Date.now() - day(c) > (all ? 3600000 : 20 * 3600000)).sort((a, b) => day(a) - day(b));
+  if (!due.length || cache.get('live_busy')) return due.length;
+  cache.put('live_busy', '1', 180);
+  const started = Date.now();
+  let left = due.length, error = '', limit = false;
+  try {
+    for (const c of due.slice(0, max)) {
+      if (liveUsed_() >= LIVE_DAILY || Date.now() - started > 90000) break;
+      try {
+        const r = {};
+        (liveAsk_(c, cfg.grams, cfg) || []).filter(x => x.id).forEach(x => { if (!r[x.id] || x.rp > r[x.id][0]) r[x.id] = [x.rp, x.days]; });
+        saved[c] = { at: Math.floor(Date.now() / 1000), g: cfg.grams, r: r };
+        left--;
+      } catch (err) { error = err.message; limit = !!err.limit; if (err.stop) break; }
+    }
+    livePut_('LIVE_RATES', saved);
+    livePut_('LIVE_META', Object.assign(liveProp_('LIVE_META', {}), { error: error, limit: limit, tried: Date.now() }));
+  } finally { cache.remove('live_busy'); }
+  return left;
+}
+/** Every 10 minutes with the other automatic work; after an error it waits 3 hours before trying again. */
+function liveTick_() {
+  const m = liveProp_('LIVE_META', {});
+  if (m.error && Date.now() - (m.tried || 0) < 3 * 3600000) return;
+  if (liveUsed_() < LIVE_DAILY) liveRefresh_(12);
+}
+
+/** The live price to use against your own price. use = what buyers pay; state: up, new, kept (yours is higher), check (over double, not used). */
+function liveCompare_(rp, mine) {
+  if (!(mine > 0)) return { use: rp, state: 'new' };
+  if (rp > mine * 2) return { use: mine, state: 'check' };
+  return rp > mine ? { use: rp, state: 'up' } : { use: mine, state: rp < mine ? 'kept' : 'same' };
+}
+let LIVE_MEMO_ = null;
+function liveRates_() {
+  if (LIVE_MEMO_ && Date.now() - LIVE_MEMO_.at < 30000) return LIVE_MEMO_.r;
+  const r = {}, cfg = liveCfg_();
+  if (cfg.on && liveHasKey_()) {
+    const all = liveProp_('LIVE_RATES', {});
+    Object.keys(all).forEach(c => { if (Date.now() - all[c].at * 1000 < LIVE_KEEP_DAYS * 86400000) r[c] = all[c].r || {}; });
+  }
+  LIVE_MEMO_ = { at: Date.now(), r: r };
+  return r;
+}
+/** The couriers with today's live prices filled in. Your saved settings themselves never change. */
+function liveCouriers_(s) {
+  const live = liveRates_(), names = Object.keys(live);
+  if (!names.length) return s.couriers;
+  return s.couriers.map(c => {
+    if (c.area !== 'abroad' || !names.some(n => live[n][c.id])) return c;
+    const o = Object.assign({}, c, { rates: Object.assign({}, c.rates), daysBy: Object.assign({}, c.daysBy) });
+    names.forEach(n => {
+      const l = live[n][c.id];
+      if (!l) return;
+      const mine = shopCourierPrice_(c, n), use = liveCompare_(Number(l[0]), mine).use;
+      const key = Object.keys(o.rates).find(k => k.toLowerCase() === n.toLowerCase());
+      if (shopIsUS_(n) && !key) o.priceUS = use; else if (shopIsUK_(n) && !key) o.priceUK = use; else o.rates[key || n] = use;
+      if (!mine) { // a country you had no price for: the courier's own delivery time, and no "US and UK only"
+        if (!o.daysBy[n]) o.daysBy[n] = liveDays_(l[1]) || 'Delivery time not confirmed yet';
+        o.terms = String(o.terms || '').replace(/US and UK only\.\s*/i, '');
+      }
+    });
+    return o;
+  });
+}
+
+/** What the Shop manager shows. Never contains the key itself. */
+function liveStatus_(s) {
+  const cfg = liveCfg_(), m = liveProp_('LIVE_META', {}), all = liveProp_('LIVE_RATES', {}), rows = [];
+  const fresh = LIVE_COUNTRIES.filter(c => all[c] && Date.now() - all[c].at * 1000 < LIVE_KEEP_DAYS * 86400000);
+  fresh.forEach(c => Object.keys(all[c].r || {}).forEach(id => {
+    const cour = s.couriers.find(x => x.id === id);
+    if (!cour) return;
+    const mine = shopCourierPrice_(cour, c), rp = Number(all[c].r[id][0]);
+    rows.push({ country: c, courier: cour.name, rp: rp, mine: mine, state: liveCompare_(rp, mine).state, on: !!cour.on });
+  }));
+  const last = fresh.reduce((t, c) => Math.max(t, all[c].at * 1000), 0);
+  return { hasKey: liveHasKey_(), on: !!cfg.on, post: cfg.post, grams: cfg.grams, error: m.error || '', used: liveUsed_(), done: fresh.length, total: LIVE_COUNTRIES.length,
+    last: last ? Utilities.formatDate(new Date(last), CONFIG.TIMEZONE, 'EEE d MMM, HH:mm') : '', rows: rows };
+}
+
+/** Shop manager: op "save" {key, on, post, grams}, "refresh", "check" {country, grams}, "forget" (deletes the key). */
+function adminLive(key, op, x) {
+  checkAdmin_(key);
+  x = x || {};
+  const props = PropertiesService.getScriptProperties(), s = shopSettings_();
+  const grams = (v, d) => Math.min(30000, Math.max(50, parseInt(v, 10) || d));
+  if (op === 'save') {
+    const cur = liveCfg_(), k = String(x.key || '').trim(), post = String(x.post == null ? cur.post : x.post).trim();
+    if (!/^\d{5}$/.test(post)) throw new Error('Your postcode needs 5 digits');
+    if (k && !/^[\w.\-]{10,200}$/.test(k)) throw new Error('That doesn\'t look like an API key. Copy only the key itself.');
+    if (k) props.setProperty('RAJAONGKIR_KEY', k);
+    livePut_('LIVE_CFG', { on: x.on == null ? cur.on : !!x.on, post: post, grams: grams(x.grams, cur.grams) });
+    livePut_('LIVE_META', { error: '' });
+    return { live: liveStatus_(s) };
+  }
+  if (op === 'forget') {
+    props.deleteProperty('RAJAONGKIR_KEY');
+    LIVE_MEMO_ = null;
+    return { live: liveStatus_(s) };
+  }
+  if (op === 'refresh') {
+    const left = liveRefresh_(10, true);
+    return { left: left, live: liveStatus_(s) };
+  }
+  if (op === 'check') {
+    let country = String(x.country || '').trim().slice(0, 60);
+    if (!country) throw new Error('Type a country first');
+    country = shopIsUS_(country) ? 'United States' : shopIsUK_(country) ? 'United Kingdom' : LIVE_COUNTRIES.find(c => c.toLowerCase() === country.toLowerCase()) || country;
+    const g = grams(x.grams, liveCfg_().grams), list = liveAsk_(country, g, liveCfg_());
+    if (!list) throw new Error('RajaOngkir doesn\'t know "' + country + '". Write the country in English.');
+    return { country: country, grams: g, used: liveUsed_(),
+      list: list.map(r => ({ name: (s.couriers.find(c => c.id === r.id) || {}).name || r.name + ' ' + r.service, rp: r.rp, usd: shopUsd_(s, r.rp), days: liveDays_(r.days) })).sort((a, b) => a.rp - b.rp) };
+  }
+  throw new Error('Unknown request');
 }
 
 /* ---------------------------------------------------------------- seasonal gacha (free digital card)
