@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#fbf6ee">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@650;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="studio.css?v=4">
+<link rel="stylesheet" href="studio.css?v=5">
 </head>
 <body>
 <script src="studio.js?v=5"></script>
@@ -124,6 +124,7 @@ function nextBox(o){const who=first(o.buyer),dig=!o.shipTo;
   const list=(id,a)=>`<datalist id="${id}">${a.map(x=>`<option>${esc(x)}</option>`).join('')}</datalist>`;
   const names=[...new Set([...D.settings.couriers.filter(c=>(c.area==='abroad')===!!abroad(o.country)).map(c=>c.name),...(abroad(o.country)?[]:['J&T','SiCepat','AnterAja'])])];
   if(o.status==='Waiting for shipping quote')return `<div class="sec next"><h3 style="margin-bottom:10px">Send a shipping price to ${esc(o.country)}</h3><div class="grid2"><label class="f">Shipping (USD)<input id="quote" inputmode="decimal" placeholder="40"></label><label class="f">Courier<input id="qcourier" list="couriers"></label></div>${list('couriers',names)}
+    ${D.live&&D.live.hasKey?`<div class="livechk"><label class="f">Parcel weight (grams)<input id="qgrams" inputmode="numeric" value="${esc(D.live.grams)}"></label><button type="button" class="btn" data-qlive>Check live prices</button></div><div id="qlive" role="status"></div>`:''}
     <button type="button" class="btn main wide" data-quote>Send the total to ${esc(who)}</button>${mailLine(true,who,'the total and payment buttons by email')}</div>`;
   if(o.status==='Paid'&&!dig)return `<div class="sec next"><h3 style="margin-bottom:10px">Pack and ship</h3><div class="grid2"><label class="f">Courier<input id="courier" list="couriers" value="${esc(o.courier)}"></label><label class="f">Tracking number<input id="tracking" value="${esc(o.tracking)}" autocomplete="off"></label></div>${list('couriers',names)}
     <button type="button" class="btn main wide" data-ship>Mark as shipped</button>${mailLine(true,who)}</div>`;
@@ -151,6 +152,39 @@ async function saveNotes(){const n=$('notes'),o=cur&&order(cur);if(!n||!o||n.val
 async function cancel(){const o=order(cur);if(!await ask('Cancel this order?',`${o.buyer} gets an email, and the cards go back in stock.`,'Cancel order','Keep it'))return;
   busy(true);send('adminShopOrder',[o.id,{status:'Cancelled'}]).then(()=>load(true)).then(()=>{closeSheet(true);toast('Order cancelled')}).catch(e=>toast(e.message,true)).finally(()=>busy(false))}
 
+/* ---- live courier prices (RajaOngkir). The API key is only ever sent to the server, never back to this page. */
+const rpx=n=>'Rp '+Math.round(+n||0).toLocaleString('id-ID');
+const liveList=(r,use)=>r.list.length?`<div class="liverows">${r.list.map((x,i)=>`<div><div><b>${esc(x.name)}</b><div class="sub">${rpx(x.rp)}${x.days?' · '+esc(x.days):''}</div></div><span>${money(x.usd)}</span>${use?`<button type="button" class="btn" data-quse="${i}">Use</button>`:''}</div>`).join('')}</div>`:`<p class="hint">No courier answered for ${esc(r.country)} at ${r.grams} g. Ask a courier by WhatsApp for this one.</p>`;
+const LSTATE={up:'Live price used',new:'Live price used (you had none)',kept:'Yours is higher, so yours is used',same:'Same as yours',check:'More than double yours: not used. Check it'};
+function liveBox(){const l=D.live,v=x=>esc(x==null?'':x);if(!l)return '';
+  const chk=l.rows.filter(r=>r.state==='check'&&r.on),used=l.rows.filter(r=>/up|new/.test(r.state)&&r.on).length;
+  const row=r=>`<div><dt>${v(r.country)}</dt><dd><b>${v(r.courier)}</b> ${rpx(r.rp)}\n${r.mine?`yours ${rpx(r.mine)} · `:''}${LSTATE[r.state]}${r.on?'':' (courier is off)'}</dd></div>`;
+  return `${l.error?`<p class="livemsg bad">${v(l.error)}</p>`:''}
+  ${l.hasKey?`<p class="livemsg">${l.done?`<b>${l.done} of ${l.total} countries checked</b>, last on ${v(l.last)}. ${used} live prices in use.`:'<b>Key saved.</b> Tap "Update prices now" to get the first prices.'}${chk.length?` <b class="late">${plural(chk.length,'price')} to check below.</b>`:''}</p>`
+    :`<ol class="livehow"><li>Daftar gratis di <a href="https://collaborator.komerce.id/registration" target="_blank" rel="noopener">collaborator.komerce.id</a>, lalu verifikasi email.</li><li>Login, buka <b>Developer &gt; Settings &gt; Api Key</b>.</li><li>Copy key <b>Shipping Cost</b>, tempel di bawah, lalu tekan "Save key".</li></ol>`}
+  <label class="f">${l.hasKey?'New API key <small>(only if you want to replace it)</small>':'API key'}<input id="lkey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${l.hasKey?'Saved. Hidden for safety':'Paste the Shipping Cost key'}"></label>
+  <div class="grid2"><label class="f">Your postcode<input id="lpost" inputmode="numeric" maxlength="5" value="${v(l.post)}"></label><label class="f">Usual parcel (grams)<input id="lgrams" inputmode="numeric" value="${v(l.grams)}"></label></div>
+  ${l.hasKey?`<label class="sw"><span>Use live prices in the shop</span><input class="tgl" type="checkbox" id="lon"${l.on?' checked':''}></label>`:''}
+  <button type="button" class="btn main wide" data-lsave>${l.hasKey?'Save this part':'Save key'}</button>
+  ${l.hasKey?`<button type="button" class="btn wide" style="margin-top:8px" data-lrefresh>Update prices now</button>
+  <h3 style="margin:18px 0 8px">Check a price</h3><div class="livechk"><label class="f">Country (in English)<input id="lcountry" value="United States" autocomplete="off"></label><label class="f">Grams<input id="lcg" inputmode="numeric" value="${v(l.grams)}"></label></div><button type="button" class="btn wide" data-lcheck>Check</button><div id="lres" role="status"></div>
+  ${l.rows.length?`<details class="livemore"${chk.length?' open':''}><summary>${chk.length?'Prices to check':'All live prices'}</summary><dl>${(chk.length?chk:l.rows).map(row).join('')}</dl></details>`:''}
+  <p class="hint">Updates by itself every day. Your own prices below are the minimum: a higher live price replaces them, a lower one doesn't. To charge less, lower your own price. ${l.used} of 100 free checks used today.</p>
+  <button type="button" class="btn plain wide" style="color:var(--bad)" data-lforget>Remove the key</button>`:'<p class="hint">Free plan: 100 checks a day. The key is stored in your own Google account, not on the website.</p>'}`}
+const liveSub=()=>{const l=D.live;return !l.hasKey?'Not set up: the shop uses your own prices':!l.on?'Off':l.error?'Needs a look':l.done?`${l.done} countries, updated ${esc(l.last)}`:'Key saved, no prices yet'};
+function drawLive(live){D.live=live;keep('adminShop',D);const b=document.querySelector('[data-livebox]');if(!b)return;b.querySelector('.in').innerHTML=liveBox();const s=b.querySelector('summary .sub');if(s)s.textContent=liveSub()}
+async function liveClick(e){const t=e.target.closest('[data-livebox] button');if(!t)return;const s=t.dataset,val=i=>$(i)?$(i).value.trim():'';
+  const run=async f=>{t.disabled=true;try{await f()}catch(er){toast(er.message,true)}finally{t.disabled=false}};
+  if('lsave' in s){const key=val('lkey');if(!D.live.hasKey&&!key)return toast('Paste the API key first',true);
+    run(async()=>{toast('Saving…');const r=await send('adminLive',['save',{key,post:val('lpost'),grams:val('lgrams'),on:$('lon')?$('lon').checked:true}]);drawLive(r.live);toast(key?'Key saved. Now tap "Update prices now"':'Saved')})}
+  else if('lrefresh' in s)run(async()=>{let last=null;for(let i=0;i<5;i++){toast('Asking the couriers…');const r=await send('adminLive',['refresh',{}]);if(r.live.error||!r.left){drawLive(r.live);return toast(r.live.error||'Prices are up to date',!!r.live.error)}
+      if(last===r.left){drawLive(r.live);break}last=r.left;drawLive(r.live)}toast('The rest follows by itself')});
+  else if('lcheck' in s)run(async()=>{$('lres').innerHTML='<p class="hint">Checking…</p>';try{const r=await send('adminLive',['check',{country:val('lcountry'),grams:val('lcg')}]);$('lres').innerHTML=liveList(r)}catch(er){$('lres').innerHTML='';throw er}});
+  else if('lforget' in s){if(await ask('Remove the API key?','The shop goes back to your own prices.','Remove','Keep it'))run(async()=>{drawLive((await send('adminLive',['forget',{}])).live);toast('Key removed')})}}
+let qRes=null;
+function quoteLive(t){const o=order(cur);t.disabled=true;$('qlive').innerHTML='<p class="hint">Checking…</p>';
+  send('adminLive',['check',{country:o.country,grams:$('qgrams').value}]).then(r=>{if(cur!==o.id||!$('qlive'))return;qRes=r;$('qlive').innerHTML=liveList(r,true)}).catch(e=>{if($('qlive'))$('qlive').innerHTML='';toast(e.message,true)}).finally(()=>t.disabled=false)}
+
 /* ---- settings: one line per topic, open only what you need. Courier prices are in rupiah once the server sends today's rate (D.fx), else in dollars. */
 function settings(){const s=D.settings,v=x=>esc(x==null?'':x);if(!s.couriers.length&&!s.homeCountry){$('list').innerHTML='';return}
   const f=(label,name,val,o='')=>`<label class="f">${label}<input name="${name}" value="${v(val)}" ${o}></label>`,num='inputmode="decimal"';
@@ -171,6 +205,7 @@ function settings(){const s=D.settings,v=x=>esc(x==null?'':x);if(!s.couriers.len
   $('list').innerHTML=`<form id="sf" class="set">
   <div class="sec">${sw('Checkout is open','open',s.open)}</div>
   ${fold('Shipping inside '+esc(s.homeCountry),on(home),f('Your country','homeCountry',s.homeCountry)+home.map(cour).join(''))}
+  ${D.live?fold('Live shipping prices',liveSub(),liveBox(),'data-livebox'):''}
   ${fold('Shipping abroad',s.shipAbroad?on(out):'Off',sw('Ship physical cards abroad','shipAbroad',s.shipAbroad)+`<p class="lb" style="margin-top:8px">Couriers</p>`+out.map(cour).join('')+
     sw('Other countries: I email a price first','quoteOther',s.quoteOther!==false)+`<label class="f">What buyers read about that<textarea name="quoteNote">${v(s.quoteNote)}</textarea></label>
     <label class="f" style="margin:0">Terms for every order abroad<textarea name="shippingTerms" style="min-height:130px">${v(s.shippingTerms)}</textarea></label>
@@ -262,11 +297,14 @@ if(start(load)){
   $('add').addEventListener('click',async()=>{if(await canLeave())cardForm(null)});
   $('list').addEventListener('click',async e=>{const b=e.target.closest('[data-card],[data-order]');if(!b||!await canLeave())return;b.dataset.card?cardForm(b.dataset.card):openOrder(b.dataset.order)});
   $('list').addEventListener('submit',e=>{if(e.target.id==='sf')page==='gacha'?saveGacha(e):saveSettings(e)});
-  $('list').addEventListener('click',gachaClick);$('list').addEventListener('change',gachaChange);
-  $('list').addEventListener('input',e=>{if(e.target.closest('#sf')){setDirty=true;$('save').hidden=false}});
+  $('list').addEventListener('click',gachaClick);$('list').addEventListener('click',liveClick);
+  $('list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-livebox] input'))e.preventDefault()});$('list').addEventListener('change',gachaChange);
+  $('list').addEventListener('input',e=>{if(e.target.closest('#sf')&&!e.target.closest('[data-livebox]')){setDirty=true;$('save').hidden=false}});
   $('sheet').addEventListener('submit',e=>{if(e.target.id==='cf')saveCard(e)});
   $('sheet').addEventListener('input',e=>{if(e.target.closest('#cf'))dirty=true});
   $('sheet').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const s=t.dataset;
+    if('qlive' in s)return quoteLive(t);
+    if(s.quse){const x=qRes&&qRes.list[s.quse];if(x){$('quote').value=x.usd;$('qcourier').value=x.name;toast('Filled in. Check it, then send')}return}
     if(s.type){form.type=s.type;dirty=true;typeUi()}
     else if(s.art){form.official=s.art==='official';dirty=true;typeUi()}
     else if('del' in s){const id=cur;if(await ask('Delete this card?','It leaves the shop for good. Past orders keep their details.','Delete','Keep it')){busy(true);send('adminShopDelete',[id]).then(()=>{D.cards=D.cards.filter(c=>c.id!==id);keep('adminShop',D);closeSheet(true);render();toast('Card deleted')}).catch(er=>toast(er.message,true)).finally(()=>busy(false))}}
